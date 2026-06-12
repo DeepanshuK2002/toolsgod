@@ -1,0 +1,348 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/Container.astro';
+import ToolCard from '../components/ToolCard.astro';
+import { toolCategories, masterCategories } from '../config/tools';
+import { Check, ChevronRight, ChevronDown, LayoutGrid as GridIcon } from 'lucide-astro';
+
+const title = "All Online Tools — ToolsGod";
+const description = "Access our complete suite of professional online tools. Merge, split, compress PDFs, share files, use our online ruler, and much more.";
+
+// Define categories based on masterCategories + "All"
+const categories = [
+  { name: 'All', id: 'all', active: true },
+  ...masterCategories.map(master => {
+    const hasActiveTools = master.ids.some(id => 
+      toolCategories.find(cat => cat.id === id)?.tools.some(t => !t.comingSoon)
+    );
+    return {
+      name: master.name,
+      id: master.name.toLowerCase().replace(/\s+/g, '-'),
+      suiteIds: master.ids,
+      active: false,
+      comingSoon: !hasActiveTools && !master.soon
+    };
+  })
+];
+---
+
+<Layout title={title} description={description}>
+  <section class="relative bg-black py-12 overflow-hidden isolation-isolate">
+    <!-- Animated Background Layer -->
+    <div class="absolute inset-0 pointer-events-none">
+      <div class="tool-hero-blob tool-hero-blob-1"></div>
+      <div class="tool-hero-blob tool-hero-blob-2"></div>
+      <div class="absolute inset-0 ascii-mesh-animated opacity-20"></div>
+      <div class="noise opacity-[0.12]"></div>
+    </div>
+
+    <Container class="relative z-10">
+      <nav class="flex items-center justify-center gap-xs text-xs font-mono font-medium text-white/50 uppercase tracking-wider mb-2">
+        <a href="/" class="hover:text-white transition-colors">Home</a>
+        <ChevronRight size={12} />
+        <span class="text-white">Tools</span>
+      </nav>
+
+      <h1 class="text-3xl font-bold tracking-tight text-white md:text-4xl text-center" id="tools-title">All Online Tools</h1>
+      <p class="mt-xs text-base text-white/70 text-center" id="tools-desc">
+        Every tool you need in one place. Fast, private, and free to use.
+      </p>
+    </Container>
+  </section>
+
+  <!-- Sticky Category Selector -->
+  <nav class="sticky top-14 z-40 bg-black/80 backdrop-blur-xl border-b border-white/10 py-2.5">
+    <Container>
+      <div class="relative max-w-[1440px] mx-auto flex items-center gap-sm">
+        <div class="relative flex-grow overflow-hidden group/nav">
+          <div class="absolute right-0 top-0 bottom-0 w-12 z-10 bg-gradient-to-l from-black to-transparent pointer-events-none opacity-100 transition-opacity duration-500" id="right-fade"></div>
+
+          <div class="category-scroll-container flex items-center gap-md overflow-x-auto pb-1 -mb-1 scroll-smooth snap-x snap-mandatory no-scrollbar">
+            {categories.map((cat) => (
+              <button 
+                class={`
+                  category-nav-btn flex-none snap-start first:ml-0 last:mr-12
+                  ${!cat.comingSoon ? 'cursor-pointer' : 'cursor-default opacity-60'}
+                `}
+                data-nav-id={cat.id}
+                data-suite-ids={JSON.stringify(cat.suiteIds || [])}
+                disabled={cat.comingSoon}
+              >
+                <div class={`
+                  nav-indicator relative flex items-center px-2 py-2 transition-all duration-300 whitespace-nowrap text-sm font-semibold
+                  ${cat.active ? 'active-nav' : 'text-white/40 hover:text-white'}
+                `}>
+                  <span class="check-placeholder overflow-hidden flex items-center shrink-0">
+                    <Check size={14} />
+                  </span>
+                  {cat.name}
+                  {cat.comingSoon && (
+                    <span class="ml-xs text-[9px] font-bold uppercase tracking-tighter px-1.5 py-0.5 rounded bg-white/10 text-white/40 shrink-0">
+                      Soon
+                    </span>
+                  )}
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <!-- Quick Select Dropdown -->
+        <div class="relative z-40">
+          <button id="quick-select-trigger" class="flex items-center gap-xs px-2 py-2 transition-all text-sm font-semibold whitespace-nowrap group text-white/40 hover:text-white" title="Quick Jump">
+            <GridIcon size={16} class="text-link group-hover:scale-110 transition-transform" />
+            <span class="hidden sm:inline">Quick Select</span>
+            <ChevronDown size={14} class="transition-transform duration-300" id="trigger-chevron" />
+          </button>
+
+          <div id="quick-select-menu" class="absolute right-0 mt-xs w-64 origin-top-right rounded-xl border border-white/10 bg-zinc-900/90 backdrop-blur-xl shadow-2xl p-xs hidden animate-in fade-in zoom-in duration-200 z-50 overflow-hidden">
+            <div class="px-md py-sm border-b border-white/5 mb-xs bg-white/5 text-left">
+              <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-white/40">Jump to Category</span>
+            </div>
+            <div class="max-h-80 overflow-y-auto pr-1 custom-scrollbar">
+              <div class="space-y-px">
+                {categories.map(cat => (
+                  <button class={`menu-item w-full flex items-center justify-between p-sm rounded-lg transition-colors ${cat.comingSoon ? 'opacity-50 cursor-default' : 'hover:bg-white/5 cursor-pointer'} ${cat.active ? 'active-menu' : ''}`} data-target-id={cat.id} data-suite-ids={JSON.stringify(cat.suiteIds || [])} disabled={cat.comingSoon}>
+                    <div class="text-sm font-semibold text-white">{cat.name}</div>
+                    {cat.comingSoon && <span class="text-[8px] font-bold uppercase tracking-tighter px-xs py-0.5 rounded bg-white/10 text-white/40 border border-white/5">Soon</span>}
+                    <Check size={12} class={`text-link menu-check ${cat.active ? 'block' : 'hidden'}`} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Container>
+  </nav>
+
+  <style>
+    @reference "../styles/global.css";
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .category-scroll-container {
+      mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
+      -webkit-mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
+    }
+    .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+
+    /* Background Effects */
+    .noise {
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+      z-index: 1;
+    }
+
+    .ascii-mesh-animated {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext y='20' font-family='monospace' font-size='6' fill='rgba(255,255,255,0.2)'%3E01010101010101010101010101010101%3C/text%3E%3Ctext y='40' font-family='monospace' font-size='6' fill='rgba(255,255,255,0.2)'%3E10101010101010101010101010101010%3C/text%3E%3Ctext y='60' font-family='monospace' font-size='6' fill='rgba(255,255,255,0.2)'%3E01100110011001100110011001100110%3C/text%3E%3Ctext y='80' font-family='monospace' font-size='6' fill='rgba(255,255,255,0.2)'%3E11001100110011001100110011001100%3C/text%3E%3C/svg%3E");
+      background-size: 150px 150px;
+      animation: mesh-scroll 60s linear infinite;
+    }
+
+    @keyframes mesh-scroll {
+      from { background-position: 0 0; }
+      to { background-position: 150px 150px; }
+    }
+
+    .tool-hero-blob {
+      position: absolute;
+      filter: blur(100px);
+      border-radius: 50%;
+      mix-blend-mode: screen;
+      animation: tool-float 20s infinite alternate ease-in-out;
+      opacity: 0.6;
+    }
+
+    .tool-hero-blob-1 {
+      width: 500px;
+      height: 500px;
+      background: #00dfd8; /* Cyan */
+      left: -5%;
+      top: -10%;
+    }
+
+    .tool-hero-blob-2 {
+      width: 400px;
+      height: 400px;
+      background: #007cf0; /* Blue */
+      right: 10%;
+      bottom: 20%;
+      animation-delay: -5s;
+    }
+
+    @keyframes tool-float {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(60px, -30px) scale(1.15); }
+    }
+
+    /* Button Interactions */
+    .category-nav-btn {
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    
+    .category-nav-btn:hover:not(:disabled) .nav-indicator:not(.active-nav) {
+      color: white;
+    }
+
+    .active-nav {
+      color: var(--primary) !important;
+      font-weight: 700 !important;
+    }
+    
+    .nav-indicator .check-placeholder {
+      width: 0;
+      margin-right: 0;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .active-nav .check-placeholder {
+      width: 18px;
+      margin-right: 6px;
+      opacity: 1;
+    }
+
+    .active-menu { @apply bg-white/5 border border-white/10; color: var(--primary); font-weight: 700; }
+  </style>
+
+  <section class="relative py-16 bg-black min-h-[60vh] overflow-hidden isolation-isolate">
+     <!-- Animated Background for Grid -->
+    <div class="absolute inset-0 pointer-events-none">
+      <div class="tool-hero-blob tool-hero-blob-1 opacity-[0.3]"></div>
+      <div class="tool-hero-blob tool-hero-blob-2 opacity-[0.2]"></div>
+      <div class="noise opacity-[0.08]"></div>
+    </div>
+
+    <Container class="relative z-10">
+      <div class="space-y-12" id="tools-grid">
+        {toolCategories.map((category) => {
+          const CategoryIcon = category.icon;
+          return (
+            <div class="category-group" data-category-id={category.id}>
+              <div class="flex items-center gap-sm mb-6">
+                 <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 bg-white/5 shadow-2xl text-primary">
+                   <CategoryIcon size={20} />
+                 </div>
+                 <h2 class="text-xl font-bold text-white">{category.name}</h2>
+              </div>
+              <div class="grid grid-cols-1 items-stretch gap-lg sm:grid-cols-2 lg:grid-cols-4">
+                {category.tools.map((tool) => (
+                  <div class="tool-item min-w-0" data-title={tool.title.toLowerCase()} data-desc={tool.description.toLowerCase()}>
+                    <ToolCard {...tool} href={tool.comingSoon ? '#' : `/studio${tool.href}`} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </Container>
+  </section>
+
+  <script>
+    function setupToolsPage() {
+      const container = document.querySelector('.category-scroll-container');
+      const rightFade = document.getElementById('right-fade');
+      const navBtns = document.querySelectorAll('.category-nav-btn');
+      const menuItems = document.querySelectorAll('.menu-item');
+      const categoryGroups = document.querySelectorAll('.category-group');
+      const toolsTitle = document.getElementById('tools-title');
+      const toolsDesc = document.getElementById('tools-desc');
+
+      function filterTools(id: string, name: string, suiteIds: string[]) {
+        // Update Nav UI
+        navBtns.forEach(btn => {
+          const indicator = btn.querySelector('.nav-indicator');
+          const isSelected = (btn as HTMLElement).dataset.navId === id;
+          if (isSelected) {
+            indicator?.classList.add('active-nav');
+            indicator?.classList.remove('text-white/40');
+          } else {
+            indicator?.classList.remove('active-nav');
+            indicator?.classList.add('text-white/40');
+          }
+        });
+
+        // Update Menu UI
+        menuItems.forEach(item => {
+          const check = item.querySelector('.menu-check');
+          if ((item as HTMLElement).dataset.targetId === id) {
+            item.classList.add('active-menu');
+            check?.classList.remove('hidden');
+            check?.classList.add('block');
+          } else {
+            item.classList.remove('active-menu');
+            check?.classList.remove('block');
+            check?.classList.add('hidden');
+          }
+        });
+
+        // Update Content
+        if (id === 'all') {
+          if (toolsTitle) toolsTitle.textContent = "All Online Tools";
+          if (toolsDesc) toolsDesc.textContent = "Every tool you need in one place. Fast, private, and free to use.";
+          categoryGroups.forEach(group => (group as HTMLElement).classList.remove('hidden'));
+        } else {
+          if (toolsTitle) toolsTitle.textContent = name;
+          if (toolsDesc) toolsDesc.textContent = `Access our professional suite of ${name}. Online, private, and free.`;
+          categoryGroups.forEach(group => {
+            const groupId = (group as HTMLElement).dataset.categoryId;
+            (group as HTMLElement).classList.toggle('hidden', !suiteIds.includes(groupId || ''));
+          });
+        }
+      }
+
+      navBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = (btn as HTMLElement).dataset.navId || 'all';
+          const name = (btn.querySelector('.nav-indicator')?.textContent || '').replace('Soon', '').trim();
+          const suiteIds = JSON.parse((btn as HTMLElement).dataset.suiteIds || '[]');
+          filterTools(id, name, suiteIds);
+        });
+      });
+
+      menuItems.forEach(item => {
+        item.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = (item as HTMLElement).dataset.targetId || 'all';
+          const name = (item.querySelector('div')?.textContent || '').trim();
+          const suiteIds = JSON.parse((item as HTMLElement).dataset.suiteIds || '[]');
+          filterTools(id, name, suiteIds);
+          
+          const targetNavBtn = document.querySelector(`[data-nav-id="${id}"]`);
+          if (targetNavBtn && container) {
+            const containerRect = container.getBoundingClientRect();
+            const targetRect = targetNavBtn.getBoundingClientRect();
+            container.scrollTo({ left: targetRect.left - containerRect.left + container.scrollLeft - 20, behavior: 'smooth' });
+          }
+        });
+      });
+
+      const trigger = document.getElementById('quick-select-trigger');
+      const menu = document.getElementById('quick-select-menu');
+      const chevron = document.getElementById('trigger-chevron');
+
+      if (trigger && menu) {
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const isOpen = !menu.classList.contains('hidden');
+          menu.classList.toggle('hidden');
+          if (chevron) chevron.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+        });
+        document.addEventListener('click', () => {
+          menu.classList.add('hidden');
+          if (chevron) chevron.style.transform = 'rotate(0deg)';
+        });
+      }
+    }
+
+    setupToolsPage();
+    document.addEventListener('astro:after-swap', setupToolsPage);
+  </script>
+</Layout>

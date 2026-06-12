@@ -1,0 +1,93 @@
+---
+import { ChevronDown } from 'lucide-astro';
+
+interface FAQItem {
+  q: string;
+  a: string;
+}
+
+interface Props {
+  title?: string;
+  items: FAQItem[];
+  class?: string;
+}
+
+const { title, items, class: className } = Astro.props;
+---
+
+<div class:list={["w-full max-w-[800px] mx-auto", className]}>
+  {title && (
+    <h2 class="text-2xl font-bold text-ink mb-8 tracking-tight">
+      {title}
+    </h2>
+  )}
+
+  <div class="space-y-0 border-t border-hairline">
+    {items.map((item) => (
+      <div class="faq-item border-b border-hairline group">
+        <button 
+          class="faq-trigger w-full flex items-center justify-between py-6 text-left hover:text-mute focus:outline-none focus:text-mute transition-colors"
+          aria-expanded="false"
+        >
+          <span class="text-lg font-bold text-ink pr-8 faq-question">{item.q}</span>
+          <ChevronDown 
+            size={20} 
+            class="text-mute shrink-0 transition-transform duration-300 ease-in-out" 
+          />
+        </button>
+        <div class="faq-content overflow-hidden max-h-0 transition-all duration-300 ease-in-out">
+          <div class="pb-6 pr-8 text-body leading-relaxed text-lg border-l-2 border-hairline-strong pl-6 mb-2 faq-answer">
+            {item.a}
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  function setupFAQAccordions() {
+    const containers = document.querySelectorAll('.faq-item');
+    
+    containers.forEach(container => {
+      const trigger = container.querySelector('.faq-trigger');
+      const content = container.querySelector('.faq-content') as HTMLElement;
+      const icon = trigger?.querySelector('svg');
+
+      trigger?.addEventListener('click', () => {
+        const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+        
+        // Close others in the same container (optional but cleaner for documentation)
+        const parent = container.parentElement;
+        if (parent) {
+          parent.querySelectorAll('.faq-trigger').forEach(otherTrigger => {
+            if (otherTrigger !== trigger) {
+              otherTrigger.setAttribute('aria-expanded', 'false');
+              const otherContent = otherTrigger.nextElementSibling as HTMLElement;
+              if (otherContent) otherContent.style.maxHeight = '0px';
+              const otherIcon = otherTrigger.querySelector('svg');
+              if (otherIcon) otherIcon.style.transform = 'rotate(0deg)';
+            }
+          });
+        }
+
+        // Toggle current
+        if (isExpanded) {
+          trigger.setAttribute('aria-expanded', 'false');
+          content.style.maxHeight = '0px';
+          if (icon) icon.style.transform = 'rotate(0deg)';
+        } else {
+          trigger.setAttribute('aria-expanded', 'true');
+          content.style.maxHeight = content.scrollHeight + 'px';
+          if (icon) icon.style.transform = 'rotate(180deg)';
+        }
+      });
+    });
+  }
+
+  // Initial setup
+  setupFAQAccordions();
+
+  // Support for view transitions
+  document.addEventListener('astro:after-swap', setupFAQAccordions);
+</script>

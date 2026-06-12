@@ -1,0 +1,108 @@
+---
+// src/components/Ruler.astro
+---
+<div 
+  id="screen-ruler" 
+  class="hidden fixed top-20 left-20 z-[9999] w-[500px] h-12 bg-black/80 backdrop-blur-xl border border-white/20 rounded-md shadow-2xl cursor-move select-none touch-none"
+  style="transform: rotate(0deg);"
+>
+  <!-- Ruler Marks -->
+  <div class="absolute inset-0 flex items-start px-2 overflow-hidden pointer-events-none">
+    {Array.from({ length: 50 }).map((_, i) => (
+      <div class={`flex-none w-[10px] ${i % 10 === 0 ? 'h-4' : i % 5 === 0 ? 'h-3' : 'h-2'} border-l border-white/30 relative`}>
+        {i % 10 === 0 && (
+          <span class="absolute top-4 left-0.5 text-[8px] font-mono text-white/50">{i * 10}</span>
+        )}
+      </div>
+    ))}
+  </div>
+
+  <!-- Ruler Controls -->
+  <div class="absolute -right-10 top-0 flex flex-col gap-1">
+    <button id="ruler-rotate" class="p-1.5 rounded bg-black/80 border border-white/10 text-white hover:bg-link transition-colors" title="Rotate 90°">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+    </button>
+    <button id="ruler-close" class="p-1.5 rounded bg-black/80 border border-white/10 text-white hover:bg-error transition-colors" title="Close Ruler">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+     <span class="text-[10px] font-mono font-bold text-white/20 tracking-[0.2em] uppercase">ToolsGod Ruler</span>
+  </div>
+</div>
+
+<script>
+  function setupRuler() {
+    const ruler = document.getElementById('screen-ruler');
+    const toggle = document.getElementById('toggle-ruler');
+    const close = document.getElementById('ruler-close');
+    const rotate = document.getElementById('ruler-rotate');
+
+    if (!ruler || !toggle) return;
+
+    toggle.addEventListener('click', () => {
+      ruler.classList.toggle('hidden');
+    });
+
+    close?.addEventListener('click', () => {
+      ruler.classList.add('hidden');
+    });
+
+    let rotation = 0;
+    rotate?.addEventListener('click', () => {
+      rotation = (rotation + 90) % 360;
+      ruler.style.transform = `translate(${xOffset}px, ${yOffset}px) rotate(${rotation}deg)`;
+    });
+
+    // Dragging Logic
+    let isDragging = false;
+    let initialX = 0;
+    let initialY = 0;
+    let xOffset = 0;
+    let yOffset = 0;
+
+    ruler.addEventListener('mousedown', dragStart);
+    document.addEventListener('mousemove', drag);
+    document.addEventListener('mouseup', dragEnd);
+
+    // Touch support
+    ruler.addEventListener('touchstart', dragStart, { passive: false });
+    document.addEventListener('touchmove', drag, { passive: false });
+    document.addEventListener('touchend', dragEnd);
+
+    function dragStart(e: any) {
+      if (e.target === ruler || e.target.closest('#screen-ruler') === ruler) {
+        if (e.target.tagName.toLowerCase() === 'button') return;
+        
+        const clientX = e.type === "touchstart" ? e.touches[0].clientX : e.clientX;
+        const clientY = e.type === "touchstart" ? e.touches[0].clientY : e.clientY;
+        
+        initialX = clientX - xOffset;
+        initialY = clientY - yOffset;
+        isDragging = true;
+      }
+    }
+
+    function drag(e: any) {
+      if (isDragging) {
+        e.preventDefault();
+        
+        const clientX = e.type === "touchmove" ? e.touches[0].clientX : e.clientX;
+        const clientY = e.type === "touchmove" ? e.touches[0].clientY : e.clientY;
+        
+        xOffset = clientX - initialX;
+        yOffset = clientY - initialY;
+        
+        ruler!.style.transform = `translate(${xOffset}px, ${yOffset}px) rotate(${rotation}deg)`;
+      }
+    }
+
+    function dragEnd() {
+      isDragging = false;
+    }
+  }
+
+  setupRuler();
+  document.addEventListener('astro:after-swap', setupRuler);
+</script>

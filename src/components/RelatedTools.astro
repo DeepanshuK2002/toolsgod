@@ -1,0 +1,41 @@
+---
+import { toolCategories } from '../config/tools';
+import ToolCard from './ToolCard.astro';
+
+interface Props {
+  currentToolId: string;
+  categoryId: string;
+  limit?: number;
+  isStudio?: boolean;
+}
+
+const { currentToolId, categoryId, limit = 4, isStudio = false } = Astro.props;
+
+const category = toolCategories.find(c => c.id === categoryId);
+const relatedTools = category?.tools
+  .filter(t => t.href !== currentToolId)
+  .slice(0, limit) || [];
+
+if (relatedTools.length === 0) return null;
+---
+
+<section class={`${isStudio ? 'mt-12 border-t border-hairline pt-8' : 'py-12 bg-canvas'}`}>
+  <div class={`${isStudio ? '' : 'max-w-[1400px] mx-auto px-6 lg:px-8'}`}>
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <h2 class="text-xl font-bold text-ink">Related Tools</h2>
+        <p class="text-sm text-body">Other useful tools from the {category?.name} category.</p>
+      </div>
+    </div>
+    
+    <div class={`grid grid-cols-1 gap-6 sm:grid-cols-2 ${isStudio ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
+      {relatedTools.map((tool) => (
+        <ToolCard 
+          {...tool} 
+          href={tool.comingSoon ? '#' : `/studio${tool.href}`}
+          category={isStudio ? undefined : category?.name.replace(' PDF', '')} 
+        />
+      ))}
+    </div>
+  </div>
+</section>

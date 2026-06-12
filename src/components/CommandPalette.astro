@@ -1,0 +1,264 @@
+---
+import { toolCategories } from '../config/tools';
+import { Search, X, Command, Star, Clock, Sparkles, ChevronRight, FileText } from 'lucide-astro';
+
+const allTools = toolCategories.flatMap(cat => 
+  cat.tools.map(tool => ({
+    ...tool,
+    categoryName: cat.name
+  }))
+);
+
+// Prepare serializable tools for client-side search
+const clientTools = allTools.map(t => ({
+  title: t.title,
+  description: t.description,
+  href: t.href,
+  category: t.categoryName.replace(' PDF', ''),
+  comingSoon: t.comingSoon || false
+}));
+---
+
+<div id="command-palette" class="fixed inset-0 z-[100] hidden items-start justify-center pt-[15vh] px-4 sm:px-6">
+  <!-- Backdrop -->
+  <div id="palette-backdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"></div>
+  
+  <!-- Palette Content -->
+  <div class="relative w-full max-w-[600px] transform overflow-hidden rounded-xl border border-hairline bg-canvas shadow-2xl transition-all animate-in fade-in zoom-in-95 duration-200">
+    <div class="flex items-center border-b border-hairline px-4">
+      <Search size={20} class="text-mute" />
+      <input 
+        type="text" 
+        id="palette-input"
+        class="h-14 w-full border-none bg-transparent px-4 text-base text-ink outline-none placeholder:text-mute focus:ring-0" 
+        placeholder="Search tools, categories, or keywords..."
+        autocomplete="off"
+      />
+      <div class="flex items-center gap-xs rounded border border-hairline bg-canvas-soft px-xs py-0.5 text-[10px] font-mono text-mute">
+         <span class="text-xs">ESC</span>
+      </div>
+    </div>
+
+    <div id="palette-results" class="max-h-[60vh] overflow-y-auto p-2 no-scrollbar">
+       <!-- Default View (Suggestions) -->
+       <div id="palette-suggestions" class="space-y-4 p-2">
+          <div>
+            <span class="px-2 text-[10px] font-mono font-bold uppercase tracking-widest text-mute">Popular Tools</span>
+            <div class="mt-2 space-y-px text-left">
+               {allTools.filter(t => !t.comingSoon).slice(0, 6).map(tool => {
+                 const Icon = tool.icon;
+                 return (
+                   <a href={tool.comingSoon ? '#' : `/studio${tool.href}`} class="flex items-center gap-md rounded-lg px-2 py-2.5 hover:bg-canvas-soft group transition-colors text-left">
+                     <div class="flex h-8 w-8 items-center justify-center rounded-md bg-canvas-soft group-hover:bg-canvas border border-hairline text-mute group-hover:text-link transition-colors shrink-0">
+                       <Icon size={18} />
+                     </div>
+                     <div class="flex-grow min-w-0">
+                        <div class="text-sm font-semibold text-ink">{tool.title}</div>
+                        <div class="text-xs text-mute truncate">{tool.description}</div>
+                     </div>
+                     <ChevronRight size={14} class="text-mute opacity-0 group-hover:opacity-100 transition-all shrink-0" />
+                   </a>
+                 )
+               })}
+            </div>
+          </div>
+       </div>
+
+       <!-- Search Results -->
+       <div id="palette-search-results" class="hidden space-y-px">
+          <!-- Dynamically filled -->
+       </div>
+
+       <!-- Empty State -->
+       <div id="palette-empty" class="hidden py-12 text-center">
+          <Sparkles size={32} class="mx-auto text-mute mb-4" />
+          <h3 class="text-sm font-semibold text-ink">No matching tools found</h3>
+          <p class="mt-1 text-xs text-body">Try searching for "PDF", "Merge", or "Convert"</p>
+       </div>
+    </div>
+
+    <div class="flex items-center justify-between border-t border-hairline bg-canvas-soft px-4 py-2 text-[10px] font-mono text-mute">
+       <div class="flex items-center gap-md">
+          <span class="flex items-center gap-1"><span class="rounded border border-hairline bg-canvas px-1">↑↓</span> Navigate</span>
+          <span class="flex items-center gap-1"><span class="rounded border border-hairline bg-canvas px-1">ENTER</span> Select</span>
+       </div>
+       <div class="flex items-center gap-1">
+          <Command size={10} /> <span class="rounded border border-hairline bg-canvas px-1">K</span> to open
+       </div>
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ clientTools }}>
+  (function() {
+    let selectedIndex = -1;
+
+    function getActiveItems() {
+      const results = document.getElementById('palette-search-results');
+      const suggestions = document.getElementById('palette-suggestions');
+      if (results && !results.classList.contains('hidden')) {
+        return Array.from(results.querySelectorAll('a'));
+      }
+      if (suggestions && !suggestions.classList.contains('hidden')) {
+        return Array.from(suggestions.querySelectorAll('a'));
+      }
+      return [];
+    }
+
+    function updateSelection() {
+      const items = getActiveItems();
+      items.forEach((item, index) => {
+        if (index === selectedIndex) {
+          item.classList.add('bg-canvas-soft', 'ring-1', 'ring-link/20');
+          item.scrollIntoView({ block: 'nearest' });
+        } else {
+          item.classList.remove('bg-canvas-soft', 'ring-1', 'ring-link/20');
+        }
+      });
+    }
+
+    function openPalette() {
+      const palette = document.getElementById('command-palette');
+      const input = document.getElementById('palette-input');
+      if (!palette || !input) return;
+
+      palette.classList.remove('hidden');
+      palette.classList.add('flex');
+      selectedIndex = 0;
+      setTimeout(() => {
+        input.focus();
+        updateSelection();
+      }, 50);
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePalette() {
+      const palette = document.getElementById('command-palette');
+      const input = document.getElementById('palette-input');
+      if (!palette || !input) return;
+
+      palette.classList.add('hidden');
+      palette.classList.remove('flex');
+      document.body.style.overflow = '';
+      input.value = '';
+      selectedIndex = -1;
+      document.getElementById('palette-suggestions')?.classList.remove('hidden');
+      document.getElementById('palette-search-results')?.classList.add('hidden');
+      document.getElementById('palette-empty')?.classList.add('hidden');
+    }
+
+    function setupCommandPalette() {
+      const input = document.getElementById('palette-input');
+      const backdrop = document.getElementById('palette-backdrop');
+      
+      if (!input) return;
+
+      backdrop?.addEventListener('click', closePalette);
+      
+      input.addEventListener('input', () => {
+        const query = input.value.toLowerCase().trim();
+        const sugg = document.getElementById('palette-suggestions');
+        const res = document.getElementById('palette-search-results');
+        const emp = document.getElementById('palette-empty');
+        
+        selectedIndex = 0;
+
+        if (query.length === 0) {
+          sugg?.classList.remove('hidden');
+          res?.classList.add('hidden');
+          emp?.classList.add('hidden');
+          updateSelection();
+          return;
+        }
+
+        sugg?.classList.add('hidden');
+        const filtered = clientTools.filter(t => 
+          t.title.toLowerCase().includes(query) || 
+          t.description.toLowerCase().includes(query) ||
+          t.category.toLowerCase().includes(query)
+        );
+
+        if (filtered.length > 0 && res && emp) {
+          res.classList.remove('hidden');
+          emp.classList.add('hidden');
+          res.innerHTML = filtered.map(t => `
+            <a href="${t.comingSoon ? '#' : '/studio' + t.href}" class="flex items-center gap-md rounded-lg px-2 py-2 hover:bg-canvas-soft group transition-colors text-left">
+              <div class="flex h-8 w-8 items-center justify-center rounded-md bg-canvas-soft group-hover:bg-canvas border border-hairline text-mute group-hover:text-link transition-colors shrink-0">
+                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div class="flex-grow min-w-0">
+                 <div class="flex items-center gap-2">
+                   <div class="text-sm font-semibold text-ink">${t.title}</div>
+                   ${t.comingSoon ? '<span class="text-[8px] font-mono font-bold uppercase tracking-tighter border border-hairline px-1 rounded bg-mute/5 text-mute">Soon</span>' : ''}
+                 </div>
+                 <div class="text-xs text-mute truncate">${t.description}</div>
+              </div>
+              <span class="text-[10px] font-mono text-mute px-1.5 py-0.5 rounded bg-canvas-soft border border-hairline shrink-0">${t.category}</span>
+            </a>
+          `).join('');
+          updateSelection();
+        } else if (res && emp) {
+          res.classList.add('hidden');
+          emp.classList.remove('hidden');
+        }
+      });
+
+      if (!window.commandPaletteGlobalInitialized) {
+        window.commandPaletteGlobalInitialized = true;
+        
+        document.addEventListener('keydown', (e) => {
+          const currentPalette = document.getElementById('command-palette');
+          const isVisible = currentPalette && !currentPalette.classList.contains('hidden');
+
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            openPalette();
+            return;
+          }
+
+          if (!isVisible) return;
+
+          if (e.key === 'Escape') {
+            closePalette();
+          } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            const items = getActiveItems();
+            if (items.length > 0) {
+              selectedIndex = (selectedIndex + 1) % items.length;
+              updateSelection();
+            }
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            const items = getActiveItems();
+            if (items.length > 0) {
+              selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+              updateSelection();
+            }
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const items = getActiveItems();
+            if (items[selectedIndex]) {
+              items[selectedIndex].click();
+              closePalette();
+            }
+          }
+        });
+
+        window.addEventListener('open-command-palette', openPalette);
+      }
+    }
+
+    setupCommandPalette();
+    document.addEventListener('astro:after-swap', setupCommandPalette);
+  })();
+</script>
+
+<style>
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+</style>

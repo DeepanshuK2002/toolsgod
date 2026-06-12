@@ -1,0 +1,176 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const title = "Contact Us — ToolsGod";
+const description = "Get in touch with the ToolsGod team for support, feedback, or legal inquiries.";
+
+const contactCategories = [
+  { id: 'support', label: 'Technical Support' },
+  { id: 'feedback', label: 'General Feedback' },
+  { id: 'legal', label: 'Legal Inquiry' },
+  { id: 'other', label: 'Other' },
+];
+---
+
+<Layout title={title} description={description}>
+  <main class="py-20 bg-canvas">
+    <div class="max-w-[800px] mx-auto px-10 py-10">
+      <!-- Back Navigation -->
+      <nav class="mb-12">
+        <a href="/" class="text-sm font-mono text-mute hover:text-ink flex items-center gap-2 group">
+          <span class="transition-transform group-hover:-translate-x-1">←</span> Back to home
+        </a>
+      </nav>
+
+      <!-- Page Title -->
+      <header class="mb-16">
+        <h1 class="text-5xl font-bold tracking-tight text-ink mb-4">Contact Us</h1>
+        <p class="text-xl text-body leading-relaxed">
+          Have a question or suggestion? We'd love to hear from you.
+        </p>
+      </header>
+
+      <!-- Contact Intro -->
+      <div class="mb-16 space-y-6">
+        <p class="text-lg text-body leading-relaxed">
+          The fastest way to reach us is through the form below. For direct inquiries, you can also email us at <code class="bg-canvas-soft px-1.5 py-0.5 rounded font-mono text-ink">hello@toolsgod.com</code>.
+        </p>
+      </div>
+
+      <!-- Contact Form -->
+      <section class="border border-hairline p-8 md:p-12 rounded-sm bg-canvas shadow-sm">
+        <form id="contact-form" class="space-y-10">
+          <!-- Success State -->
+          <div id="form-success" class="hidden p-6 bg-success/5 border border-success/20 rounded-sm text-center">
+            <h3 class="text-xl font-bold text-ink mb-2">Message Sent</h3>
+            <p class="text-body">Thank you for reaching out. We'll get back to you as soon as possible.</p>
+          </div>
+
+          <!-- Error State -->
+          <div id="form-error" class="hidden p-6 bg-error/5 border border-error/20 rounded-sm text-center">
+            <h3 class="text-xl font-bold text-ink mb-2">Something went wrong</h3>
+            <p class="text-body">Please try again later or contact us directly via email.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="space-y-3">
+              <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-mute">
+                Full Name
+              </label>
+              <input 
+                type="text" 
+                name="name"
+                required
+                class="w-full bg-canvas border border-hairline rounded-sm px-4 py-3 outline-none focus:border-ink transition-all text-ink font-medium placeholder:text-mute/30" 
+                placeholder="Name" 
+              />
+            </div>
+            <div class="space-y-3">
+              <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-mute">
+                Email Address
+              </label>
+              <input 
+                type="email" 
+                name="email"
+                required
+                class="w-full bg-canvas border border-hairline rounded-sm px-4 py-3 outline-none focus:border-ink transition-all text-ink font-medium placeholder:text-mute/30" 
+                placeholder="email@example.com" 
+              />
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-mute">
+              Subject
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {contactCategories.map(cat => (
+                <label class="relative cursor-pointer group">
+                  <input type="radio" name="subject" value={cat.id} class="peer sr-only" required />
+                  <div class="flex items-center justify-center p-4 rounded-sm border border-hairline bg-canvas transition-all peer-checked:border-ink peer-checked:bg-canvas-soft hover:border-mute text-center">
+                    <span class="text-[10px] font-mono font-bold uppercase tracking-tight">{cat.label}</span>
+                  </div>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <label class="block text-[10px] font-mono font-bold uppercase tracking-widest text-mute">
+              Your Message
+            </label>
+            <textarea 
+              name="message"
+              rows="8" 
+              required
+              class="w-full bg-canvas border border-hairline rounded-sm px-4 py-3 outline-none focus:border-ink transition-all resize-none text-ink font-medium placeholder:text-mute/30" 
+              placeholder="How can we help?"
+            ></textarea>
+          </div>
+
+          <button type="submit" class="w-full bg-primary text-on-primary h-14 font-mono font-bold uppercase tracking-widest hover:opacity-90 active:scale-[0.99] transition-all">
+            Send Message
+          </button>
+        </form>
+      </section>
+
+      <!-- Alternative Methods -->
+      <section class="mt-24 space-y-8">
+        <h2 class="text-2xl font-bold text-ink tracking-tight">Alternative Contact Methods</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="p-6 border border-hairline rounded-sm">
+            <h3 class="font-bold text-ink mb-2">GitHub Issues</h3>
+            <p class="text-sm text-body leading-relaxed mb-4">Report bugs or request features directly on our public repository.</p>
+            <a href="https://github.com/toolsgod" class="text-ink font-bold border-b border-ink hover:text-mute hover:border-mute transition-colors text-sm">Open on GitHub</a>
+          </div>
+          <div class="p-6 border border-hairline rounded-sm">
+            <h3 class="font-bold text-ink mb-2">Twitter / X</h3>
+            <p class="text-sm text-body leading-relaxed mb-4">Follow us for updates and quick support inquiries.</p>
+            <a href="https://twitter.com/toolsgod" class="text-ink font-bold border-b border-ink hover:text-mute hover:border-mute transition-colors text-sm">@ToolsGod</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="mt-32 pt-12 border-t border-hairline">
+        <p class="text-mute text-sm">Typically responding within 24-48 business hours.</p>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    function setupContactForm() {
+      const form = document.getElementById('contact-form') as HTMLFormElement;
+      const successMsg = document.getElementById('form-success');
+      const errorMsg = document.getElementById('form-error');
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // Simulated submission
+        const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+        const originalText = submitBtn.textContent;
+        
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending...';
+
+        try {
+          // Simulate network delay
+          await new Promise(resolve => setTimeout(resolve, 1500));
+          
+          // Success
+          form.classList.add('hidden');
+          successMsg?.classList.remove('hidden');
+          window.scrollTo({ top: (form as any).offsetTop - 100, behavior: 'smooth' });
+        } catch (error) {
+          errorMsg?.classList.remove('hidden');
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText;
+        }
+      });
+    }
+
+    setupContactForm();
+    document.addEventListener('astro:after-swap', setupContactForm);
+  </script>
+</Layout>

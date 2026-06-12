@@ -1,0 +1,115 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const title = "Privacy Policy — ToolsGod";
+const description = "Our commitment to your digital privacy and data security.";
+---
+
+<Layout title={title} description={description}>
+  <main class="py-20 bg-canvas">
+    <div class="max-w-[800px] mx-auto px-10 py-10">
+      <!-- Back Navigation -->
+      <nav class="mb-12">
+        <a href="/" class="text-sm font-mono text-mute hover:text-ink flex items-center gap-2 group">
+          <span class="transition-transform group-hover:-translate-x-1">←</span> Back to home
+        </a>
+      </nav>
+
+      <!-- Page Title -->
+      <header class="mb-16">
+        <h1 class="text-5xl font-bold tracking-tight text-ink mb-4">Privacy Policy</h1>
+        <p class="text-xl text-body leading-relaxed italic">
+          Last updated: June 2024
+        </p>
+      </header>
+
+      <!-- Policy Content -->
+      <div class="space-y-16">
+        <section class="space-y-6">
+          <h2 class="text-2xl font-bold text-ink tracking-tight">Overview</h2>
+          <div class="text-lg text-body leading-relaxed space-y-4">
+            <p>
+              ToolsGod is built on a <strong class="text-ink">"Privacy First"</strong> architecture. Our primary technical goal is to eliminate the need for server-side file processing, ensuring that your sensitive data never leaves your local environment.
+            </p>
+            <p>
+              This policy describes how we handle information when you use our website and tools. Because we process everything locally, our "collection" of data is almost non-existent by design.
+            </p>
+          </div>
+        </section>
+
+        <section class="space-y-6">
+          <h2 class="text-2xl font-bold text-ink tracking-tight">Information We Collect</h2>
+          <div class="text-lg text-body leading-relaxed space-y-4">
+            <p>
+              We do not collect any personal information from your documents, images, or files. When you "upload" a file to a tool on ToolsGod, that file is loaded into your browser's memory—not our servers.
+            </p>
+            <p>
+              We do not require user accounts, email addresses, or any form of registration to use our core tools.
+            </p>
+          </div>
+        </section>
+
+        <section class="space-y-6">
+          <h2 class="text-2xl font-bold text-ink tracking-tight">How Information Is Used</h2>
+          <div class="text-lg text-body leading-relaxed space-y-4">
+            <p>
+              Any data processed by our tools is used solely for the immediate task requested (e.g., merging PDFs, converting images). Once the task is complete and you close the browser tab, the data is cleared from your device's memory.
+            </p>
+          </div>
+        </section>
+
+        <section class="space-y-6">
+          <h2 class="text-2xl font-bold text-ink tracking-tight">Cookies and Local Storage</h2>
+          <div class="text-lg text-body leading-relaxed space-y-4">
+            <p>
+              We use <code class="bg-canvas-soft px-1.5 py-0.5 rounded font-mono text-ink">localStorage</code> to save your preferences, such as theme settings (dark/light mode) or calibration data for measurement tools. This data stays on your device and is never synced to our servers.
+            </p>
+            <p>
+              We do not use third-party tracking or advertising cookies.
+            </p>
+          </div>
+        </section>
+
+        <section class="space-y-6">
+          <h2 class="text-2xl font-bold text-ink tracking-tight">Third-Party Services</h2>
+          <div class="text-lg text-body leading-relaxed space-y-4">
+            <p>
+              Our website is hosted as a static site. We may use anonymous, privacy-respecting analytics services to monitor site performance. These services do not have access to your files or personal identity.
+            </p>
+          </div>
+        </section>
+
+        <section class="space-y-6">
+          <h2 class="text-2xl font-bold text-ink tracking-tight">Data Security</h2>
+          <div class="text-lg text-body leading-relaxed space-y-4">
+            <p>
+              Since your data is never transmitted to us, the security of your files depends on the security of your local device and browser environment. We use modern web standards (HTTPS) to ensure that the code you run is delivered securely from our host to your browser.
+            </p>
+          </div>
+        </section>
+
+        <section class="space-y-6">
+          <h2 class="text-2xl font-bold text-ink tracking-tight">User Rights</h2>
+          <div class="text-lg text-body leading-relaxed space-y-4">
+            <p>
+              You have the right to use our tools without being tracked. You can also clear all site data (preferences and local storage) at any time through your browser settings.
+            </p>
+          </div>
+        </section>
+
+        <section class="space-y-6">
+          <h2 class="text-2xl font-bold text-ink tracking-tight">Contact Information</h2>
+          <div class="text-lg text-body leading-relaxed space-y-4">
+            <p>
+              If you have any questions about this Privacy Policy, please contact us at <code class="bg-canvas-soft px-1.5 py-0.5 rounded font-mono text-ink">privacy@toolsgod.com</code> or through our <a href="/contact" class="text-ink font-bold border-b border-ink hover:text-mute hover:border-mute transition-colors">contact page</a>.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <footer class="mt-32 pt-12 border-t border-hairline">
+        <p class="text-mute text-sm">© {new Date().getFullYear()} ToolsGod — Privacy First.</p>
+      </footer>
+    </div>
+  </main>
+</Layout>

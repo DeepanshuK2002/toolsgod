@@ -1,0 +1,247 @@
+---
+import FileUpload from '../FileUpload.astro';
+import { Shield, Zap, Download, Plus, ShieldCheck, FileText } from 'lucide-astro';
+---
+
+<div id="workspace-container" class="workspace-shell max-w-[1400px] mx-auto">
+  <!-- Upload State -->
+  <div id="upload-state" class="flex grow flex-col items-center justify-center p-lg sm:pb-xl min-h-[400px]">
+    <FileUpload id="merge-upload" />
+    
+    <div class="mt-lg flex flex-col md:flex-row flex-wrap items-center justify-center gap-x-xl gap-y-sm">
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Shield size={16} class="shrink-0 text-success" />
+        <span>Processed locally in browser</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Zap size={16} class="shrink-0 text-warning" />
+        <span>Instant merging, no waiting</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Download size={16} class="shrink-0 text-link" />
+        <span>No watermarks on result</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Processing State -->
+  <div id="processing-state" class="hidden flex-col grow">
+    <div class="flex flex-col gap-sm border-b border-hairline bg-canvas-soft p-md sm:flex-row sm:items-center sm:justify-between">
+      <span class="text-sm font-semibold text-body"><span id="file-count">0</span> Files Selected</span>
+      <div class="flex flex-wrap gap-sm">
+         <button id="add-more" class="btn-secondary btn-sm h-8 px-md flex items-center gap-xs text-ink">
+           <Plus size={14} /> Add More
+         </button>
+         <button id="clear-all-files" class="btn-secondary btn-sm h-8 px-md text-error hover:bg-error-soft">
+           Clear All
+         </button>
+      </div>
+    </div>
+    
+    <div id="file-list" class="grow p-lg space-y-md max-h-[500px] overflow-y-auto">
+      <!-- Files will be injected here -->
+    </div>
+
+    <div class="p-lg border-t border-hairline bg-canvas flex justify-end gap-md">
+      <button id="merge-button" class="btn-primary px-3xl text-on-primary">
+        Merge PDFs
+      </button>
+    </div>
+  </div>
+
+  <!-- Success State -->
+  <div id="success-state" class="hidden p-4xl text-center flex-col items-center justify-center grow animate-fade-in">
+     <div class="h-20 w-20 bg-success/10 text-success rounded-full flex items-center justify-center mb-xl">
+       <ShieldCheck size={40} />
+     </div>
+     <h2 class="text-2xl font-bold text-ink">PDFs Merged Successfully!</h2>
+     <p class="mt-md text-body">Your merged document is ready. It never left your computer.</p>
+     
+     <div class="mt-xl w-full max-w-md mx-auto">
+       <label for="file-name" class="block text-xs font-mono font-bold uppercase tracking-widest text-mute mb-2 text-left">Filename</label>
+       <div class="flex items-center gap-xs p-xs rounded-lg border border-hairline bg-canvas focus-within:border-link transition-all">
+          <input 
+            type="text" 
+            id="file-name" 
+            placeholder="Enter filename" 
+            class="grow bg-transparent px-sm py-xs outline-none text-sm font-medium text-ink"
+            value="merged-document"
+          />
+          <span class="text-mute text-xs font-mono pr-sm">.pdf</span>
+       </div>
+     </div>
+
+     <div class="mt-2xl flex flex-col sm:flex-row gap-md justify-center">
+       <button id="download-btn" class="btn-primary px-3xl gap-sm text-on-primary">
+         <Download size={20} /> Download PDF
+       </button>
+       <button id="start-over" class="btn-secondary px-3xl text-ink">
+         Start Over
+       </button>
+     </div>
+  </div>
+</div>
+
+<script>
+  import { PDFDocument } from 'pdf-lib';
+
+  function setupMergeTool() {
+    const uploadInput = document.getElementById('merge-upload') as HTMLInputElement;
+    const addMoreInput = document.createElement('input');
+    addMoreInput.type = 'file';
+    addMoreInput.multiple = true;
+    addMoreInput.accept = '.pdf';
+    
+    const uploadState = document.getElementById('upload-state');
+    const processingState = document.getElementById('processing-state');
+    const successState = document.getElementById('success-state');
+    const fileList = document.getElementById('file-list');
+    const fileCount = document.getElementById('file-count');
+    const mergeButton = document.getElementById('merge-button');
+    const clearAll = document.getElementById('clear-all-files');
+    const addMore = document.getElementById('add-more');
+    const downloadBtn = document.getElementById('download-btn');
+    const fileNameInput = document.getElementById('file-name') as HTMLInputElement;
+    const startOver = document.getElementById('start-over');
+
+    let files: File[] = [];
+    let mergedBlob: Blob | null = null;
+
+    function updateUI() {
+      if (files.length === 0) {
+        uploadState?.classList.remove('hidden');
+        uploadState?.classList.add('flex');
+        processingState?.classList.add('hidden');
+        processingState?.classList.remove('flex');
+        successState?.classList.add('hidden');
+        successState?.classList.remove('flex');
+      } else if (!mergedBlob) {
+        uploadState?.classList.add('hidden');
+        uploadState?.classList.remove('flex');
+        processingState?.classList.remove('hidden');
+        processingState?.classList.add('flex');
+        successState?.classList.add('hidden');
+        successState?.classList.remove('flex');
+        
+        renderFileList();
+      } else {
+        uploadState?.classList.add('hidden');
+        processingState?.classList.add('hidden');
+        successState?.classList.remove('hidden');
+        successState?.classList.add('flex');
+      }
+    }
+
+    function renderFileList() {
+      if (!fileList || !fileCount) return;
+      
+      fileList.innerHTML = '';
+      fileCount.textContent = files.length.toString();
+      
+      files.forEach((file, index) => {
+        const item = document.createElement('div');
+        item.className = 'flex min-w-0 items-center gap-md p-md bg-canvas rounded-lg border border-hairline shadow-level-2 group text-ink';
+        item.draggable = true;
+        
+        item.innerHTML = `
+          <div class="text-mute cursor-grab active:cursor-grabbing">
+             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg>
+          </div>
+          <div class="h-10 w-10 bg-link-bg-soft text-link rounded flex items-center justify-center shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div class="min-w-0 grow overflow-hidden text-left">
+            <div class="font-semibold text-sm truncate text-ink">${file.name}</div>
+            <div class="text-xs text-mute">${(file.size / 1024 / 1024).toFixed(2)} MB</div>
+          </div>
+          <button class="remove-file p-sm text-mute hover:text-error hover:bg-error-soft rounded-full transition-colors" data-index="${index}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+          </button>
+        `;
+        
+        fileList.appendChild(item);
+      });
+
+      fileList.querySelectorAll('.remove-file').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const index = parseInt((e.currentTarget as HTMLElement).dataset.index!);
+          files.splice(index, 1);
+          updateUI();
+        });
+      });
+    }
+
+    uploadInput?.addEventListener('change', (e) => {
+      const selectedFiles = Array.from((e.target as HTMLInputElement).files || []);
+      files = [...files, ...selectedFiles];
+      updateUI();
+    });
+
+    addMore?.addEventListener('click', () => {
+      addMoreInput.click();
+    });
+
+    addMoreInput.addEventListener('change', (e) => {
+      const selectedFiles = Array.from((e.target as HTMLInputElement).files || []);
+      files = [...files, ...selectedFiles];
+      updateUI();
+    });
+
+    clearAll?.addEventListener('click', () => {
+      files = [];
+      updateUI();
+    });
+
+    mergeButton?.addEventListener('click', async () => {
+      if (files.length < 2) {
+        alert('Please select at least 2 PDF files to merge.');
+        return;
+      }
+
+      mergeButton.textContent = 'Processing...';
+      mergeButton.setAttribute('disabled', 'true');
+
+      try {
+        const mergedPdf = await PDFDocument.create();
+        
+        for (const file of files) {
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await PDFDocument.load(arrayBuffer);
+          const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+          copiedPages.forEach((page) => mergedPdf.addPage(page));
+        }
+
+        const pdfBytes = await mergedPdf.save();
+        mergedBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+        
+        updateUI();
+      } catch (error) {
+        console.error('Error merging PDFs:', error);
+        alert('An error occurred while merging PDFs.');
+        mergeButton.textContent = 'Merge PDFs';
+        mergeButton.removeAttribute('disabled');
+      }
+    });
+
+    downloadBtn?.addEventListener('click', () => {
+      if (!mergedBlob) return;
+      const customName = fileNameInput?.value || 'merged-document';
+      const finalName = `${customName} - toolsgod.pdf`;
+      const url = URL.createObjectURL(mergedBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = finalName;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    startOver?.addEventListener('click', () => {
+      files = [];
+      mergedBlob = null;
+      updateUI();
+    });
+  }
+
+  setupMergeTool();
+  document.addEventListener('astro:after-swap', setupMergeTool);
+</script>

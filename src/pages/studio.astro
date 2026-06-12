@@ -1,0 +1,192 @@
+---
+import WorkspaceLayout from '../layouts/WorkspaceLayout.astro';
+import Container from '../components/Container.astro';
+import ToolCard from '../components/ToolCard.astro';
+import { toolCategories, masterCategories } from '../config/tools';
+import { 
+  Search, 
+  Star, 
+  Clock, 
+  Sparkles, 
+  ChevronRight, 
+  LayoutGrid, 
+  FileText, 
+  FileImage, 
+  Video, 
+  Music, 
+  Youtube, 
+  Code2, 
+  Palette, 
+  Calculator, 
+  ShieldCheck, 
+  Zap,
+  Layers,
+  Globe,
+  Scissors,
+  Pencil,
+  Briefcase,
+  SearchCode,
+  Type
+} from 'lucide-astro';
+
+const title = "ToolsGod Studio — All-in-One Professional Workspace";
+const description = "Your high-performance workspace for professional file, image, and developer tools. Search, switch, and manage everything from a single interface.";
+
+// Extract all tools for search and display
+const allTools = toolCategories.flatMap(cat => cat.tools);
+const activeTools = allTools.filter(t => !t.comingSoon);
+---
+
+<WorkspaceLayout title={title} description={description}>
+  <div class="pt-8 pb-10 px-6 lg:px-8 max-w-[1400px] mx-auto">
+    <!-- Dashboard Grid -->
+    <div class="space-y-8">
+      
+      <!-- Favorites Section -->
+      <div id="favorites-section" class="hidden">
+         <div class="flex items-center gap-xs mb-3 text-mute uppercase font-mono font-bold text-[10px] tracking-widest">
+           <Star size={14} class="text-warning fill-warning/20" />
+           <span>Favorites</span>
+         </div>
+         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="favorites-grid"></div>
+      </div>
+
+      <!-- Categories Display -->
+      <div class="space-y-8" id="categories-container">
+        {toolCategories.map((category) => {
+          const CategoryIcon = category.icon;
+          return (
+            <div class={`category-group transition-all duration-500 ${category.id === 'utility' ? 'border-y border-hairline/30' : ''}`} id={category.id} data-category={category.id}>
+              <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-sm">
+                   <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-hairline bg-canvas shadow-level-2 text-primary">
+                     <CategoryIcon size={20} />
+                   </div>
+                   <h2 class="text-xl font-bold text-ink">{category.name}</h2>
+                </div>
+              </div>
+              
+              <div class="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {category.tools.map((tool) => (
+                  <ToolCard 
+                    {...tool} 
+                    href={tool.comingSoon ? '#' : `/studio${tool.href}`}
+                    category={category.name.replace(' PDF', '')} 
+                  />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function setupWorkspace() {
+      // Listen for category updates from Sidebar Master Panel
+      window.addEventListener('update-sidebar-categories', (e: any) => {
+        const { ids, name, shortName } = e.detail;
+        
+        const container = document.getElementById('categories-container');
+        if (!container) return;
+
+        // Remove existing dashboard group labels
+        container.querySelectorAll('.dashboard-group-label').forEach(el => el.remove());
+
+        // Create Group Labels
+        const activeLabel = document.createElement('div');
+        activeLabel.className = 'dashboard-group-label mb-10 flex items-center gap-4';
+        activeLabel.innerHTML = `<div class="h-px flex-grow bg-primary/20"></div><div class="px-6 py-2 rounded-full border border-primary/20 bg-primary/5 text-xs font-black uppercase tracking-[0.3em] text-primary shadow-sm shadow-primary/10">Active Workbench: ${name}</div><div class="h-px flex-grow bg-primary/20"></div>`;
+        
+        const otherLabel = document.createElement('div');
+        otherLabel.className = 'dashboard-group-label my-20 flex items-center gap-4';
+        otherLabel.innerHTML = `<div class="h-px flex-grow bg-white/5"></div><div class="px-6 py-2 rounded-full border border-white/10 bg-white/5 text-xs font-black uppercase tracking-[0.3em] text-mute">Explore More Utilities</div><div class="h-px flex-grow bg-white/5"></div>`;
+
+        // Get groups
+        const categoryGroups = document.querySelectorAll('.category-group');
+        const selectedGroups = Array.from(categoryGroups).filter(group => {
+          const catId = (group as HTMLElement).dataset.category;
+          return ids.length > 0 && ids.includes(catId || '');
+        });
+
+        const nonSelectedGroups = Array.from(categoryGroups).filter(group => {
+          const catId = (group as HTMLElement).dataset.category;
+          return !ids.includes(catId || '');
+        });
+
+        // Sort selected groups by tool count (most tools first)
+        selectedGroups.sort((a, b) => {
+          const countA = a.querySelectorAll('.grid > a').length;
+          const countB = b.querySelectorAll('.grid > a').length;
+          return countB - countA;
+        });
+
+        // Reorder selected groups
+        selectedGroups.forEach(group => {
+          const header = group.querySelector('.flex.items-center.justify-between.mb-6');
+          const oldBadge = header?.querySelector('.suite-badge-dashboard');
+          if (oldBadge) oldBadge.remove();
+
+          container.appendChild(group);
+          group.classList.remove('opacity-40', 'grayscale-[0.5]');
+          group.classList.add('selected-group');
+
+          if (shortName && header) {
+            const badge = document.createElement('span');
+            badge.className = 'suite-badge-dashboard ml-3 text-[10px] font-mono font-black uppercase tracking-[0.2em] px-2 py-0.5 rounded-full bg-primary text-on-primary';
+            badge.textContent = shortName;
+            header.querySelector('h2')?.after(badge);
+          }
+        });
+
+        // Reorder non-selected groups
+        nonSelectedGroups.forEach(group => {
+          const header = group.querySelector('.flex.items-center.justify-between.mb-6');
+          const oldBadge = header?.querySelector('.suite-badge-dashboard');
+          if (oldBadge) oldBadge.remove();
+
+          container.appendChild(group);
+          group.classList.add('opacity-40', 'grayscale-[0.5]');
+          group.classList.remove('selected-group');
+        });
+
+        // Insert Labels
+        if (selectedGroups.length > 0 && ids.length > 0) {
+          container.prepend(activeLabel);
+          if (nonSelectedGroups.length > 0) {
+            nonSelectedGroups[0].before(otherLabel);
+          }
+        }
+
+        // Smooth scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Favorites logic
+      function updateDashboard() {
+        const favorites = JSON.parse(localStorage.getItem('tg-favorites') || '[]');
+        const favSection = document.getElementById('favorites-section');
+        
+        if (favorites.length > 0 && favSection) {
+          favSection.classList.remove('hidden');
+        }
+      }
+
+      updateDashboard();
+    }
+
+    setupWorkspace();
+    document.addEventListener('astro:after-swap', setupWorkspace);
+  </script>
+
+  <style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</WorkspaceLayout>

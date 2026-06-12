@@ -1,0 +1,216 @@
+---
+import FileUpload from '../FileUpload.astro';
+import { Zap, Shield, Download, ShieldCheck, FileText, Settings } from 'lucide-astro';
+---
+
+<div id="workspace-container" class="workspace-shell max-w-[1400px] mx-auto text-ink">
+  <!-- Upload State -->
+  <div id="upload-state" class="flex grow flex-col items-center justify-center p-lg sm:pb-xl min-h-[400px]">
+    <FileUpload id="compress-upload" multiple={false} />
+    
+    <div class="mt-lg flex flex-col md:flex-row flex-wrap items-center justify-center gap-x-xl gap-y-sm">
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Shield size={16} class="shrink-0 text-success" />
+        <span>Private local processing</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Zap size={16} class="shrink-0 text-warning" />
+        <span>Fast optimization</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Download size={16} class="shrink-0 text-link" />
+        <span>Free, high quality</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Processing State -->
+  <div id="processing-state" class="hidden flex-col grow">
+    <div class="flex flex-col gap-sm border-b border-hairline bg-canvas-soft p-md sm:flex-row sm:items-center sm:justify-between">
+      <span class="text-sm font-semibold text-body" id="file-info">Ready to Compress</span>
+      <button id="clear-compress-file" class="btn-secondary btn-sm h-8 px-md text-error hover:bg-error-soft">
+        Change File
+      </button>
+    </div>
+    
+    <div class="grow p-lg flex flex-col items-center justify-center text-center">
+       <div class="h-24 w-20 bg-link-bg-soft text-link rounded-lg flex items-center justify-center mb-md border border-link/20 shadow-sm">
+         <FileText size={40} />
+       </div>
+       <h3 id="display-filename" class="w-full max-w-lg truncate text-lg font-bold text-ink text-center">filename.pdf</h3>
+       <p id="original-size" class="text-sm text-mute">Original size: 0 MB</p>
+
+       <div class="mt-xl w-full max-w-5xl space-y-md">
+          <label class="block text-left text-sm font-semibold text-ink">Compression Level</label>
+          <div class="grid grid-cols-1 gap-md sm:grid-cols-3">
+             <button class="comp-level min-w-0 border-2 border-hairline rounded-md p-lg text-left transition-all hover:border-link-deep selected bg-canvas group" data-level="recommended">
+                <div class="font-bold text-base text-ink group-hover:text-link">Recommended</div>
+                <div class="text-xs text-mute mt-xs">Good quality, good compression</div>
+             </button>
+             <button class="comp-level min-w-0 rounded-md border-2 border-hairline p-lg text-left transition-all hover:border-link-deep bg-canvas group" data-level="maximum">
+                <div class="font-bold text-base text-ink group-hover:text-link">Maximum</div>
+                <div class="text-xs text-mute mt-xs">Lower quality, high compression</div>
+             </button>
+             <button class="comp-level min-w-0 rounded-md border-2 border-hairline p-lg text-left transition-all hover:border-link-deep bg-canvas group" data-level="low">
+                <div class="font-bold text-base text-ink group-hover:text-link">Low</div>
+                <div class="text-xs text-mute mt-xs">High quality, low compression</div>
+             </button>
+          </div>
+       </div>
+    </div>
+
+    <div class="p-lg border-t border-hairline bg-canvas flex justify-end gap-md">
+      <button id="compress-button" class="btn-primary px-3xl text-on-primary">
+        Compress PDF
+      </button>
+    </div>
+  </div>
+
+  <!-- Success State -->
+  <div id="success-state" class="hidden p-4xl text-center flex-col items-center justify-center grow animate-fade-in">
+     <div class="h-20 w-20 bg-success/10 text-success rounded-full flex items-center justify-center mb-xl">
+       <ShieldCheck size={40} />
+     </div>
+     <h2 class="text-2xl font-bold text-ink">PDF Compressed Successfully!</h2>
+     <p id="savings-text" class="mt-md text-body">Saved 0% of file size.</p>
+     
+     <div class="mt-2xl flex flex-col sm:flex-row gap-md justify-center">
+       <button id="download-btn" class="btn-primary px-3xl gap-sm text-on-primary">
+         <Download size={20} /> Download PDF
+       </button>
+       <button id="start-over" class="btn-secondary px-3xl text-ink">
+         Start Over
+       </button>
+     </div>
+  </div>
+</div>
+
+<style>
+  .comp-level.selected {
+    border-color: var(--color-link-deep);
+    background-color: var(--color-link-bg-soft);
+  }
+</style>
+
+<script>
+  import { PDFDocument } from 'pdf-lib';
+
+  function setupCompressTool() {
+    const uploadInput = document.getElementById('compress-upload') as HTMLInputElement;
+    const uploadState = document.getElementById('upload-state');
+    const processingState = document.getElementById('processing-state');
+    const successState = document.getElementById('success-state');
+    const compressButton = document.getElementById('compress-button');
+    const clearAll = document.getElementById('clear-compress-file');
+    const displayFilename = document.getElementById('display-filename');
+    const originalSizeDisplay = document.getElementById('original-size');
+    const savingsText = document.getElementById('savings-text');
+    const downloadBtn = document.getElementById('download-btn');
+    const startOver = document.getElementById('start-over');
+    const compLevels = document.querySelectorAll('.comp-level');
+
+    let currentFile: File | null = null;
+    let resultBlob: Blob | null = null;
+    let selectedLevel = 'recommended';
+
+    function updateUI() {
+      if (!currentFile) {
+        uploadState?.classList.remove('hidden');
+        uploadState?.classList.add('flex');
+        processingState?.classList.add('hidden');
+        processingState?.classList.remove('flex');
+        successState?.classList.add('hidden');
+        successState?.classList.remove('flex');
+      } else if (!resultBlob) {
+        uploadState?.classList.add('hidden');
+        uploadState?.classList.remove('flex');
+        processingState?.classList.remove('hidden');
+        processingState?.classList.add('flex');
+        successState?.classList.add('hidden');
+        successState?.classList.remove('flex');
+        
+        if (displayFilename) displayFilename.textContent = currentFile.name;
+        if (originalSizeDisplay) originalSizeDisplay.textContent = `Original size: ${(currentFile.size / 1024 / 1024).toFixed(2)} MB`;
+      } else {
+        uploadState?.classList.add('hidden');
+        processingState?.classList.add('hidden');
+        successState?.classList.remove('hidden');
+        successState?.classList.add('flex');
+      }
+    }
+
+    uploadInput?.addEventListener('change', (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        currentFile = file;
+        updateUI();
+      }
+    });
+
+    compLevels.forEach(btn => {
+      btn.addEventListener('click', () => {
+        compLevels.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedLevel = (btn as HTMLElement).dataset.level!;
+      });
+    });
+
+    clearAll?.addEventListener('click', () => {
+      currentFile = null;
+      updateUI();
+    });
+
+    compressButton?.addEventListener('click', async () => {
+      if (!currentFile) return;
+
+      compressButton.textContent = 'Compressing...';
+      compressButton.setAttribute('disabled', 'true');
+
+      try {
+        const arrayBuffer = await currentFile.arrayBuffer();
+        const pdfDoc = await PDFDocument.load(arrayBuffer);
+        
+        pdfDoc.setTitle('');
+        pdfDoc.setAuthor('');
+        pdfDoc.setSubject('');
+        pdfDoc.setKeywords([]);
+        pdfDoc.setProducer('');
+        pdfDoc.setCreator('');
+
+        const pdfBytes = await pdfDoc.save({ useObjectStreams: true });
+        resultBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+        
+        const savings = Math.max(0, Math.round((1 - (resultBlob.size / currentFile.size)) * 100));
+        if (savingsText) savingsText.textContent = `Saved ${savings}% of file size. New size: ${(resultBlob.size / 1024 / 1024).toFixed(2)} MB`;
+
+        updateUI();
+      } catch (error) {
+        alert('Error compressing PDF.');
+        compressButton.textContent = 'Compress PDF';
+        compressButton.removeAttribute('disabled');
+      }
+    });
+
+    downloadBtn?.addEventListener('click', () => {
+      if (!resultBlob || !currentFile) return;
+      const url = URL.createObjectURL(resultBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = currentFile.name.replace('.pdf', '-compressed.pdf');
+      a.click();
+    });
+
+    startOver?.addEventListener('click', () => {
+      currentFile = null;
+      resultBlob = null;
+      updateUI();
+      if (compressButton) {
+        compressButton.textContent = 'Compress PDF';
+        compressButton.removeAttribute('disabled');
+      }
+    });
+  }
+
+  setupCompressTool();
+  document.addEventListener('astro:after-swap', setupCompressTool);
+</script>

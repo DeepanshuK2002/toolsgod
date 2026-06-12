@@ -1,0 +1,330 @@
+---
+import { Share2, Type, QrCode, Copy, CheckCircle2, Lock, Zap, FileText, Loader2 } from 'lucide-astro';
+---
+
+<div id="workspace-container" class="workspace-shell max-w-[1400px] mx-auto text-ink">
+  
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js" is:inline></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js" is:inline></script>
+
+  <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12 items-start p-6 lg:p-12">
+    
+    <!-- Left: Share Interface -->
+    <div class="flex flex-col w-full max-w-full mx-auto min-h-[400px] lg:col-span-2">
+      
+      <!-- SENDER VIEW: Text Input -->
+      <div id="view-input-text" class="flex flex-col items-center justify-center p-12 border-2 border-hairline hover:border-link rounded-3xl bg-canvas transition-colors group text-center grow">
+        <div class="h-20 w-20 bg-link/10 text-link rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+          <Type size={32} />
+        </div>
+        <h3 class="text-xl font-bold text-ink mb-2">Secure Text Share</h3>
+        <p class="text-sm text-body w-full mx-auto mb-6">Paste text, code, or links to share peer-to-peer.</p>
+        <textarea 
+          id="text-input"
+          class="w-full grow bg-canvas border-2 border-hairline rounded-2xl p-6 outline-none focus:border-link focus:ring-4 focus:ring-link/5 transition-all resize-none text-ink text-base font-mono placeholder:text-mute/50 min-h-[150px] mb-6"
+          placeholder="Paste or type text here..."
+        ></textarea>
+        <button id="btn-start-share" class="btn-primary w-full py-4 text-lg font-bold shadow-lg shadow-primary/20 hover:shadow-primary/30">Generate Secure Link</button>
+      </div>
+
+      <!-- SENDER VIEW: Waiting for Connection -->
+      <div id="view-sender-waiting" class="hidden flex-col items-center text-center p-8 bg-canvas-soft border border-hairline rounded-3xl grow relative overflow-hidden">
+        <div class="absolute inset-0 bg-primary/5 animate-pulse"></div>
+        <div class="relative z-10 w-full flex flex-col items-center">
+          <div class="h-16 w-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4">
+            <Loader2 size={32} class="animate-spin" />
+          </div>
+          <h3 class="text-2xl font-bold text-ink mb-2">Ready to Send</h3>
+          <p class="text-sm text-body mb-2">Waiting for receiver to connect...</p>
+          <p class="text-xs text-error font-semibold mb-8">Do not close this tab until transfer is complete.</p>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full mb-6">
+            <div class="bg-canvas border-2 border-hairline rounded-2xl p-6 flex flex-col items-center justify-center shadow-sm">
+              <p class="text-[10px] font-mono font-bold text-mute uppercase mb-2">6-Digit Code</p>
+              <p id="share-code-display" class="text-4xl font-mono font-black text-primary tracking-widest select-all">123456</p>
+            </div>
+            
+            <div class="bg-canvas border-2 border-hairline rounded-2xl p-4 flex flex-col items-center justify-center shadow-sm">
+               <canvas id="qrcode-canvas" class="mx-auto w-full max-w-[120px] h-auto"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-canvas border border-hairline rounded-2xl p-4 w-full flex items-center gap-4 shadow-sm">
+            <div class="flex-grow min-w-0 text-left">
+              <p class="text-[10px] font-mono font-bold text-mute uppercase mb-1">Share Link</p>
+              <p class="text-sm font-medium text-ink truncate" id="share-link-display">Generating link...</p>
+            </div>
+            <button id="copy-share-link" class="btn-secondary h-12 w-12 shrink-0 p-0 flex items-center justify-center rounded-xl hover:text-primary transition-colors" title="Copy Link">
+              <Copy size={18} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECEIVER VIEW: Active -->
+      <div id="view-receiver-active" class="hidden flex-col items-center justify-center text-center p-8 bg-canvas-soft border border-hairline rounded-3xl grow">
+        <div class="h-20 w-20 bg-link/10 text-link rounded-full flex items-center justify-center mb-6">
+          <Loader2 size={32} class="animate-spin" />
+        </div>
+        <h3 class="text-2xl font-bold text-ink mb-2" id="receiver-status">Connecting to peer...</h3>
+        <p class="text-sm text-body mb-6" id="receiver-details">Please wait.</p>
+      </div>
+
+      <!-- SUCCESS VIEW (Sender & Receiver) -->
+      <div id="view-success" class="hidden flex-col items-center justify-center text-center p-12 bg-success/5 border-2 border-success/20 rounded-3xl grow min-h-[400px]">
+        <div class="h-24 w-24 bg-success text-white rounded-full flex items-center justify-center mb-6 shadow-xl shadow-success/30">
+          <CheckCircle2 size={48} />
+        </div>
+        <h3 class="text-3xl font-bold text-ink mb-2" id="success-title">Text Received</h3>
+        <p class="text-base text-body mb-8" id="success-subtitle">Securely transferred via WebRTC.</p>
+        
+        <div class="relative w-full mb-6">
+          <textarea 
+            id="received-text"
+            readonly
+            class="w-full bg-canvas border-2 border-hairline rounded-2xl p-6 outline-none text-ink text-base font-mono min-h-[150px]"
+          ></textarea>
+          <button id="btn-copy-received" class="absolute bottom-4 right-4 btn-secondary bg-canvas-soft shadow-md hover:bg-canvas text-sm font-bold">
+            <Copy size={16} class="mr-2" /> Copy
+          </button>
+        </div>
+        
+        <button id="btn-restart" class="btn-primary w-full py-4 text-lg font-bold shadow-lg shadow-primary/20 hover:shadow-primary/30">Start Over</button>
+      </div>
+
+    </div>
+
+    <!-- Right: Info -->
+    <div class="flex flex-col space-y-8 h-full lg:pl-4">
+      <div class="space-y-4">
+        <h2 class="text-3xl font-bold tracking-tight text-ink">True WebRTC P2P Transfer</h2>
+        <p class="text-lg text-body">
+          Text and code are sent directly from your browser to the receiver's browser using WebRTC data channels.
+        </p>
+      </div>
+
+      <div class="space-y-6">
+        <div class="flex gap-4">
+          <div class="h-14 w-14 shrink-0 bg-success/10 text-success rounded-2xl flex items-center justify-center">
+            <Lock size={24} />
+          </div>
+          <div>
+            <h3 class="font-bold text-ink text-lg">DTLS/SRTP Encryption</h3>
+            <p class="text-sm text-body mt-1">Data is heavily encrypted in transit. Our signaling server only connects you; it never sees your text.</p>
+          </div>
+        </div>
+        
+        <div class="flex gap-4">
+          <div class="h-14 w-14 shrink-0 bg-warning/10 text-warning rounded-2xl flex items-center justify-center">
+            <FileText size={24} />
+          </div>
+          <div>
+            <h3 class="font-bold text-ink text-lg">Perfect for Secrets</h3>
+            <p class="text-sm text-body mt-1">Safely share passwords, API keys, or private code snippets without leaving a trace on any server.</p>
+          </div>
+        </div>
+
+        <div class="flex gap-4">
+          <div class="h-14 w-14 shrink-0 bg-primary/10 text-primary rounded-2xl flex items-center justify-center">
+            <Share2 size={24} />
+          </div>
+          <div>
+            <h3 class="font-bold text-ink text-lg">Cross-Platform</h3>
+            <p class="text-sm text-body mt-1">Works on phone, tablet, and PC. Just scan the QR code or share the link to start the transfer.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  declare const Peer: any;
+  declare const QRCode: any;
+
+  function setupTextShareTool() {
+    const viewInput = document.getElementById('view-input-text');
+    const viewWaiting = document.getElementById('view-sender-waiting');
+    const viewReceiver = document.getElementById('view-receiver-active');
+    const viewSuccess = document.getElementById('view-success');
+    
+    const textInput = document.getElementById('text-input') as HTMLTextAreaElement;
+    const btnStart = document.getElementById('btn-start-share');
+    const shareLinkDisplay = document.getElementById('share-link-display');
+    const shareCodeDisplay = document.getElementById('share-code-display');
+    const copyLinkBtn = document.getElementById('copy-share-link');
+    const qrCanvas = document.getElementById('qrcode-canvas');
+    
+    const receiverStatus = document.getElementById('receiver-status');
+    const receiverDetails = document.getElementById('receiver-details');
+    
+    const receivedTextArea = document.getElementById('received-text') as HTMLTextAreaElement;
+    const btnCopyReceived = document.getElementById('btn-copy-received');
+    const btnRestart = document.getElementById('btn-restart');
+    
+    const successTitle = document.getElementById('success-title');
+    const successSubtitle = document.getElementById('success-subtitle');
+
+    let peer: any = null;
+    let conn: any = null;
+    let textToSend: string = "";
+
+    function showView(viewId: string) {
+      [viewInput, viewWaiting, viewReceiver, viewSuccess].forEach(el => {
+        if (el) {
+          if (el.id === viewId) {
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+          } else {
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+          }
+        }
+      });
+    }
+
+    // Generate exactly 6 digits
+    function generate6DigitCode() {
+      return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+
+    function initPeer(customId: string | null, onOpen: (id: string) => void) {
+      if (peer) peer.destroy();
+      
+      const config = { debug: 2 };
+      peer = customId ? new Peer(customId, config) : new Peer(config);
+
+      peer.on('open', (id: string) => {
+        console.log('My peer ID is: ' + id);
+        onOpen(id);
+      });
+
+      peer.on('error', (err: any) => {
+        console.error('PeerJS error:', err);
+        alert('Connection error: ' + err.message);
+        resetState();
+      });
+    }
+
+    // --- SENDER ---
+    btnStart?.addEventListener('click', () => {
+      if (textInput.value.trim().length > 0) {
+        textToSend = textInput.value;
+        startSenderMode();
+      }
+    });
+
+    function startSenderMode() {
+      showView('view-sender-waiting');
+
+      const code = generate6DigitCode();
+
+      initPeer(code, (id) => {
+        const shareUrl = `${window.location.origin}/text-share?peer=${id}`;
+        
+        if (shareLinkDisplay) shareLinkDisplay.textContent = shareUrl;
+        if (shareCodeDisplay) shareCodeDisplay.textContent = id;
+        
+        if (qrCanvas) {
+          QRCode.toCanvas(qrCanvas, shareUrl, { width: 140, margin: 1, color: { dark: '#0F172A', light: '#00000000' } }, function (error: any) {
+            if (error) console.error(error);
+          });
+        }
+
+        copyLinkBtn?.addEventListener('click', () => {
+          navigator.clipboard.writeText(shareUrl);
+          const orig = copyLinkBtn.innerHTML;
+          copyLinkBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-success"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+          setTimeout(() => copyLinkBtn.innerHTML = orig, 2000);
+        });
+
+        peer.on('connection', (connection: any) => {
+          conn = connection;
+          conn.on('open', () => {
+            conn.send({ type: 'text', data: textToSend });
+            
+            // Show sender success
+            showView('view-success');
+            if(successTitle) successTitle.textContent = "Text Sent!";
+            if(successSubtitle) successSubtitle.textContent = "Successfully transferred to receiver.";
+            receivedTextArea.value = textToSend;
+          });
+        });
+      });
+    }
+
+    // --- RECEIVER ---
+    function checkUrlForPeer() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const targetPeerId = urlParams.get('peer');
+      
+      if (targetPeerId) {
+        startReceiverMode(targetPeerId);
+      } else {
+        showView('view-input-text');
+      }
+    }
+
+    function startReceiverMode(targetId: string) {
+      showView('view-receiver-active');
+      
+      initPeer(null, (myId) => {
+        if (receiverStatus) receiverStatus.textContent = "Connecting to sender...";
+        if (receiverDetails) receiverDetails.textContent = `Attempting to connect to peer ID: ${targetId}...`;
+        
+        conn = peer.connect(targetId, { reliable: true });
+        
+        conn.on('open', () => {
+          if (receiverStatus) receiverStatus.textContent = "Connected.";
+          if (receiverDetails) receiverDetails.textContent = "Waiting for data...";
+        });
+
+        conn.on('data', (data: any) => {
+          if (data.type === 'text') {
+            showView('view-success');
+            if(successTitle) successTitle.textContent = "Text Received";
+            if(successSubtitle) successSubtitle.textContent = "Securely transferred via WebRTC.";
+            receivedTextArea.value = data.data;
+          }
+        });
+      });
+    }
+
+    // --- UTILS ---
+    btnCopyReceived?.addEventListener('click', () => {
+      navigator.clipboard.writeText(receivedTextArea.value);
+      const orig = btnCopyReceived.innerHTML;
+      btnCopyReceived.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2 text-success"><polyline points="20 6 9 17 4 12"></polyline></svg> Copied!';
+      setTimeout(() => btnCopyReceived.innerHTML = orig, 2000);
+    });
+
+    btnRestart?.addEventListener('click', resetState);
+
+    function resetState() {
+      if (peer) {
+        peer.destroy();
+        peer = null;
+      }
+      conn = null;
+      textToSend = "";
+      if(textInput) textInput.value = '';
+      if(receivedTextArea) receivedTextArea.value = '';
+      
+      window.history.replaceState({}, document.title, window.location.pathname);
+      showView('view-input-text');
+    }
+
+    // Init
+    checkUrlForPeer();
+  }
+
+  setupTextShareTool();
+  document.addEventListener('astro:after-swap', setupTextShareTool);
+</script>
+r();
+  }
+
+  setupTextShareTool();
+  document.addEventListener('astro:after-swap', setupTextShareTool);
+</script>

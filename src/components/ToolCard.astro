@@ -1,0 +1,34 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  href: string;
+  icon: any;
+  category?: string;
+  comingSoon?: boolean;
+}
+
+const { title, description, href, icon: Icon, category, comingSoon } = Astro.props;
+const Tag = comingSoon ? 'div' : 'a';
+---
+
+<Tag 
+  href={comingSoon ? undefined : href} 
+  class={`group card-marketing flex h-full min-w-0 flex-col items-start gap-md transition-all ${comingSoon ? 'opacity-60 grayscale cursor-default' : 'hover:-translate-y-1'}`}
+>
+  <div class={`flex h-12 w-12 items-center justify-center rounded-md border border-hairline transition-colors ${comingSoon ? 'bg-canvas-soft text-mute' : 'bg-canvas-soft text-primary group-hover:bg-primary group-hover:text-on-primary'}`}>
+    <Icon size={24} />
+  </div>
+  <div class="w-full min-w-0 relative">
+    <h3 class={`text-lg font-semibold transition-colors ${comingSoon ? 'text-mute' : 'text-ink group-hover:text-link'}`}>{title}</h3>
+    <p class={`mt-xs text-sm line-clamp-2 ${comingSoon ? 'text-mute' : 'text-body'}`}>{description}</p>
+    {comingSoon && (
+      <span class="absolute -top-14 -right-2 text-[10px] font-mono font-medium text-mute border border-hairline px-xs py-xxs rounded uppercase tracking-wider bg-canvas shadow-sm">Soon</span>
+    )}
+  </div>
+  {category && (
+    <span class="mt-auto inline-flex items-center rounded-full bg-canvas-soft border border-hairline px-xs py-xxs text-[10px] font-mono font-medium text-mute uppercase tracking-wider">
+      {category}
+    </span>
+  )}
+</Tag>

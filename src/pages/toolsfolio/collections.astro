@@ -1,0 +1,70 @@
+---
+import ToolsfolioLayout from '../../layouts/ToolsfolioLayout.astro';
+import { toolfolioCollections, toolfolioTools } from '../../config/toolsfolio';
+import { LayoutGrid, ArrowRight } from 'lucide-astro';
+
+const title = "Curated Collections — Toolsfolio";
+const description = "Explore hand-picked groups of tools, apps, and resources for specific tasks and workflows.";
+
+// A helper to quickly get the logos for the tools in a collection
+const getToolLogos = (toolIds: string[]) => {
+  return toolIds.map(id => {
+    const tool = toolfolioTools.find(t => t.id === id);
+    return tool ? (tool.icon ? { type: 'img', src: tool.icon, name: tool.name } : { type: 'text', initial: tool.name[0], name: tool.name, color: tool.color }) : null;
+  }).filter(Boolean);
+};
+---
+
+<ToolsfolioLayout title={title} description={description}>
+  <div class="bg-canvas border-b border-hairline sticky top-0 z-30 pt-6 pb-6 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div>
+        <h1 class="text-3xl md:text-4xl font-black tracking-tight text-ink mb-2">Curated Collections</h1>
+        <p class="text-body text-sm md:text-base">Explore hand-picked groups of tools, apps, and resources.</p>
+      </div>
+      <div class="relative w-full md:w-72 shrink-0">
+        <input 
+          type="text" 
+          placeholder="Search collections..."
+          class="w-full px-4 py-2.5 rounded-xl border border-hairline bg-canvas-soft shadow-sm focus:border-link focus:bg-canvas outline-none transition-all text-sm"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {toolfolioCollections.map(col => {
+        const logos = getToolLogos(col.toolIds);
+        return (
+          <a href={`/toolsfolio/collections/${col.slug}`} class="group relative flex flex-col h-full bg-canvas rounded-3xl border border-hairline p-6 hover:border-link/30 hover:shadow-xl hover:shadow-link/5 transition-all duration-300">
+            <div class="flex items-start justify-between mb-6">
+              <div class="p-2 rounded-xl bg-violet-500/10 text-violet-500 shrink-0 group-hover:scale-110 transition-transform">
+                <LayoutGrid size={24} />
+              </div>
+              <div class="flex -space-x-2">
+                {logos.map(logo => (
+                  <div class="w-8 h-8 rounded-lg border-2 border-canvas bg-canvas-soft shadow-sm flex items-center justify-center overflow-hidden z-10" title={logo.name}>
+                    {logo.type === 'img' ? (
+                      <img src={logo.src} alt={logo.name} class="w-5 h-5 object-contain" />
+                    ) : (
+                      <span class={`w-full h-full flex items-center justify-center text-[10px] font-black text-white ${logo.color || 'bg-blue-500'}`}>{logo.initial}</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+            
+            <h3 class="text-xl font-bold text-ink mb-2 group-hover:text-link transition-colors">{col.title}</h3>
+            <p class="text-sm text-body line-clamp-2 mb-6 flex-grow">{col.description}</p>
+            
+            <div class="flex items-center justify-between pt-4 border-t border-hairline/50 mt-auto">
+              <span class="text-xs font-mono font-medium text-mute bg-canvas-soft px-2 py-1 rounded-md">{col.toolIds.length} Tools</span>
+              <span class="text-sm font-bold text-ink flex items-center gap-1 group-hover:text-link transition-colors">View Library <ArrowRight size={14} class="group-hover:translate-x-1 transition-transform" /></span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</ToolsfolioLayout>

@@ -1,0 +1,118 @@
+---
+import ToolsfolioLayout from '../../layouts/ToolsfolioLayout.astro';
+import { toolfolioMarketplaceItems } from '../../config/toolsfolio';
+import { Store, Star, Search, Filter } from 'lucide-astro';
+
+const title = "Marketplace — Toolsfolio";
+const description = "Discover premium templates, boilerplates, courses, and design assets.";
+
+const categories = ["Templates", "Boilerplates", "Courses & Info", "eBooks", "Assets", "UI Kits", "Design Resources", "Digital Products"];
+---
+
+<ToolsfolioLayout title={title} description={description}>
+  <div class="bg-canvas border-b border-hairline sticky top-0 z-30 pt-6 pb-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-8">
+        <div>
+          <h1 class="text-3xl md:text-4xl font-black tracking-tight text-ink mb-2">Marketplace</h1>
+          <p class="text-body text-sm md:text-base">Premium templates, boilerplates, UI kits, and digital assets.</p>
+        </div>
+        <div class="relative w-full md:w-80 shrink-0">
+          <div class="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none text-mute">
+            <Search size={18} />
+          </div>
+          <input 
+            type="text" 
+            placeholder="Search marketplace..."
+            class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-hairline bg-canvas-soft shadow-sm focus:border-link focus:bg-canvas outline-none transition-all text-sm"
+          />
+        </div>
+      </div>
+
+      <!-- Categories Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar mask-edges pb-4 -mb-px">
+        <button class="px-4 py-2 rounded-lg bg-ink text-canvas text-sm font-bold whitespace-nowrap">All Items</button>
+        {categories.map(cat => (
+          <button class="px-4 py-2 rounded-lg bg-canvas-soft border border-transparent hover:border-hairline text-mute hover:text-ink text-sm font-medium whitespace-nowrap transition-colors">
+            {cat}
+          </button>
+        ))}
+        <div class="ml-auto pl-4 border-l border-hairline flex items-center shrink-0">
+          <button class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium text-mute hover:text-ink transition-colors">
+            <Filter size={14} /> Filters
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      {toolfolioMarketplaceItems.map(item => (
+        <a href={`/toolsfolio/marketplace/${item.slug}`} class="group flex flex-col h-full bg-canvas rounded-2xl border border-hairline overflow-hidden hover:-translate-y-1 hover:border-link/30 hover:shadow-xl hover:shadow-link/10 transition-all duration-300">
+          <div class="relative w-full aspect-[4/3] bg-canvas-soft overflow-hidden border-b border-hairline/50 shrink-0">
+            <img src={item.image} alt={item.title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <div class="absolute top-3 right-3 bg-canvas/90 backdrop-blur-md px-2 py-1 rounded-md border border-hairline/50 shadow-sm flex items-center gap-1">
+              <Star size={12} class="text-amber-500 fill-amber-500" />
+              <span class="text-[10px] font-bold text-ink">{item.rating.toFixed(1)}</span>
+            </div>
+          </div>
+          <div class="p-5 flex flex-col flex-grow">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-link truncate">{item.category}</span>
+              <span class={`text-sm font-black ${item.price === 'Free' ? 'text-success' : 'text-ink'}`}>
+                {item.price === 'Free' ? 'Free' : `$${item.price}`}
+              </span>
+            </div>
+            <h3 class="font-bold text-ink mb-1 group-hover:text-link transition-colors line-clamp-1">{item.title}</h3>
+            <p class="text-xs text-mute flex items-center gap-1.5 mt-auto pt-3 border-t border-hairline/50">
+              By <span class="font-medium text-ink">{item.creator}</span>
+            </p>
+          </div>
+        </a>
+      ))}
+      <!-- Mock more items -->
+      {toolfolioMarketplaceItems.map(item => (
+        <a href={`/toolsfolio/marketplace/${item.slug}`} class="group flex flex-col h-full bg-canvas rounded-2xl border border-hairline overflow-hidden hover:-translate-y-1 hover:border-link/30 hover:shadow-xl hover:shadow-link/10 transition-all duration-300">
+          <div class="relative w-full aspect-[4/3] bg-canvas-soft overflow-hidden border-b border-hairline/50 shrink-0">
+            <img src={item.image} alt={item.title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <div class="absolute top-3 right-3 bg-canvas/90 backdrop-blur-md px-2 py-1 rounded-md border border-hairline/50 shadow-sm flex items-center gap-1">
+              <Star size={12} class="text-amber-500 fill-amber-500" />
+              <span class="text-[10px] font-bold text-ink">{item.rating.toFixed(1)}</span>
+            </div>
+          </div>
+          <div class="p-5 flex flex-col flex-grow">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-link truncate">{item.category}</span>
+              <span class={`text-sm font-black ${item.price === 'Free' ? 'text-success' : 'text-ink'}`}>
+                {item.price === 'Free' ? 'Free' : `$${item.price}`}
+              </span>
+            </div>
+            <h3 class="font-bold text-ink mb-1 group-hover:text-link transition-colors line-clamp-1">{item.title} + V2</h3>
+            <p class="text-xs text-mute flex items-center gap-1.5 mt-auto pt-3 border-t border-hairline/50">
+              By <span class="font-medium text-ink">{item.creator}</span>
+            </p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</ToolsfolioLayout>
+
+<style>
+  @reference "../../styles/global.css";
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .mask-edges {
+    mask-image: linear-gradient(to right, transparent, black 10px, black calc(100% - 10px), transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 10px, black calc(100% - 10px), transparent);
+  }
+</style>

@@ -1,0 +1,289 @@
+---
+import homeBg from '../assets/img/homebg.jpg';
+
+interface Props {
+  imageSrc?: string;
+  className?: string;
+}
+
+const { imageSrc = homeBg.src, className = "" } = Astro.props;
+---
+
+<div class={`ascii-comparison-container relative w-full aspect-video rounded-3xl overflow-hidden bg-black border border-white/10 group cursor-crosshair select-none ${className}`}>
+  <!-- Noise Overlay (Global) -->
+  <div class="absolute inset-0 noise z-20 pointer-events-none opacity-[0.08]"></div>
+  
+  <!-- Content Layers -->
+  <div class="relative w-full h-full">
+    <!-- Original Image Layer -->
+    <div class="absolute inset-0 z-0">
+      <img src={imageSrc} alt="Original" class="w-full h-full object-cover grayscale-[0.2]" />
+    </div>
+
+    <!-- ASCII Transformation Layer -->
+    <div class="ascii-layer absolute inset-0 z-10 overflow-hidden" id="ascii-clip-layer">
+      <canvas id="ascii-canvas" class="w-full h-full object-cover"></canvas>
+      
+      <!-- Volumetric Glow Overlays -->
+      <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-cyan-500/10 via-transparent to-blue-500/10 mix-blend-screen"></div>
+        <div class="absolute -inset-[100px] bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.05)_0%,transparent_70%)] animate-pulse"></div>
+      </div>
+    </div>
+
+    <!-- The Slider -->
+    <div class="absolute inset-y-0 z-30 w-px bg-white/30 backdrop-blur-md shadow-[0_0_20px_rgba(255,255,255,0.2)]" id="comparison-slider" style="left: 50%;">
+      <!-- Glassmorphism Handle -->
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full border border-white/40 bg-white/10 backdrop-blur-2xl shadow-[0_0_40px_rgba(0,0,0,0.5),0_0_20px_rgba(34,211,238,0.2)] flex items-center justify-center group-hover:scale-110 transition-all duration-500 ease-out cursor-grab active:cursor-grabbing">
+        <div class="flex gap-1.5">
+          <div class="w-0.5 h-4 bg-white/80 rounded-full"></div>
+          <div class="w-0.5 h-4 bg-white/80 rounded-full"></div>
+        </div>
+        <!-- Handle Inner Glow -->
+        <div class="absolute inset-0 rounded-full bg-cyan-400/20 blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+      </div>
+      
+      <!-- Scanning Line Glow -->
+      <div class="absolute inset-y-0 -left-16 w-32 bg-gradient-to-r from-transparent via-cyan-400/10 to-transparent pointer-events-none"></div>
+    </div>
+  </div>
+</div>
+
+<script define:vars={{ imageSrc }}>
+  class AsciiComparison {
+    constructor() {
+      this.container = document.querySelector('.ascii-comparison-container');
+      this.canvas = document.getElementById('ascii-canvas');
+      this.ctx = this.canvas.getContext('2d', { alpha: false });
+      this.slider = document.getElementById('comparison-slider');
+      this.clipLayer = document.getElementById('ascii-clip-layer');
+      
+      this.image = new Image();
+      this.image.src = imageSrc;
+      
+      this.isDragging = false;
+      this.position = 50; // percentage
+      
+      this.chars = '@#$%&80XSO10'.split('');
+      this.fontSize = 11;
+      this.frame = 0;
+      this.trails = [];
+      
+      this.image.onload = () => this.init();
+    }
+
+    init() {
+      this.resize();
+      window.addEventListener('resize', () => this.resize());
+      
+      // Interactions
+      const moveHandler = (e) => this.handleMove(e);
+      
+      this.container.addEventListener('mousedown', (e) => {
+        this.isDragging = true;
+        this.handleMove(e);
+      });
+      
+      window.addEventListener('mouseup', () => this.isDragging = false);
+      window.addEventListener('mousemove', moveHandler);
+      
+      // Touch support
+      this.container.addEventListener('touchstart', (e) => {
+        this.isDragging = true;
+        this.handleMove(e.touches[0]);
+      }, { passive: false });
+      
+      window.addEventListener('touchend', () => this.isDragging = false);
+      
+      window.addEventListener('touchmove', (e) => {
+        if(this.isDragging) e.preventDefault();
+        this.handleMove(e.touches[0]);
+      }, { passive: false });
+      
+      // Setup neon trails (Cinematic Flow)
+      for(let i = 0; i < 45; i++) {
+        this.trails.push({
+          x: Math.random() * this.width,
+          y: Math.random() * this.height,
+          len: Math.random() * 200 + 100,
+          speed: Math.random() * 4 + 1.5,
+          opacity: Math.random() * 0.6 + 0.2,
+          horizontal: Math.random() > 0.7
+        });
+      }
+
+      this.animate();
+    }
+
+    resize() {
+      this.width = this.container.offsetWidth;
+      this.height = this.container.offsetHeight;
+      this.canvas.width = this.width;
+      this.canvas.height = this.height;
+      this.updatePosition();
+    }
+
+    handleMove(e) {
+      if (!this.isDragging && e.type !== 'touchstart' && e.type !== 'mousedown') return;
+      const rect = this.container.getBoundingClientRect();
+      let x = ((e.clientX - rect.left) / rect.width) * 100;
+      x = Math.max(0, Math.min(100, x));
+      this.position = x;
+      this.updatePosition();
+    }
+
+    updatePosition() {
+      this.slider.style.left = `${this.position}%`;
+      this.clipLayer.style.clipPath = `inset(0 0 0 ${this.position}%)`;
+    }
+
+    animate() {
+      this.frame++;
+      const time = this.frame * 0.01;
+      
+      // 1. Clear with deep cinematic navy
+      this.ctx.fillStyle = '#020617';
+      this.ctx.fillRect(0, 0, this.width, this.height);
+      
+      // 2. Base Image (Processed aesthetic)
+      this.ctx.save();
+      this.ctx.globalAlpha = 0.25;
+      this.ctx.drawImage(this.image, 0, 0, this.width, this.height);
+      this.ctx.fillStyle = '#083344'; // Cyan-950 tint
+      this.ctx.globalCompositeOperation = 'overlay';
+      this.ctx.fillRect(0, 0, this.width, this.height);
+      this.ctx.restore();
+
+      // 3. ASCII Grid (Dynamic transformation)
+      this.ctx.font = `bold ${this.fontSize}px "Geist Mono", "Menlo", monospace`;
+      this.ctx.textAlign = 'center';
+      
+      const step = this.fontSize;
+      const analysisWidth = Math.ceil(this.width / step);
+      const analysisHeight = Math.ceil(this.height / step);
+
+      // Temporary canvas for fast pixel access
+      const tempCanvas = document.createElement('canvas');
+      const tCtx = tempCanvas.getContext('2d');
+      tempCanvas.width = analysisWidth;
+      tempCanvas.height = analysisHeight;
+      tCtx.drawImage(this.image, 0, 0, analysisWidth, analysisHeight);
+      const pixels = tCtx.getImageData(0, 0, analysisWidth, analysisHeight).data;
+
+      for (let y = 0; y < analysisHeight; y++) {
+        for (let x = 0; x < analysisWidth; x++) {
+          const px = x * step + step/2;
+          const py = y * step + step/2;
+
+          // Performance: Only render visible ASCII
+          if (px < (this.position / 100) * this.width - 50) continue;
+
+          const idx = (y * analysisWidth + x) * 4;
+          const r = pixels[idx];
+          const g = pixels[idx+1];
+          const b = pixels[idx+2];
+          const brightness = (r + g + b) / 3;
+          
+          if (brightness > 35) {
+            const charIdx = Math.floor((brightness / 255) * (this.chars.length - 1));
+            const char = this.chars[charIdx];
+
+            // Mix in binary digits
+            const isBinary = Math.random() > 0.98;
+            const finalChar = isBinary ? (Math.random() > 0.5 ? '1' : '0') : char;
+            
+            // Color mapping (White for peaks, Cyan for mids)
+            const isPeak = brightness > 190;
+            this.ctx.fillStyle = isPeak ? '#ffffff' : '#22d3ee';
+            this.ctx.globalAlpha = (brightness / 255) * 0.95;
+            
+            // Soft white/cyan glow
+            if (isPeak) {
+              this.ctx.shadowBlur = 15;
+              this.ctx.shadowColor = '#06b6d4';
+            } else {
+              this.ctx.shadowBlur = 0;
+            }
+            
+            this.ctx.fillText(finalChar, px, py);
+          }
+          
+          // Micro glowing particles
+          if (Math.random() > 0.9996) {
+            this.ctx.fillStyle = '#fff';
+            this.ctx.shadowBlur = 8;
+            this.ctx.beginPath();
+            this.ctx.arc(px, py, 1.2, 0, Math.PI * 2);
+            this.ctx.fill();
+          }
+        }
+      }
+
+      // 4. Neon Light Trails (Flowing data)
+      this.ctx.lineWidth = 2;
+      this.trails.forEach(t => {
+        if (t.horizontal) {
+          t.x += t.speed * 2.5;
+          if (t.x > this.width) t.x = -t.len;
+        } else {
+          t.y += t.speed * 1.5;
+          if (t.y > this.height) t.y = -t.len;
+        }
+        
+        const x1 = t.x, y1 = t.y;
+        const x2 = t.horizontal ? t.x + t.len : t.x;
+        const y2 = t.horizontal ? t.y : t.y + t.len;
+
+        const grad = this.ctx.createLinearGradient(x1, y1, x2, y2);
+        grad.addColorStop(0, 'transparent');
+        grad.addColorStop(0.5, '#06b6d4');
+        grad.addColorStop(1, 'transparent');
+        
+        this.ctx.strokeStyle = grad;
+        this.ctx.globalAlpha = t.opacity * 0.5;
+        this.ctx.shadowBlur = 20;
+        this.ctx.shadowColor = '#06b6d4';
+        
+        this.ctx.beginPath();
+        this.ctx.moveTo(x1, y1);
+        this.ctx.lineTo(x2, y2);
+        this.ctx.stroke();
+      });
+
+      this.ctx.shadowBlur = 0;
+      this.ctx.globalAlpha = 1.0;
+      requestAnimationFrame(() => this.animate());
+    }
+  }
+
+  function setupComparison() {
+    if (document.querySelector('.ascii-comparison-container')) {
+      new AsciiComparison();
+    }
+  }
+
+  setupComparison();
+  document.addEventListener('astro:after-swap', setupComparison);
+</script>
+
+<style>
+  .noise {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+
+  .ascii-comparison-container {
+    box-shadow: 0 0 80px -20px rgba(6, 182, 212, 0.15);
+  }
+
+  /* Smooth clipping transition */
+  .ascii-layer {
+    transition: clip-path 0.05s linear;
+    will-change: clip-path;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.05; }
+    50% { transform: scale(1.1); opacity: 0.08; }
+  }
+</style>

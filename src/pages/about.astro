@@ -1,0 +1,111 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const title = "About Us — ToolsGod";
+const description = "Learn about ToolsGod's mission, our team, and why we build private browser-based tools.";
+---
+
+<Layout title={title} description={description}>
+  <main class="py-20 bg-canvas">
+    <div class="max-w-[800px] mx-auto px-10 py-10">
+      <!-- Back Navigation -->
+      <nav class="mb-12">
+        <a href="/" class="text-sm font-mono text-mute hover:text-ink flex items-center gap-2 group">
+          <span class="transition-transform group-hover:-translate-x-1">←</span> Back to home
+        </a>
+      </nav>
+
+      <!-- Page Title -->
+      <header class="mb-16">
+        <h1 class="text-5xl font-bold tracking-tight text-ink mb-4">About Us</h1>
+        <p class="text-xl text-body leading-relaxed">
+          Building a more private, faster, and decentralized web toolkit.
+        </p>
+      </header>
+
+      <!-- Content Flow -->
+      <div class="space-y-16">
+        <section class="space-y-6">
+          <h2 class="text-2xl font-bold text-ink tracking-tight">Who We Are</h2>
+          <div class="text-lg text-body leading-relaxed space-y-4">
+            <p>
+              ToolsGod is a small, independent team of developers and privacy advocates dedicated to creating high-performance web utilities that respect user autonomy.
+            </p>
+            <p>
+              We believe that the tools you use every day shouldn't come at the cost of your digital privacy. Our background in software engineering and cybersecurity drives us to push the boundaries of what's possible directly in the browser.
+            </p>
+          </div>
+        </section>
+
+        <section class="space-y-6">
+          <h2 class="text-2xl font-bold text-ink tracking-tight">Our Mission</h2>
+          <div class="text-lg text-body leading-relaxed space-y-4">
+            <p>
+              Our mission is to replace server-side file processing with local, browser-based alternatives. By moving computation to the "edge" (your device), we eliminate the need for data transfers, reduce server costs, and provide absolute privacy.
+            </p>
+          </div>
+        </section>
+
+        <section class="space-y-6">
+          <h2 class="text-2xl font-bold text-ink tracking-tight">What We Build</h2>
+          <div class="text-lg text-body leading-relaxed space-y-4">
+            <p>
+              We develop a comprehensive suite of file manipulation tools, PDF utilities, and measurement instruments. Every tool we build is designed to run 100% locally using technologies like <code class="bg-canvas-soft px-1.5 py-0.5 rounded font-mono text-ink">WebAssembly</code> and modern <code class="bg-canvas-soft px-1.5 py-0.5 rounded font-mono text-ink">JavaScript</code> APIs.
+            </p>
+            <ul class="list-disc pl-6 space-y-2">
+              <li>PDF manipulation (Merge, Split, Compress)</li>
+              <li>Image conversion and editing</li>
+              <li>Precision measurement tools</li>
+              <li>Secure file and text sharing</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="space-y-6">
+          <h2 class="text-2xl font-bold text-ink tracking-tight">Why We Created This Platform</h2>
+          <div class="text-lg text-body leading-relaxed space-y-4">
+            <p>
+              The internet has become increasingly centralized, with a few large entities controlling the vast majority of file processing traffic. This centralization creates single points of failure and significant privacy risks.
+            </p>
+            <p>
+              We created ToolsGod to prove that powerful software doesn't need a backend to be effective. We want to empower users to handle their most sensitive documents without ever worrying about where that data might end up.
+            </p>
+          </div>
+        </section>
+
+        <section class="space-y-6">
+          <h2 class="text-2xl font-bold text-ink tracking-tight">Our Commitment to Users</h2>
+          <div class="text-lg text-body leading-relaxed space-y-4">
+            <p>
+              We are committed to three core pillars:
+            </p>
+            <div class="grid grid-cols-1 gap-6 pt-4">
+              <div class="border-l-2 border-hairline pl-6">
+                <h3 class="font-bold text-ink mb-1">Absolute Privacy</h3>
+                <p class="text-body text-base">We will never upload your files to any server. Ever.</p>
+              </div>
+              <div class="border-l-2 border-hairline pl-6">
+                <h3 class="font-bold text-ink mb-1">Open Transparency</h3>
+                <p class="text-body text-base">We maintain open-source components so our processing logic can be verified by anyone.</p>
+              </div>
+              <div class="border-l-2 border-hairline pl-6">
+                <h3 class="font-bold text-ink mb-1">No Barriers</h3>
+                <p class="text-body text-base">No accounts, no subscriptions, and no tracking. Just tools that work.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="mt-32 pt-12 border-t border-hairline">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-8">
+          <p class="text-mute text-sm">© {new Date().getFullYear()} ToolsGod</p>
+          <div class="flex gap-8">
+            <a href="/contact" class="text-sm font-bold text-ink hover:underline decoration-hairline">Contact us</a>
+            <a href="https://github.com/toolsgod" class="text-sm font-bold text-ink hover:underline decoration-hairline">GitHub</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </main>
+</Layout>

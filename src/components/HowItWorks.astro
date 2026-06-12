@@ -1,0 +1,148 @@
+---
+import { Upload, Layers, Download, ArrowRight } from 'lucide-astro';
+
+interface Step {
+  title: string;
+  description: string;
+  icon: any;
+}
+
+interface Props {
+  steps: Step[];
+  title?: string;
+  subtitle?: string;
+}
+
+const { 
+  steps, 
+  title = "Process",
+  subtitle = "How It Works"
+} = Astro.props;
+---
+
+<section class="how-it-works relative overflow-hidden bg-canvas py-12 text-ink transition-colors selection:bg-primary selection:text-on-primary border-y border-hairline/50">
+  <!-- Grid Dot Background -->
+  <div class="absolute inset-0 z-0 opacity-[0.05] dark:opacity-[0.15] dot-grid"></div>
+  
+  <!-- Spotlight Effect -->
+  <div id="spotlight" class="pointer-events-none absolute inset-0 z-10 transition-opacity duration-700 opacity-0" style="background: radial-gradient(800px circle at var(--x) var(--y), color-mix(in srgb, var(--color-link) 10%, transparent), transparent 40%);"></div>
+
+  <div class="relative z-20 mx-auto max-w-[1400px] px-6 lg:px-8">
+    <div class="mb-12 text-center animate-reveal">
+      <h2 class="text-[10px] font-mono font-bold uppercase tracking-[0.3em] text-mute mb-2">{title}</h2>
+      <h3 class="text-3xl font-black tracking-tight text-ink sm:text-4xl">{subtitle}</h3>
+    </div>
+
+    <div class="relative grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-8">
+      <!-- Animated Process Line (Desktop) -->
+      <div class="absolute top-[40px] left-0 hidden w-full px-[10%] md:block">
+        <div class="relative h-[1px] w-full bg-hairline">
+          <!-- Traveling Glow -->
+          <div class="process-line-glow absolute inset-0 w-1/4 bg-gradient-to-r from-transparent via-link/30 to-transparent"></div>
+          <!-- Traveling Dot -->
+          <div class="process-dot absolute top-1/2 -translate-y-1/2 left-0 h-1.5 w-1.5 rounded-full bg-link shadow-[0_0_12px_rgba(var(--color-link),1)]"></div>
+        </div>
+      </div>
+
+      {steps.map((step, index) => {
+        const StepIcon = step.icon;
+        return (
+          <div class="group relative flex flex-col items-center text-center">
+            <!-- Large Background Number -->
+            <span class="absolute -top-10 left-1/2 -translate-x-1/2 select-none text-[100px] font-black text-ink/[0.03] transition-colors duration-700 group-hover:text-link/[0.05]">
+              {(index + 1).toString().padStart(2, '0')}
+            </span>
+
+            <!-- Icon Node -->
+            <div class="relative mb-6 flex h-20 w-20 items-center justify-center rounded-3xl border border-hairline bg-canvas-soft backdrop-blur-sm transition-all duration-500 group-hover:border-link/30 group-hover:bg-canvas group-hover:shadow-level-4 group-hover:-translate-y-1">
+               <StepIcon size={28} strokeWidth={1.5} class="text-mute transition-colors duration-500 group-hover:text-link" />
+               
+               <!-- Corner Accents -->
+               <div class="absolute -top-px -left-px h-3 w-3 border-t-2 border-l-2 border-link opacity-0 transition-opacity duration-500 group-hover:opacity-100 rounded-tl-lg"></div>
+               <div class="absolute -bottom-px -right-px h-3 w-3 border-b-2 border-r-2 border-link opacity-0 transition-opacity duration-500 group-hover:opacity-100 rounded-br-lg"></div>
+            </div>
+
+            <!-- Content -->
+            <div class="relative flex flex-col items-center px-4">
+              <h4 class="mb-4 text-xl font-bold tracking-tight text-ink group-hover:text-link transition-colors">
+                {step.title}
+              </h4>
+              <p class="text-sm leading-relaxed text-body group-hover:text-ink transition-colors duration-500 max-w-[280px]">
+                {step.description}
+              </p>
+            </div>
+            
+            <!-- Mobile Arrow -->
+            {index < steps.length - 1 && (
+              <div class="mt-8 flex md:hidden text-zinc-800">
+                <ArrowRight size={24} class="rotate-90" />
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  @keyframes process-flow {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(400%); }
+  }
+
+  @keyframes dot-flow {
+    0% { left: 0%; opacity: 0; }
+    5% { opacity: 1; }
+    95% { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+  }
+
+  .process-line-glow {
+    animation: process-flow 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .process-dot {
+    animation: dot-flow 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 1s ease-out forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+<script>
+  function setupSpotlight() {
+    const sections = document.querySelectorAll('.how-it-works');
+    
+    sections.forEach(section => {
+      const spotlight = section.querySelector('#spotlight');
+      if (!spotlight) return;
+
+      section.addEventListener('mousemove', (e) => {
+        const rect = section.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        section.style.setProperty('--x', `${x}px`);
+        section.style.setProperty('--y', `${y}px`);
+        spotlight.style.opacity = '1';
+      });
+
+      section.addEventListener('mouseleave', () => {
+        spotlight.style.opacity = '0';
+      });
+    });
+  }
+
+  // Initial setup
+  setupSpotlight();
+
+  // Re-run on view transitions
+  document.addEventListener('astro:after-swap', setupSpotlight);
+</script>

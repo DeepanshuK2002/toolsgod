@@ -1,0 +1,74 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/Container.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import ToJpgTool from '../components/tools/ToJpgTool.astro';
+import { 
+  ArrowLeft,
+  FileImage, 
+  ChevronRight, 
+  Upload,
+  Sparkles,
+  Download
+} from 'lucide-astro';
+
+const tool = {
+  name: 'PDF to JPG',
+  description: 'Convert your PDF pages into high-quality JPG images. Extract every page as a separate image instantly.',
+  icon: FileImage,
+};
+
+const ToolIcon = tool.icon;
+
+const pdfToJpgSteps = [
+  { title: 'Upload Document', description: 'Select the PDF file you want to convert. The file stays local and is never uploaded.', icon: Upload },
+  { title: 'Instant Rendering', description: 'Our browser-side engine renders each page at 300 DPI for high quality image output.', icon: Sparkles },
+  { title: 'Download ZIP', description: 'Click "Convert to JPG". Download all your high-quality images in a single ZIP archive.', icon: Download }
+];
+---
+
+<Layout title="PDF to JPG — Convert PDF to Images Online for Free" description={tool.description}>
+  <!-- Tool Hero -->
+  <section class="bg-canvas border-b border-hairline py-4 text-ink">
+    <Container>
+      <nav class="flex items-center gap-xs text-xs font-mono font-medium text-mute uppercase tracking-wider mb-1">
+        <a href="/" class="hover:text-ink">Home</a>
+        <ChevronRight size={12} />
+        <span class="text-ink">Convert From</span>
+        <ChevronRight size={12} />
+        <span class="text-ink">{tool.name}</span>
+      </nav>
+      
+      <div class="flex min-w-0 flex-col gap-sm md:flex-row md:items-center">
+        <a 
+          href="/tools" 
+          class="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-canvas hover:bg-canvas-soft transition-colors text-mute hover:text-ink shrink-0"
+          title="Back to Tools"
+        >
+          <ArrowLeft size={20} />
+        </a>
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary shrink-0">
+          <ToolIcon size={20} />
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl font-bold tracking-tight md:text-2xl">{tool.name}</h1>
+          <p class="mt-0 text-sm text-body">{tool.description}</p>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <!-- Tool Workspace Area -->
+  <section class="py-10 bg-canvas-soft">
+    <Container size="full">
+      <ToJpgTool />
+    </Container>
+  </section>
+
+  <!-- Info Sections -->
+  <div class="bg-canvas">
+    <HowItWorks steps={pdfToJpgSteps} />
+    <RelatedTools currentToolId="/pdf-to-jpg" categoryId="convert-from" />
+  </div>
+</Layout>

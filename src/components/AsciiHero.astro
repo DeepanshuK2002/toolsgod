@@ -1,0 +1,243 @@
+---
+import homeBg from '../assets/img/homebg.jpg';
+
+interface Props {
+  density?: number;
+  charSize?: number;
+  speed?: number;
+  intensity?: number;
+  mode?: 'wave' | 'cascade' | 'reveal' | 'pulse';
+}
+
+const { 
+  density = 100, 
+  charSize = 10, 
+  speed = 1, 
+  intensity = 1, 
+  mode = 'wave'
+} = Astro.props;
+---
+
+<div class="ascii-hero-system absolute inset-0 z-1 pointer-events-none select-none overflow-hidden">
+  <!-- Dynamic Atmospheric Glows (Background Layer) -->
+  <div class="atmospheric-layer absolute inset-0 z-0">
+    <div class="absolute -top-1/4 -left-1/4 w-full h-full bg-link/5 blur-[180px] rounded-full animate-float opacity-20 dark:opacity-10"></div>
+    <div class="absolute -bottom-1/4 -right-1/4 w-full h-full bg-violet/5 blur-[180px] rounded-full animate-float-delayed opacity-20 dark:opacity-10"></div>
+  </div>
+
+  <!-- ASCII Canvas (Layer 1) -->
+  <canvas id="ascii-canvas" class="object-cover opacity-100" style="position: absolute; left: -20px; width: calc(100% + 40px); height: 100%;"></canvas>
+</div>
+
+<script define:vars={{ homeBgSrc: homeBg.src, density, charSize, speed, intensity, mode }}>
+  class AsciiRenderer {
+    constructor(canvas, imageSrc) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d', { alpha: true });
+      this.image = new Image();
+      this.image.src = imageSrc;
+      
+      this.chars = '@#S08Xx+=-;:,. ';
+      this.charsReverse = ' .,:;=-+xX80S#@';
+      
+      this.width = 0;
+      this.height = 0;
+      this.cols = 0;
+      this.rows = 0;
+      this.cellWidth = 0;
+      this.cellHeight = 0;
+      
+      this.frame = 0;
+      this.isActive = true;
+      
+      this.offscreenCanvas = document.createElement('canvas');
+      this.offscreenCtx = this.offscreenCanvas.getContext('2d');
+      
+      this.image.onload = () => this.init();
+    }
+
+    init() {
+      this.resize();
+      window.addEventListener('resize', () => this.resize());
+      this.animate();
+    }
+
+    resize() {
+      this.width = window.innerWidth + 40;
+      this.height = window.innerHeight;
+      this.canvas.width = this.width;
+      this.canvas.height = this.height;
+      
+      this.cellWidth = charSize;
+      this.cellHeight = charSize;
+      this.cols = Math.ceil(this.width / this.cellWidth);
+      this.rows = Math.ceil(this.height / this.cellHeight);
+      
+      this.offscreenCanvas.width = this.cols;
+      this.offscreenCanvas.height = this.rows;
+      
+      this.ctx.font = `${charSize}px monospace`;
+      this.ctx.textAlign = 'center';
+      this.ctx.textBaseline = 'middle';
+    }
+
+    getBrightness(r, g, b) {
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+
+    drawDarkMode() {
+      this.ctx.fillStyle = '#0a0a0a';
+      this.ctx.fillRect(0, 0, this.width, this.height);
+      
+      // Full coverage zoom
+      const zoom = 1.0;
+      const dw = this.cols * zoom;
+      const dh = this.rows * zoom;
+      const dx = (this.cols - dw) / 2;
+      const dy = (this.rows - dh) / 2;
+      
+      this.offscreenCtx.clearRect(0, 0, this.cols, this.rows);
+      this.offscreenCtx.drawImage(this.image, dx, dy, dw, dh);
+      const pixelData = this.offscreenCtx.getImageData(0, 0, this.cols, this.rows).data;
+      
+      for (let y = 0; y < this.rows; y++) {
+        for (let x = 0; x < this.cols; x++) {
+          const index = (y * this.cols + x) * 4;
+          const r = pixelData[index];
+          const g = pixelData[index + 1];
+          const b = pixelData[index + 2];
+          
+          let brightness = this.getBrightness(r, g, b);
+          const time = this.frame * 0.02 * speed;
+          
+          const dx_p = x - this.cols / 2;
+          const dy_p = y - this.rows / 2;
+          const dist = Math.sqrt(dx_p * dx_p + dy_p * dy_p);
+          const modifier = Math.sin(dist * 0.1 - time) * 0.2 * intensity;
+          
+          brightness = Math.max(0, Math.min(1, brightness + modifier));
+          const charIndex = Math.floor(brightness * (this.chars.length - 1));
+          const char = this.charsReverse[charIndex];
+          
+          this.ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.8)`;
+          this.ctx.fillText(
+            char, 
+            x * this.cellWidth + this.cellWidth / 2, 
+            y * this.cellHeight + this.cellHeight / 2
+          );
+        }
+      }
+    }
+
+    drawLightMode() {
+      // Clean white background
+      this.ctx.fillStyle = '#ffffff';
+      this.ctx.fillRect(0, 0, this.width, this.height);
+      
+      // Full coverage zoom (consistent with Dark Mode)
+      const zoom = 1.0;
+      const dw = this.cols * zoom;
+      const dh = this.rows * zoom;
+      const dx = (this.cols - dw) / 2;
+      const dy = (this.rows - dh) / 2;
+      
+      this.offscreenCtx.clearRect(0, 0, this.cols, this.rows);
+      this.offscreenCtx.drawImage(this.image, dx, dy, dw, dh);
+      const pixelData = this.offscreenCtx.getImageData(0, 0, this.cols, this.rows).data;
+
+      for (let y = 0; y < this.rows; y++) {
+        for (let x = 0; x < this.cols; x++) {
+          const index = (y * this.cols + x) * 4;
+          const r = pixelData[index];
+          const g = pixelData[index + 1];
+          const b = pixelData[index + 2];
+          
+          let brightness = this.getBrightness(r, g, b);
+          const time = this.frame * 0.02 * speed;
+          
+          // Improved radial pulse for better visibility in Light Mode
+          const dx_p = x - this.cols / 2;
+          const dy_p = y - this.rows / 2;
+          const dist = Math.sqrt(dx_p * dx_p + dy_p * dy_p);
+          const modifier = Math.sin(dist * 0.1 - time) * 0.25 * intensity;
+          
+          brightness = Math.max(0, Math.min(1, brightness + modifier));
+          
+          const charIndex = Math.floor(brightness * (this.chars.length - 1));
+          const char = this.chars[charIndex];
+          
+          // More visible ink color for Light Mode
+          const opacity = 0.4; 
+          this.ctx.fillStyle = `rgba(0, 112, 243, ${opacity})`; // Stronger blue tint
+          
+          this.ctx.fillText(
+            char, 
+            x * this.cellWidth + this.cellWidth / 2, 
+            y * this.cellHeight + this.cellHeight / 2
+          );
+        }
+      }
+    }
+
+    animate() {
+      if (!this.isActive) return;
+      this.frame++;
+      
+      const isDark = document.documentElement.classList.contains('dark');
+      const canvasEl = document.getElementById('ascii-canvas');
+      
+      if (isDark) {
+        if (canvasEl) canvasEl.style.opacity = '0.55';
+        this.drawDarkMode();
+      } else {
+        if (canvasEl) canvasEl.style.opacity = '0.5';
+        this.drawLightMode();
+      }
+      
+      requestAnimationFrame(() => this.animate());
+    }
+  }
+
+  function setupAsciiHero() {
+    const canvas = document.getElementById('ascii-canvas');
+    if (canvas) {
+      new AsciiRenderer(canvas, homeBgSrc);
+    }
+  }
+
+  setupAsciiHero();
+  document.addEventListener('astro:after-swap', setupAsciiHero);
+</script>
+
+<style>
+  .ascii-hero-system {
+    /* Multi-stage mask for seamless top/bottom blending */
+    mask-image: linear-gradient(
+      to bottom, 
+      transparent 0%, 
+      rgba(0,0,0,1) 20%, 
+      rgba(0,0,0,1) 80%, 
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to bottom, 
+      transparent 0%, 
+      rgba(0,0,0,1) 20%, 
+      rgba(0,0,0,1) 80%, 
+      transparent 100%
+    );
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(30px, 20px) scale(1.1); }
+  }
+
+  @keyframes float-delayed {
+    0%, 100% { transform: translate(0, 0) scale(1.1); }
+    50% { transform: translate(-30px, -20px) scale(1); }
+  }
+
+  .animate-float { animation: float 20s infinite ease-in-out; }
+  .animate-float-delayed { animation: float-delayed 25s infinite ease-in-out; }
+</style>

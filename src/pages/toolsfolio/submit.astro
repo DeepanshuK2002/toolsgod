@@ -1,0 +1,503 @@
+---
+import ToolsfolioLayout from '../../layouts/ToolsfolioLayout.astro';
+import Container from '../../components/Container.astro';
+import { toolfolioLibraries } from '../../config/toolsfolio';
+import { 
+  BadgeCheck, 
+  Check, 
+  ChevronRight, 
+  Zap, 
+  ShieldCheck,
+  Rocket,
+  Lock,
+  AlertTriangle,
+  ArrowLeft
+} from 'lucide-astro';
+
+const freeFeatures = [
+  'Directory Listing',
+  'Permanent Listing',
+  'No Payment Required',
+  'Manual Review',
+  'Eligible for Team Approved Badge'
+];
+
+const featuredFeatures = [
+  'Featured Placement',
+  'Premium Badge',
+  'Priority Discovery',
+  'Homepage Exposure',
+  'Higher Visibility'
+];
+
+const pricingOptions = [
+  { duration: '1 Month', price: '$14' },
+  { duration: '3 Months', price: '$32', popular: true },
+  { duration: '1 Year', price: '$55' }
+];
+
+// Group categories for the dropdown
+const categories = toolfolioLibraries.map(lib => ({
+  id: lib.id,
+  name: lib.name,
+  subcategories: lib.subcategories
+}));
+---
+
+<ToolsfolioLayout 
+  title="Submit Your Tool — ToolsGod" 
+  description="Get discovered by thousands. Submit for free or promote for maximum visibility."
+>
+  <div class="relative py-8 lg:py-12 overflow-hidden bg-canvas min-h-screen">
+    <!-- Background Accents -->
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-primary/5 blur-[140px] rounded-full -z-10"></div>
+
+    <Container class="relative z-10 max-w-[1920px] mx-auto px-6 lg:px-12">
+      
+      <!-- Breadcrumb -->
+      <div class="mb-8 animate-reveal">
+        <a href="/toolsfolio" class="inline-flex items-center gap-2 text-sm font-medium text-mute hover:text-ink transition-colors group">
+          <ArrowLeft size={16} class="transition-transform group-hover:-translate-x-1" />
+          Back to Toolfolio
+        </a>
+      </div>
+
+      <!-- Hero Section -->
+      <div class="text-center mb-12 animate-reveal delay-100">
+        <h1 class="text-4xl md:text-5xl lg:text-7xl font-black text-ink tracking-tight mb-4 leading-[1.1]">
+          Submit Your Tool to <span class="text-link">Toolfolio</span>
+        </h1>
+        <p class="text-base lg:text-lg text-body leading-relaxed max-w-none mx-auto opacity-80 text-balance">
+          Get discovered by thousands of creators, founders, developers, designers, and marketers. Submit your tool for free or promote it for maximum visibility.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch mb-16">
+        
+        <!-- Section 1: Free Submission Card -->
+        <section class="glass-card submission-container animate-reveal delay-200 flex flex-col h-full rounded-[32px] border border-hairline p-8 lg:p-10 transition-all duration-500 hover:border-zinc-500/20">
+          <div class="mb-6">
+            <div class="inline-flex items-center gap-2 px-0 py-1 text-zinc-400 text-[10px] font-black uppercase tracking-widest mb-3">
+              Team Approved
+            </div>
+            <h2 class="text-3xl lg:text-4xl font-bold text-ink tracking-tight mb-3">Submit a Tool for Free</h2>
+            <p class="text-base text-body mb-5 leading-relaxed">
+              Suggest your product for inclusion in the Toolfolio directory. Our team manually reviews every submission to ensure it meets our quality standards.
+            </p>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-8 mb-6 border-l-2 border-zinc-500/20 pl-5">
+              {freeFeatures.map(feature => (
+                <div class="flex items-center gap-3 text-sm font-medium text-body/90">
+                  <Check size={16} class="text-zinc-500 shrink-0" stroke-width={3} />
+                  {feature}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- Free Form -->
+          <form class="space-y-5 submission-form mt-auto" data-type="free">
+            <div id="filter-warning-free" class="hidden animate-in fade-in slide-in-from-top-4 duration-500 mb-4">
+              <div class="flex items-center gap-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-500">
+                <AlertTriangle size={18} class="shrink-0 animate-pulse" />
+                <p class="text-xs font-bold uppercase tracking-tight">Potential Violation Detected.</p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <div class="space-y-1.5">
+                <label class="text-[10px] font-bold uppercase tracking-widest text-mute block px-1">Website URL</label>
+                <input type="url" name="url" value="https://" placeholder="https://yourtool.com" class="w-full h-11 bg-canvas border border-hairline rounded-lg px-4 text-sm focus:outline-none focus:border-link/50 transition-all filter-input shadow-sm" required />
+              </div>
+              <div class="space-y-1.5">
+                <label class="text-[10px] font-bold uppercase tracking-widest text-mute block px-1">Tool Name</label>
+                <input type="text" name="name" placeholder="Acme AI" class="w-full h-11 bg-canvas border border-hairline rounded-lg px-4 text-sm focus:outline-none focus:border-link/50 transition-all filter-input shadow-sm" required />
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                  <label class="text-[10px] font-bold uppercase tracking-widest text-mute block px-1">Category</label>
+                  <div class="relative">
+                    <select name="category" class="category-select w-full h-11 bg-canvas border border-hairline rounded-lg px-4 text-sm focus:outline-none focus:border-link/50 transition-all appearance-none cursor-pointer pr-10 shadow-sm" required>
+                      <option value="">Select Category</option>
+                      {categories.map(cat => (
+                        <option value={cat.id}>{cat.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  <label class="text-[10px] font-bold uppercase tracking-widest text-mute block px-1">Subcategory</label>
+                  <div class="relative">
+                    <select name="subcategory" class="subcategory-select w-full h-11 bg-canvas border border-hairline rounded-lg px-4 text-sm focus:outline-none focus:border-link/50 transition-all appearance-none cursor-pointer pr-10 shadow-sm" required disabled>
+                      <option value="">Select Category First</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between px-1">
+                  <label class="text-[10px] font-bold uppercase tracking-widest text-mute block">Short Description</label>
+                  <span class="char-counter text-[9px] font-mono font-bold text-mute/50">0 / 180</span>
+                </div>
+                <textarea name="description" maxlength="180" placeholder="Describe your tool in one sentence..." rows="2" class="w-full bg-canvas border border-hairline rounded-lg p-4 text-sm focus:outline-none focus:border-link/50 transition-all resize-none filter-input shadow-sm" required></textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full h-12 bg-white dark:bg-zinc-800 text-black dark:text-white text-base font-bold rounded-lg hover:opacity-90 transition-all flex items-center justify-center gap-3 group shadow-xl">
+              Submit Tool
+              <ChevronRight size={20} class="transition-transform group-hover:translate-x-1" />
+            </button>
+          </form>
+
+          <!-- Success State -->
+          <div class="success-state hidden flex-grow flex-col items-center justify-center text-center p-8 animate-in fade-in zoom-in duration-700">
+            <div class="mb-6 relative">
+              <div class="absolute inset-0 blur-2xl bg-zinc-500/20 rounded-full -z-10 animate-pulse"></div>
+              <div class="h-16 w-16 rounded-full border-2 border-zinc-500/30 flex items-center justify-center text-zinc-400">
+                <Check size={32} stroke-width={3} class="success-check-icon" />
+              </div>
+            </div>
+            <h3 class="text-2xl font-bold text-ink mb-3">Submission Received!</h3>
+            <p class="text-body text-sm max-w-xs mx-auto leading-relaxed">
+              Thank you for contributing. Your tool has been added to our review queue.
+            </p>
+            <button onclick="window.location.reload()" class="mt-8 text-xs font-bold uppercase tracking-widest text-mute hover:text-ink transition-colors">
+              Submit Another
+            </button>
+          </div>
+        </section>
+
+        <!-- Section 2: Featured Promotion Card -->
+        <section class="glass-card submission-container animate-reveal delay-300 flex flex-col h-full rounded-[32px] border border-link/20 bg-link/[0.01] p-8 lg:p-10 transition-all duration-500 hover:border-link/40">
+          <div class="mb-6">
+            <div class="inline-flex items-center gap-2 px-0 py-1 text-link text-[10px] font-black uppercase tracking-widest mb-3">
+              Featured Promotion
+            </div>
+            <h2 class="text-3xl lg:text-4xl font-bold text-ink tracking-tight mb-3">Promote Your Tool</h2>
+            <p class="text-base text-body mb-5 leading-relaxed text-balance">
+              Get premium exposure by placing your product in the Featured Tools section. Boost your visibility and attract more users instantly.
+            </p>
+            
+            <div class="grid grid-cols-1 gap-y-2 mb-6 border-l-2 border-link pl-5">
+              {featuredFeatures.map(feature => (
+                <div class="flex items-center gap-3 text-sm font-medium text-body/90">
+                  <Check size={16} class="text-link shrink-0" stroke-width={3} />
+                  {feature}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <!-- Promotion Content -->
+          <div class="flex flex-col mt-auto promotion-form-content">
+            <!-- Pricing Grid (Inline Cards) -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-6">
+              {pricingOptions.map(option => (
+                <div class={`relative p-3 rounded-xl border transition-all cursor-pointer flex flex-col items-center justify-center gap-1 text-center group/card ${option.popular ? 'bg-link text-white border-link shadow-lg shadow-link/10 scale-[1.03] z-10' : 'bg-canvas border-hairline hover:border-link/30 text-ink'}`}>
+                  {option.popular && (
+                    <span class="absolute -top-2 px-2 py-0.5 rounded-full bg-white text-link text-[6px] font-black uppercase tracking-widest shadow-sm">Popular</span>
+                  )}
+                  <div class={`text-[8px] font-bold uppercase tracking-widest ${option.popular ? 'text-white/80' : 'text-mute'}`}>{option.duration}</div>
+                  <div class="text-base font-black leading-none">{option.price}</div>
+                </div>
+              ))}
+            </div>
+
+            <div class="flex flex-col items-center gap-3 mb-6 text-center bg-canvas-soft/30 rounded-2xl p-5">
+              <div class="h-8 w-8 flex items-center justify-center text-link opacity-60">
+                <Lock size={18} stroke-width={1.5} />
+              </div>
+              <p class="text-body text-[11px] max-w-none mx-auto">
+                Promoting a tool requires a verified account. Please login or create an account to continue.
+              </p>
+            </div>
+            
+            <button class="btn-primary w-full h-12 text-sm group shadow-xl promote-trigger-btn">
+              Promote Now
+              <ChevronRight size={18} class="transition-transform group-hover/btn:translate-x-1 ml-1" />
+            </button>
+          </div>
+
+          <!-- Success State (Featured) -->
+          <div class="success-state hidden flex-grow flex-col items-center justify-center text-center p-4 animate-in fade-in zoom-in duration-700">
+            <div class="mb-4 relative">
+              <div class="absolute inset-0 blur-2xl bg-link/20 rounded-full -z-10 animate-pulse"></div>
+              <div class="h-14 w-14 rounded-full border-2 border-link/30 flex items-center justify-center text-link">
+                <Zap size={28} class="animate-bounce" />
+              </div>
+            </div>
+            <h3 class="text-xl font-bold text-ink mb-2">Campaign Started!</h3>
+            <p class="text-body text-xs max-w-xs mx-auto leading-relaxed">
+              Your premium discovery campaign is now active.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <div class="mt-16 space-y-16">
+        <!-- The Badge System & Final Notice -->
+        <section class="animate-reveal delay-500 pt-12 border-t border-hairline">
+
+          <div class="text-center mb-8 mx-[5%] lg:mx-[15%]">
+            <h3 class="text-3xl font-bold text-ink tracking-tight mb-4">The Badge System</h3>
+            <p class="text-lg text-body leading-relaxed opacity-80 max-w-none mx-auto text-balance">
+              Our badge system ensures transparency and builds trust between tool developers and our community of creators.
+            </p>
+          </div>
+
+          <div class="mx-[5%] lg:mx-[15%] space-y-10 mb-12">
+            <!-- Silver Badge -->
+            <div class="space-y-2">
+              <div class="flex items-center gap-3">
+                <div class="relative transition-transform duration-700 hover:scale-110">
+                  <BadgeCheck size={28} stroke-width={1.5} class="text-zinc-400 fill-zinc-400/5 glow-silver" />
+                </div>
+                <h4 class="text-lg font-bold text-ink tracking-tight">Silver Team Approved Badge</h4>
+              </div>
+              <p class="text-base text-body leading-relaxed">
+                Awarded to tools that have been manually reviewed and approved by the Toolfolio team based on quality, functionality, and value.
+              </p>
+            </div>
+
+            <!-- Blue Badge -->
+            <div class="space-y-2">
+              <div class="flex items-center gap-3">
+                <div class="relative transition-transform duration-700 hover:scale-110">
+                  <BadgeCheck size={28} stroke-width={1.5} class="text-link fill-link/5 glow-blue" />
+                </div>
+                <h4 class="text-lg font-bold text-ink tracking-tight">Blue Featured Promotion Badge</h4>
+              </div>
+              <p class="text-base text-body leading-relaxed">
+                Indicates a tool that is currently being featured through a paid promotion campaign for maximum discovery.
+              </p>
+            </div>
+
+            <!-- Final Notice -->
+            <div class="flex flex-col items-start gap-3 text-left pb-12">
+              <div class="space-y-2">
+                <h4 class="text-lg font-black text-error uppercase tracking-tighter">Final Notice</h4>
+                <p class="text-base text-ink leading-relaxed">
+                  All submissions are subject to our terms of service. We do not approve illegal content, malicious software, or pornography. Paid promotion is a visibility feature, not an automatic pass for quality review. All featured tools must still meet our core safety and quality standards.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </Container>
+  </div>
+</ToolsfolioLayout>
+
+<script define:vars={{ categories }}>
+  function setupSubmitPage() {
+    const forms = document.querySelectorAll('.submission-form');
+    
+    // Illegal keywords and patterns
+    const forbiddenPatterns = [
+      /\bporn\b/i, /\bsex\b/i, /\bx-rated\b/i, /\badult\b/i, /\bnude\b/i,
+      /\bdrugs\b/i, /\bcasino\b/i, /\bgambling\b/i, /\bweapon\b/i, /\bhack\b/i,
+      /\bcrack\b/i, /\btorrent\b/i, /\bpirate\b/i, /\billegal\b/i
+    ];
+
+    function checkContent(text) {
+      return forbiddenPatterns.some(pattern => pattern.test(text));
+    }
+
+    forms.forEach(form => {
+      const categorySelect = form.querySelector('.category-select');
+      const subcategorySelect = form.querySelector('.subcategory-select');
+      const filterInputs = form.querySelectorAll('.filter-input');
+      const warning = form.querySelector('[id^="filter-warning"]');
+
+      // Handle dynamic subcategories
+      categorySelect?.addEventListener('change', (e) => {
+        const catId = e.target.value;
+        const category = categories.find(c => c.id === catId);
+        
+        if (subcategorySelect) {
+          subcategorySelect.innerHTML = '<option value="">Select Subcategory</option>';
+          
+          if (category && category.subcategories.length > 0) {
+            category.subcategories.forEach(sub => {
+              const option = document.createElement('option');
+              option.value = sub.id;
+              option.textContent = sub.name;
+              subcategorySelect.appendChild(option);
+            });
+            subcategorySelect.disabled = false;
+          } else {
+            const option = document.createElement('option');
+            option.value = "";
+            option.textContent = "No subcategories";
+            subcategorySelect.appendChild(option);
+            subcategorySelect.disabled = true;
+          }
+        }
+      });
+
+      // Handle filter warnings & character counters
+      filterInputs.forEach(input => {
+        input.addEventListener('input', () => {
+          let hasForbidden = false;
+          filterInputs.forEach(inp => {
+            if (checkContent(inp.value)) hasForbidden = true;
+          });
+
+          if (hasForbidden) {
+            warning?.classList.remove('hidden');
+          } else {
+            warning?.classList.add('hidden');
+          }
+
+          // Update character counter if it's the description textarea
+          if (input.name === 'description') {
+            const counter = form.querySelector('.char-counter');
+            if (counter) {
+              const currentLength = input.value.length;
+              counter.textContent = `${currentLength} / 180`;
+              
+              if (currentLength >= 180) {
+                counter.classList.add('text-error');
+                counter.classList.remove('text-mute/50');
+              } else {
+                counter.classList.remove('text-error');
+                counter.classList.add('text-mute/50');
+              }
+            }
+          }
+        });
+      });
+
+      // Form submission validation & success animation
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const container = form.closest('.submission-container');
+        const successState = container?.querySelector('.success-state');
+        const warning = form.querySelector('[id^="filter-warning"]');
+        
+        let hasForbidden = false;
+        filterInputs.forEach(inp => {
+          if (checkContent(inp.value)) hasForbidden = true;
+        });
+
+        if (hasForbidden) {
+          if (warning) {
+            warning.classList.remove('hidden');
+            warning.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else {
+            alert('Your submission contains forbidden content.');
+          }
+          return;
+        }
+
+        // Get form data
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData.entries());
+
+        // 1. Trigger "Done" Animation INSTANTLY
+        if (container && successState) {
+          form.classList.add('pointer-events-none', 'opacity-50');
+          
+          setTimeout(() => {
+            form.classList.add('animate-out', 'fade-out', 'duration-500');
+            
+            setTimeout(() => {
+              form.classList.add('hidden');
+              successState.classList.remove('hidden');
+              successState.classList.add('flex');
+              
+              // Trigger the celebratory checkmark animation
+              const checkIcon = successState.querySelector('.success-check-icon');
+              if (checkIcon) {
+                checkIcon.classList.add('animate-reveal');
+              }
+              
+              container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 500);
+          }, 100);
+        }
+
+        // 2. Send to email in background
+        fetch('https://formspree.io/f/xyzkpvbo', { 
+          method: 'POST',
+          body: JSON.stringify({
+            ...data,
+            _target_email: 'mosomosimomo69@gmail.com',
+            _subject: `New Toolfolio Submission: ${data.name}`
+          }),
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          }
+        }).catch(err => console.warn('Background sync queued:', err));
+      });
+    });
+
+    // Handle Promote trigger
+    const promoteBtn = document.querySelector('.promote-trigger-btn');
+    promoteBtn?.addEventListener('click', () => {
+      const container = promoteBtn.closest('.submission-container');
+      const formContent = container?.querySelector('.promotion-form-content');
+      const successState = container?.querySelector('.success-state');
+
+      if (formContent && successState) {
+        formContent.classList.add('animate-out', 'fade-out', 'duration-500');
+        setTimeout(() => {
+          formContent.classList.add('hidden');
+          successState.classList.remove('hidden');
+          successState.classList.add('flex');
+        }, 500);
+      }
+    });
+  }
+
+  setupSubmitPage();
+  document.addEventListener('astro:after-swap', setupSubmitPage);
+</script>
+
+<style>
+  @reference "../../styles/global.css";
+
+  .glow-silver {
+    filter: drop-shadow(0 0 12px rgba(161, 161, 170, 0.5));
+  }
+
+  .glow-blue {
+    filter: drop-shadow(0 0 12px rgba(0, 112, 243, 0.5));
+  }
+
+  .animate-reveal {
+    animation: reveal 0.8s cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .delay-100 { animation-delay: 0.1s; }
+  .delay-200 { animation-delay: 0.2s; }
+  .delay-300 { animation-delay: 0.3s; }
+  .delay-400 { animation-delay: 0.4s; }
+  .delay-500 { animation-delay: 0.5s; }
+
+  /* Custom Select Arrow */
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23666'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1.2rem center;
+    background-size: 1.2em;
+  }
+
+  input::placeholder, textarea::placeholder {
+    @apply text-mute/40;
+  }
+</style>

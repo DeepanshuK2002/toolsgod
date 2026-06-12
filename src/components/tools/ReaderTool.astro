@@ -1,0 +1,184 @@
+---
+import FileUpload from '../FileUpload.astro';
+import { FileText, Shield, Zap, ChevronRight, ChevronLeft, ZoomIn, ZoomOut, Maximize, Upload } from 'lucide-astro';
+---
+
+<div id="workspace-container" class="workspace-shell max-w-[1400px] mx-auto text-ink">
+  <!-- Upload State -->
+  <div id="upload-state" class="flex grow flex-col items-center justify-center p-lg sm:pb-xl min-h-[400px]">
+    <FileUpload id="reader-upload" multiple={false} />
+    
+    <div class="mt-lg flex flex-col md:flex-row flex-wrap items-center justify-center gap-x-xl gap-y-sm">
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Shield size={16} class="shrink-0 text-success" />
+        <span>100% Private local viewing</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Zap size={16} class="shrink-0 text-warning" />
+        <span>Instant rendering</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <FileText size={16} class="shrink-0 text-link" />
+        <span>All PDF versions supported</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reader State -->
+  <div id="reader-state" class="hidden flex-col grow h-[800px]">
+    <!-- Toolbar -->
+    <div class="flex flex-wrap items-center justify-between gap-md border-b border-hairline bg-canvas p-sm">
+       <div class="flex items-center gap-sm">
+          <button id="prev-page" class="btn-secondary p-xs rounded-md text-ink"><ChevronLeft size={20} /></button>
+          <div class="flex items-center gap-xs text-sm font-medium text-ink text-left">
+             <span>Page</span>
+             <input type="number" id="page-num" value="1" min="1" class="w-12 p-xs text-center rounded border border-hairline bg-canvas-soft outline-none focus:ring-1 focus:ring-link text-ink" />
+             <span class="text-mute">of <span id="page-count">0</span></span>
+          </div>
+          <button id="next-page" class="btn-secondary p-xs rounded-md text-ink"><ChevronRight size={20} /></button>
+       </div>
+
+       <div class="flex items-center gap-sm border-l border-hairline pl-sm">
+          <button id="zoom-out" class="btn-secondary p-xs rounded-md text-ink"><ZoomOut size={18} /></button>
+          <span id="zoom-val" class="text-xs font-mono min-w-[3rem] text-center text-ink">100%</span>
+          <button id="zoom-in" class="btn-secondary p-xs rounded-md text-ink"><ZoomIn size={18} /></button>
+       </div>
+
+       <div class="flex items-center gap-sm text-ink">
+          <button id="clear-reader-file" class="text-xs text-error font-medium hover:underline px-md">Change File</button>
+       </div>
+    </div>
+    
+    <!-- Viewport -->
+    <div class="grow bg-mute/10 overflow-auto flex justify-center p-lg" id="viewer-viewport">
+       <canvas id="reader-canvas" class="shadow-level-4 bg-white transition-transform duration-200"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+  import * as pdfjs from 'pdfjs-dist';
+
+  function setupReaderTool() {
+    pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
+
+    const uploadInput = document.getElementById('reader-upload') as HTMLInputElement;
+    const uploadState = document.getElementById('upload-state');
+    const readerState = document.getElementById('reader-state');
+    const canvas = document.getElementById('reader-canvas') as HTMLCanvasElement;
+    const clearAll = document.getElementById('clear-reader-file');
+    
+    // Controls
+    const pageNumInput = document.getElementById('page-num') as HTMLInputElement;
+    const pageCountSpan = document.getElementById('page-count');
+    const prevBtn = document.getElementById('prev-page');
+    const nextBtn = document.getElementById('next-page');
+    const zoomIn = document.getElementById('zoom-in');
+    const zoomOut = document.getElementById('zoom-out');
+    const zoomVal = document.getElementById('zoom-val');
+
+    let pdfDoc: any = null;
+    let pageNum = 1;
+    let scale = 1.5;
+    let rendering = false;
+
+    async function renderPage() {
+      if (!pdfDoc || rendering) return;
+      rendering = true;
+
+      try {
+        const page = await pdfDoc.getPage(pageNum);
+        const viewport = page.getViewport({ scale });
+        
+        const context = canvas.getContext('2d');
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        const renderContext = {
+          canvasContext: context,
+          viewport: viewport
+        };
+
+        await page.render(renderContext).promise;
+        
+        if (pageNumInput) pageNumInput.value = pageNum.toString();
+        if (zoomVal) zoomVal.textContent = `${Math.round(scale * 100)}%`;
+      } catch (err) {
+        console.error('Error rendering page:', err);
+      } finally {
+        rendering = false;
+      }
+    }
+
+    function updateUI() {
+      if (!pdfDoc) {
+        uploadState?.classList.remove('hidden');
+        uploadState?.classList.add('flex');
+        readerState?.classList.add('hidden');
+        readerState?.classList.remove('flex');
+      } else {
+        uploadState?.classList.add('hidden');
+        uploadState?.classList.remove('flex');
+        readerState?.classList.remove('hidden');
+        readerState?.classList.add('flex');
+        
+        if (pageCountSpan) pageCountSpan.textContent = pdfDoc.numPages;
+        renderPage();
+      }
+    }
+
+    uploadInput?.addEventListener('change', async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const loadingTask = pdfjs.getDocument({ data: arrayBuffer });
+        pdfDoc = await loadingTask.promise;
+        pageNum = 1;
+        updateUI();
+      } catch (err) {
+        alert('Error loading PDF: ' + (err as Error).message);
+      }
+    });
+
+    prevBtn?.addEventListener('click', () => {
+      if (pageNum <= 1) return;
+      pageNum--;
+      renderPage();
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      if (pageNum >= pdfDoc.numPages) return;
+      pageNum++;
+      renderPage();
+    });
+
+    pageNumInput?.addEventListener('change', () => {
+      const val = parseInt(pageNumInput.value);
+      if (val >= 1 && val <= pdfDoc.numPages) {
+        pageNum = val;
+        renderPage();
+      }
+    });
+
+    zoomIn?.addEventListener('click', () => {
+      scale += 0.25;
+      renderPage();
+    });
+
+    zoomOut?.addEventListener('click', () => {
+      if (scale <= 0.5) return;
+      scale -= 0.25;
+      renderPage();
+    });
+
+    clearAll?.addEventListener('click', () => {
+      pdfDoc = null;
+      updateUI();
+    });
+  }
+
+  setupReaderTool();
+  document.addEventListener('astro:after-swap', setupReaderTool);
+</script>

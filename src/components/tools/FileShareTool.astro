@@ -1,0 +1,456 @@
+---
+import { Share2, FileUp, QrCode, Copy, CheckCircle2, Lock, Zap, ArrowDownToLine, Loader2, Download } from 'lucide-astro';
+---
+
+<div id="workspace-container" class="workspace-shell max-w-[1400px] mx-auto text-ink">
+  
+  <!-- Add PeerJS and QRCode.js via CDN -->
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js" is:inline></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js" is:inline></script>
+
+  <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12 items-start p-6 lg:p-12">
+
+    <!-- Left: Share Interface -->
+    <div class="flex flex-col w-full max-w-full mx-auto min-h-[400px]">
+      
+      <!-- DEFAULT VIEW: Send or Receive -->
+      <div id="view-default" class="flex flex-col gap-6 w-full">
+        
+        <!-- Sender Box -->
+        <div id="view-select-file" class="flex flex-col items-center justify-center p-12 border-2 border-dashed border-hairline hover:border-link rounded-3xl bg-canvas transition-colors group cursor-pointer text-center">
+          <div class="h-20 w-20 bg-link/10 text-link rounded-full flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+            <FileUp size={32} />
+          </div>
+          <h3 class="text-xl font-bold text-ink mb-2">Select a file to send</h3>
+          <p class="text-sm text-body w-full mx-auto mb-6">No size limits. Files are sent securely peer-to-peer directly to the receiver.</p>
+          <button class="btn-primary w-full py-4 text-lg font-bold shadow-lg shadow-primary/20 hover:shadow-primary/30">Browse Files</button>
+          <input type="file" id="file-input" class="hidden" />
+        </div>
+
+        <!-- Receiver Box -->
+        <div class="bg-canvas-soft border border-hairline rounded-3xl p-8 flex flex-col gap-4 shadow-sm">
+           <div class="flex items-center gap-3 mb-2">
+             <div class="h-10 w-10 bg-success/10 text-success rounded-xl flex items-center justify-center shrink-0">
+               <Download size={20} />
+             </div>
+             <div>
+               <h3 class="text-lg font-bold text-ink">Receive a File</h3>
+               <p class="text-xs text-body">Enter the 6-digit code or paste the share link.</p>
+             </div>
+           </div>
+           
+           <div class="flex flex-col sm:flex-row gap-3">
+             <input 
+               type="text" 
+               id="receive-code-input" 
+               placeholder="e.g. 123456 or https://..." 
+               class="w-full grow bg-canvas border-2 border-hairline rounded-2xl px-5 py-3.5 outline-none focus:border-link focus:ring-4 focus:ring-link/5 transition-all text-ink font-mono font-bold tracking-wider placeholder:text-mute/50 placeholder:font-sans placeholder:tracking-normal placeholder:font-medium" 
+             />
+             <button id="btn-receive-connect" class="btn-secondary py-3.5 px-8 font-bold text-base whitespace-nowrap bg-canvas border-2 border-hairline hover:border-ink hover:text-ink">
+               Connect
+             </button>
+           </div>
+        </div>
+      </div>
+
+      <!-- SENDER VIEW: Waiting for Connection -->
+      <div id="view-sender-waiting" class="hidden flex-col items-center text-center p-8 bg-canvas-soft border border-hairline rounded-3xl grow relative overflow-hidden">
+        <div class="absolute inset-0 bg-primary/5 animate-pulse"></div>
+        <div class="relative z-10 w-full flex flex-col items-center">
+          <div class="h-16 w-16 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-4">
+            <Loader2 size={32} class="animate-spin" />
+          </div>
+          <h3 class="text-2xl font-bold text-ink mb-2">Ready to Send</h3>
+          <p class="text-sm text-body mb-2" id="sender-filename">filename.pdf</p>
+          <p class="text-xs text-error font-semibold mb-8">Do not close this tab until transfer is complete.</p>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full mb-6">
+            <div class="bg-canvas border-2 border-hairline rounded-2xl p-6 flex flex-col items-center justify-center shadow-sm">
+              <p class="text-[10px] font-mono font-bold text-mute uppercase mb-2">6-Digit Code</p>
+              <p id="share-code-display" class="text-4xl font-mono font-black text-primary tracking-widest select-all">123456</p>
+            </div>
+            
+            <div class="bg-canvas border-2 border-hairline rounded-2xl p-4 flex flex-col items-center justify-center shadow-sm">
+               <canvas id="qrcode-canvas" class="mx-auto w-full max-w-[120px] h-auto"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-canvas border border-hairline rounded-2xl p-4 w-full flex items-center gap-4 shadow-sm">
+            <div class="flex-grow min-w-0 text-left">
+              <p class="text-[10px] font-mono font-bold text-mute uppercase mb-1">Share Link</p>
+              <p class="text-sm font-medium text-ink truncate" id="share-link-display">Generating link...</p>
+            </div>
+            <button id="copy-share-link" class="btn-secondary h-12 w-12 shrink-0 p-0 flex items-center justify-center rounded-xl hover:text-primary transition-colors" title="Copy Link">
+              <Copy size={18} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECEIVER VIEW: Downloading -->
+      <div id="view-receiver-active" class="hidden flex-col items-center justify-center text-center p-8 bg-canvas-soft border border-hairline rounded-3xl grow min-h-[400px]">
+        <div class="h-20 w-20 bg-success/10 text-success rounded-full flex items-center justify-center mb-6">
+          <ArrowDownToLine size={32} class="animate-bounce" />
+        </div>
+        <h3 class="text-2xl font-bold text-ink mb-2" id="receiver-status">Connecting to sender...</h3>
+        <p class="text-sm text-body mb-6" id="receiver-details">Please wait.</p>
+        
+        <div class="w-full bg-canvas rounded-full h-4 mb-4 border border-hairline overflow-hidden hidden shadow-inner" id="progress-container">
+          <div class="bg-success h-full transition-all duration-300" style="width: 0%" id="progress-bar"></div>
+        </div>
+        <p class="text-xs font-mono text-mute hidden" id="progress-text">0%</p>
+      </div>
+
+      <!-- SUCCESS VIEW -->
+      <div id="view-success" class="hidden flex-col items-center justify-center text-center p-12 bg-success/5 border-2 border-success/20 rounded-3xl grow min-h-[400px]">
+        <div class="h-24 w-24 bg-success text-white rounded-full flex items-center justify-center mb-6 shadow-xl shadow-success/30">
+          <CheckCircle2 size={48} />
+        </div>
+        <h3 class="text-3xl font-bold text-ink mb-2" id="success-title">Transfer Complete!</h3>
+        <p class="text-base text-body mb-10">The file was successfully transferred securely.</p>
+        <button id="btn-restart" class="btn-primary w-full max-w-xs py-4 text-lg font-bold">Send Another File</button>
+      </div>
+
+    </div>
+
+    <!-- Right: Info -->
+    <div class="flex flex-col space-y-8 h-full lg:pl-4 lg:col-span-3">
+      <div class="space-y-4">
+        <h2 class="text-3xl font-bold tracking-tight text-ink">True WebRTC P2P Transfer</h2>
+        <p class="text-lg text-body">
+          Files are sent directly from your browser to the receiver's browser using WebRTC data channels.
+        </p>
+      </div>
+
+      <div class="space-y-6">
+        <div class="flex gap-4">
+          <div class="h-14 w-14 shrink-0 bg-success/10 text-success rounded-2xl flex items-center justify-center">
+            <Lock size={24} />
+          </div>
+          <div>
+            <h3 class="font-bold text-ink text-lg">DTLS/SRTP Encryption</h3>
+            <p class="text-sm text-body mt-1">Data is heavily encrypted in transit. Our signaling server only connects you; it never sees your files.</p>
+          </div>
+        </div>
+        
+        <div class="flex gap-4">
+          <div class="h-14 w-14 shrink-0 bg-warning/10 text-warning rounded-2xl flex items-center justify-center">
+            <Zap size={24} />
+          </div>
+          <div>
+            <h3 class="font-bold text-ink text-lg">No Size Limits</h3>
+            <p class="text-sm text-body mt-1">Send massive videos or huge project folders instantly over your local network or the internet.</p>
+          </div>
+        </div>
+
+        <div class="flex gap-4">
+          <div class="h-14 w-14 shrink-0 bg-primary/10 text-primary rounded-2xl flex items-center justify-center">
+            <Share2 size={24} />
+          </div>
+          <div>
+            <h3 class="font-bold text-ink text-lg">Cross-Platform</h3>
+            <p class="text-sm text-body mt-1">Works on phone, tablet, and PC. Just scan the QR code or share the link to start the transfer.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  declare const Peer: any;
+  declare const QRCode: any;
+
+  function setupFileShareTool() {
+    // UI Elements
+    const viewDefault = document.getElementById('view-default');
+    const viewSelect = document.getElementById('view-select-file');
+    const viewWaiting = document.getElementById('view-sender-waiting');
+    const viewReceiver = document.getElementById('view-receiver-active');
+    const viewSuccess = document.getElementById('view-success');
+    
+    const fileInput = document.getElementById('file-input') as HTMLInputElement;
+    const receiveCodeInput = document.getElementById('receive-code-input') as HTMLInputElement;
+    const btnReceiveConnect = document.getElementById('btn-receive-connect');
+    
+    const senderFilename = document.getElementById('sender-filename');
+    const shareLinkDisplay = document.getElementById('share-link-display');
+    const shareCodeDisplay = document.getElementById('share-code-display');
+    const copyLinkBtn = document.getElementById('copy-share-link');
+    const qrCanvas = document.getElementById('qrcode-canvas');
+    
+    const receiverStatus = document.getElementById('receiver-status');
+    const receiverDetails = document.getElementById('receiver-details');
+    const progressContainer = document.getElementById('progress-container');
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+    const btnRestart = document.getElementById('btn-restart');
+
+    let peer: any = null;
+    let conn: any = null;
+    let fileToSend: File | null = null;
+    let receivedChunks: Uint8Array[] = [];
+    let expectedFileSize = 0;
+    let receivedSize = 0;
+    let receivingMeta: any = null;
+
+    // Utility to switch views
+    function showView(viewId: string) {
+      [viewDefault, viewWaiting, viewReceiver, viewSuccess].forEach(el => {
+        if (el) {
+          if (el.id === viewId) {
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+          } else {
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+          }
+        }
+      });
+    }
+
+    // Generate exactly 6 digits
+    function generate6DigitCode() {
+      return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+
+    // Initialize PeerJS
+    function initPeer(customId: string | null, onOpen: (id: string) => void) {
+      if (peer) peer.destroy();
+      
+      const config = { debug: 2 };
+      peer = customId ? new Peer(customId, config) : new Peer(config);
+
+      peer.on('open', (id: string) => {
+        console.log('My peer ID is: ' + id);
+        onOpen(id);
+      });
+
+      peer.on('error', (err: any) => {
+        console.error('PeerJS error:', err);
+        alert('Connection error: ' + err.message);
+        resetState();
+      });
+    }
+
+    // --- SENDER LOGIC ---
+    viewSelect?.addEventListener('click', () => fileInput?.click());
+
+    fileInput?.addEventListener('change', (e) => {
+      const files = (e.target as HTMLInputElement).files;
+      if (files && files.length > 0) {
+        fileToSend = files[0];
+        startSenderMode();
+      }
+    });
+
+    function startSenderMode() {
+      if (!fileToSend) return;
+      if (senderFilename) senderFilename.textContent = `${fileToSend.name} (${(fileToSend.size / 1024 / 1024).toFixed(2)} MB)`;
+      showView('view-sender-waiting');
+
+      const code = generate6DigitCode();
+      
+      initPeer(code, (id) => {
+        const shareUrl = `${window.location.origin}/file-share?peer=${id}`;
+        
+        if (shareLinkDisplay) shareLinkDisplay.textContent = shareUrl;
+        if (shareCodeDisplay) shareCodeDisplay.textContent = id;
+        
+        if (qrCanvas) {
+          QRCode.toCanvas(qrCanvas, shareUrl, { width: 140, margin: 1, color: { dark: '#0F172A', light: '#00000000' } }, function (error: any) {
+            if (error) console.error(error);
+          });
+        }
+
+        copyLinkBtn?.addEventListener('click', () => {
+          navigator.clipboard.writeText(shareUrl);
+          const orig = copyLinkBtn.innerHTML;
+          copyLinkBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-success"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+          setTimeout(() => copyLinkBtn.innerHTML = orig, 2000);
+        });
+
+        // Listen for incoming connection
+        peer.on('connection', (connection: any) => {
+          conn = connection;
+          setupSenderConnection();
+        });
+      });
+    }
+
+    function setupSenderConnection() {
+      conn.on('open', () => {
+        console.log('Connected to receiver!');
+        if (senderFilename) senderFilename.textContent = `Connected! Sending ${fileToSend?.name}...`;
+        
+        // Send Metadata
+        conn.send({
+          type: 'meta',
+          name: fileToSend?.name,
+          size: fileToSend?.size,
+          mime: fileToSend?.type
+        });
+      });
+
+      conn.on('data', (data: any) => {
+        if (data.type === 'ready_for_file' && fileToSend) {
+          // Chunking for large files to avoid DataChannel limits
+          const CHUNK_SIZE = 16384; // 16KB standard for WebRTC
+          let offset = 0;
+          
+          const reader = new FileReader();
+          
+          reader.onload = (e) => {
+            conn.send({
+              type: 'chunk',
+              data: e.target?.result
+            });
+            
+            offset += CHUNK_SIZE;
+            if (offset < fileToSend!.size) {
+              readSlice(offset);
+            } else {
+              conn.send({ type: 'done' });
+              showView('view-success');
+              if(document.getElementById('success-title')) {
+                document.getElementById('success-title')!.textContent = "File Sent Successfully!";
+              }
+            }
+          };
+
+          const readSlice = (o: number) => {
+            const slice = fileToSend!.slice(offset, o + CHUNK_SIZE);
+            reader.readAsArrayBuffer(slice);
+          };
+
+          readSlice(0);
+        }
+      });
+    }
+
+    // --- RECEIVER LOGIC ---
+    btnReceiveConnect?.addEventListener('click', () => {
+      let inputVal = receiveCodeInput.value.trim();
+      if (!inputVal) return;
+      
+      let targetId = inputVal;
+      // If it's a URL, extract the peer parameter
+      if (inputVal.includes('http')) {
+        try {
+          const url = new URL(inputVal);
+          targetId = url.searchParams.get('peer') || inputVal;
+        } catch (e) {
+          // invalid url
+        }
+      }
+      
+      startReceiverMode(targetId);
+    });
+
+    function checkUrlForPeer() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const targetPeerId = urlParams.get('peer');
+      
+      if (targetPeerId) {
+        startReceiverMode(targetPeerId);
+      } else {
+        showView('view-default');
+      }
+    }
+
+    function startReceiverMode(targetId: string) {
+      showView('view-receiver-active');
+      
+      // Receivers don't need a specific custom ID, random is fine
+      initPeer(null, (myId) => {
+        if (receiverStatus) receiverStatus.textContent = "Connecting to sender...";
+        if (receiverDetails) receiverDetails.textContent = `Attempting to connect to peer ID: ${targetId}...`;
+        
+        conn = peer.connect(targetId, { reliable: true });
+        
+        conn.on('open', () => {
+          if (receiverStatus) receiverStatus.textContent = "Connected. Waiting for file...";
+          if (receiverDetails) receiverDetails.textContent = "Establishing secure channel...";
+        });
+
+        conn.on('data', (data: any) => {
+          if (data.type === 'meta') {
+            receivingMeta = data;
+            expectedFileSize = data.size;
+            receivedSize = 0;
+            receivedChunks = [];
+            
+            if (receiverStatus) receiverStatus.textContent = "Receiving File...";
+            if (receiverDetails) receiverDetails.textContent = `${data.name} (${(data.size / 1024 / 1024).toFixed(2)} MB)`;
+            
+            progressContainer?.classList.remove('hidden');
+            progressText?.classList.remove('hidden');
+            
+            // Tell sender we are ready
+            conn.send({ type: 'ready_for_file' });
+          } 
+          else if (data.type === 'chunk') {
+            const arr = new Uint8Array(data.data);
+            receivedChunks.push(arr);
+            receivedSize += arr.byteLength;
+            
+            // Update progress
+            if (expectedFileSize > 0 && progressBar && progressText) {
+              const percent = Math.min(100, Math.round((receivedSize / expectedFileSize) * 100));
+              progressBar.style.width = `${percent}%`;
+              progressText.textContent = `${percent}%`;
+            }
+          }
+          else if (data.type === 'done') {
+            // Reconstruct file
+            const blob = new Blob(receivedChunks, { type: receivingMeta.mime || 'application/octet-stream' });
+            const url = window.URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = receivingMeta.name || 'downloaded-file';
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            
+            showView('view-success');
+            if(document.getElementById('success-title')) {
+                document.getElementById('success-title')!.textContent = "File Received!";
+            }
+          }
+        });
+      });
+    }
+
+    btnRestart?.addEventListener('click', resetState);
+
+    function resetState() {
+      if (peer) {
+        peer.destroy();
+        peer = null;
+      }
+      conn = null;
+      fileToSend = null;
+      receivedChunks = [];
+      if(fileInput) fileInput.value = '';
+      if(receiveCodeInput) receiveCodeInput.value = '';
+      if(progressContainer) progressContainer.classList.add('hidden');
+      if(progressText) progressText.classList.add('hidden');
+      if(progressBar) progressBar.style.width = '0%';
+      
+      // Clean URL if we were a receiver
+      window.history.replaceState({}, document.title, window.location.pathname);
+      showView('view-default');
+    }
+
+    // Init
+    checkUrlForPeer();
+  }
+
+  setupFileShareTool();
+  document.addEventListener('astro:after-swap', setupFileShareTool);
+</script>
+;
+</script>

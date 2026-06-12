@@ -1,0 +1,43 @@
+---
+import Layout from './Layout.astro';
+import ToolsfolioSidebar from '../components/toolsfolio/ToolsfolioSidebar.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const { title, description, image } = Astro.props;
+---
+
+<Layout title={title} description={description} image={image} showFooter={false}>
+  <!-- Toolsfolio Layout Wrapper -->
+  <div class="flex flex-col md:flex-row min-h-[calc(100vh-56px)] bg-canvas transition-colors">
+    <!-- Fixed Sidebar (Desktop) -->
+    <div class="hidden md:block w-64 shrink-0 border-r border-hairline bg-canvas sticky top-14 h-[calc(100vh-56px)] overflow-y-auto custom-scrollbar">
+      <ToolsfolioSidebar />
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="flex-grow min-w-0 bg-canvas">
+      <slot />
+    </div>
+  </div>
+</Layout>
+
+<style>
+  @reference "../styles/global.css";
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    @apply bg-canvas-soft rounded-full;
+  }
+  .custom-scrollbar:hover::-webkit-scrollbar-thumb {
+    @apply bg-hairline-strong;
+  }
+</style>

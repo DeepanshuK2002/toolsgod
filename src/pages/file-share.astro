@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/Container.astro';
+import FileShareTool from '../components/tools/FileShareTool.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import { FileUp } from 'lucide-astro';
+
+const title = "File Share — ToolsGod";
+const description = "Share files of any size securely, directly between devices via P2P WebRTC. End-to-end encrypted.";
+const ToolIcon = FileUp;
+---
+
+<Layout title={title} description={description}>
+  <section class="border-b border-hairline bg-canvas pt-12 pb-8">
+    <Container>
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-md">
+           <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-on-primary shadow-lg shadow-primary/20 shrink-0">
+             <ToolIcon size={32} />
+           </div>
+           <div>
+             <h1 class="text-3xl font-bold tracking-tight text-ink md:text-4xl">File Share</h1>
+             <p class="mt-2 text-lg text-body">{description}</p>
+           </div>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <section class="py-12 bg-canvas-soft grow">
+    <Container size="full">
+      <FileShareTool />
+    </Container>
+  </section>
+
+  <RelatedTools currentToolId="/file-share" categoryId="share-tools" />
+</Layout>

@@ -1,23 +1,112 @@
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Ruler from '../components/Ruler.astro';
+import CommandPalette from '../components/CommandPalette.astro';
+import BackToTop from '../components/BackToTop.astro';
+import { SEO } from 'astro-seo';
+import { ClientRouter } from 'astro:transitions';
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  canonicalURL?: string;
+  showFooter?: boolean;
+  showHeader?: boolean;
+}
+
+const {
+  title = 'ToolsGod — All-in-One Private & Free Professional Online Tools',
+  description = 'A comprehensive suite of browser-based tools for PDFs, Images, Videos, Developer utilities and more. Fast, private, and no registration required.',
+  image = '/og-image.png',
+  canonicalURL = Astro.url.href,
+  showFooter = true,
+  showHeader = true,
+} = Astro.props;
+
+const isToolsfolio = Astro.url.pathname.startsWith('/toolsfolio');
+const isStudio = Astro.url.pathname.startsWith('/studio');
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+    
+    <SEO
+      title={title}
+      description={description}
+      canonical={canonicalURL}
+      openGraph={{
+        basic: {
+          title: title,
+          type: 'website',
+          image: image,
+          url: canonicalURL,
+        },
+        optional: {
+          description: description,
+          siteName: 'ToolsGod',
+        },
+      }}
+      twitter={{
+        card: 'summary_large_image',
+        site: '@toolsgod',
+        creator: '@toolsgod',
+        title: title,
+        description: description,
+        image: image,
+      }}
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet" />
+    
+    <script is:inline>
+      const getTheme = () => {
+        if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
+          return localStorage.getItem('theme');
+        }
+        // Default to dark mode if no preference is set
+        return 'dark';
+      };
+
+      const applyTheme = () => {
+        const theme = getTheme();
+        if (theme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+        window.localStorage.setItem('theme', theme);
+      };
+
+      applyTheme();
+      document.addEventListener('astro:after-swap', applyTheme);
+    </script>
+
+    <style is:global>
+      :root {
+        --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+    </style>
+    <ClientRouter />
+  </head>
+  <body class={`bg-canvas-soft text-ink selection:bg-primary selection:text-on-primary min-h-screen flex flex-col ${isStudio ? 'overflow-hidden h-screen' : ''}`}>
+    {showHeader && <Header />}
+    <main class="flex-grow">
+      <slot />
+    </main>
+    {showFooter && <Footer />}
+    {!isToolsfolio && <CommandPalette />}
+    <BackToTop />
+  </body>
+</html>

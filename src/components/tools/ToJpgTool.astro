@@ -1,0 +1,210 @@
+---
+import FileUpload from '../FileUpload.astro';
+import { FileImage, Shield, Zap, Download, ShieldCheck, FileText, Sparkles } from 'lucide-astro';
+---
+
+<div id="workspace-container" class="workspace-shell max-w-[1400px] mx-auto text-ink">
+  <!-- Upload State -->
+  <div id="upload-state" class="flex grow flex-col items-center justify-center p-lg sm:pb-xl min-h-[400px]">
+    <FileUpload id="pdf-to-jpg-upload" multiple={false} />
+    
+    <div class="mt-lg flex flex-col md:flex-row flex-wrap items-center justify-center gap-x-xl gap-y-sm">
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Shield size={16} class="shrink-0 text-success" />
+        <span>Browser-side conversion</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Zap size={16} class="shrink-0 text-warning" />
+        <span>High-speed rendering</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <FileImage size={16} class="shrink-0 text-link" />
+        <span>300 DPI High Quality</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Processing State -->
+  <div id="processing-state" class="hidden flex-col grow">
+    <div class="flex flex-col gap-sm border-b border-hairline bg-canvas-soft p-md sm:flex-row sm:items-center sm:justify-between">
+      <span class="text-sm font-semibold text-ink" id="file-info">Ready to Convert</span>
+      <button id="clear-to-jpg-file" class="btn-secondary btn-sm h-8 px-md text-error hover:bg-error-soft">
+        Change File
+      </button>
+    </div>
+    
+    <div class="grow p-lg flex flex-col items-center justify-center text-center">
+       <div class="h-24 w-20 bg-link-bg-soft text-link rounded-lg flex items-center justify-center mb-md border border-link/20 shadow-sm">
+         <FileText size={40} />
+       </div>
+       <h3 id="display-filename" class="w-full max-w-lg truncate text-lg font-bold text-ink text-center">filename.pdf</h3>
+       <p id="page-count" class="text-sm text-mute">Calculating pages...</p>
+
+       <div class="mt-xl w-full max-w-lg">
+          <div class="p-md rounded-lg bg-canvas-soft border border-hairline text-left">
+             <div class="flex items-center justify-between mb-sm text-ink">
+                <span class="text-xs font-semibold uppercase tracking-wider text-mute">Output Format</span>
+                <span class="text-xs font-bold">JPG (High Quality)</span>
+             </div>
+             <div class="text-xs text-body">
+                Every page will be converted into a separate JPG file and bundled into a ZIP archive for easy download.
+             </div>
+          </div>
+       </div>
+    </div>
+
+    <div class="p-lg border-t border-hairline bg-canvas flex justify-end gap-md">
+      <button id="convert-button" class="btn-primary px-3xl text-on-primary">
+        Convert to JPG
+      </button>
+    </div>
+  </div>
+
+  <!-- Success State -->
+  <div id="success-state" class="hidden p-4xl text-center flex-col items-center justify-center grow animate-fade-in text-ink">
+     <div class="h-20 w-20 bg-success/10 text-success rounded-full flex items-center justify-center mb-xl">
+       <ShieldCheck size={40} />
+     </div>
+     <h2 class="text-2xl font-bold">Conversion Complete!</h2>
+     <p class="mt-md text-body">Your PDF pages are now available as JPG images.</p>
+     
+     <div class="mt-2xl flex flex-col sm:flex-row gap-md justify-center">
+       <button id="download-btn" class="btn-primary px-3xl gap-sm text-on-primary">
+         <Download size={20} /> Download Images (ZIP)
+       </button>
+       <button id="start-over" class="btn-secondary px-3xl text-ink">
+         Start Over
+       </button>
+     </div>
+  </div>
+</div>
+
+<script>
+  import * as pdfjs from 'pdfjs-dist';
+  import JSZip from 'jszip';
+
+  function setupPdfToJpg() {
+    pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
+
+    const uploadInput = document.getElementById('pdf-to-jpg-upload') as HTMLInputElement;
+    const uploadState = document.getElementById('upload-state');
+    const processingState = document.getElementById('processing-state');
+    const successState = document.getElementById('success-state');
+    const convertButton = document.getElementById('convert-button');
+    const clearAll = document.getElementById('clear-to-jpg-file');
+    const displayFilename = document.getElementById('display-filename');
+    const pageCountDisplay = document.getElementById('page-count');
+    const downloadBtn = document.getElementById('download-btn');
+    const startOver = document.getElementById('start-over');
+
+    let currentFile: File | null = null;
+    let resultBlob: Blob | null = null;
+    let pdfDoc: any = null;
+
+    function updateUI() {
+      if (!currentFile) {
+        uploadState?.classList.remove('hidden');
+        uploadState?.classList.add('flex');
+        processingState?.classList.add('hidden');
+        processingState?.classList.remove('flex');
+        successState?.classList.add('hidden');
+        successState?.classList.remove('flex');
+      } else if (!resultBlob) {
+        uploadState?.classList.add('hidden');
+        uploadState?.classList.remove('flex');
+        processingState?.classList.remove('hidden');
+        processingState?.classList.add('flex');
+        successState?.classList.add('hidden');
+        successState?.classList.remove('flex');
+        
+        if (displayFilename) displayFilename.textContent = currentFile.name;
+      } else {
+        uploadState?.classList.add('hidden');
+        processingState?.classList.add('hidden');
+        successState?.classList.remove('hidden');
+        successState?.classList.add('flex');
+      }
+    }
+
+    uploadInput?.addEventListener('change', async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      
+      currentFile = file;
+      updateUI();
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const loadingTask = pdfjs.getDocument({ data: arrayBuffer });
+        pdfDoc = await loadingTask.promise;
+        if (pageCountDisplay) pageCountDisplay.textContent = `${pdfDoc.numPages} Pages Detected`;
+      } catch (err) {
+        alert('Error loading PDF.');
+        currentFile = null;
+        updateUI();
+      }
+    });
+
+    clearAll?.addEventListener('click', () => {
+      currentFile = null;
+      updateUI();
+    });
+
+    convertButton?.addEventListener('click', async () => {
+      if (!currentFile || !pdfDoc) return;
+
+      convertButton.textContent = 'Converting...';
+      convertButton.setAttribute('disabled', 'true');
+
+      try {
+        const zip = new JSZip();
+        
+        for (let i = 1; i <= pdfDoc.numPages; i++) {
+          const page = await pdfDoc.getPage(i);
+          const viewport = page.getViewport({ scale: 2.0 });
+          
+          const canvas = document.createElement('canvas');
+          const context = canvas.getContext('2d');
+          canvas.height = viewport.height;
+          canvas.width = viewport.width;
+          
+          await page.render({ canvasContext: context, viewport }).promise;
+          
+          const jpgData = canvas.toDataURL('image/jpeg', 0.9);
+          const base64Data = jpgData.replace(/^data:image\/jpeg;base64,/, "");
+          zip.file(`page-${i}.jpg`, base64Data, { base64: true });
+        }
+
+        resultBlob = await zip.generateAsync({ type: 'blob' });
+        updateUI();
+      } catch (error) {
+        console.error(error);
+        alert('Error converting PDF to images.');
+        convertButton.textContent = 'Convert to JPG';
+        convertButton.removeAttribute('disabled');
+      }
+    });
+
+    downloadBtn?.addEventListener('click', () => {
+      if (!resultBlob || !currentFile) return;
+      const url = URL.createObjectURL(resultBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = currentFile.name.replace('.pdf', '-images.zip');
+      a.click();
+    });
+
+    startOver?.addEventListener('click', () => {
+      currentFile = null;
+      resultBlob = null;
+      updateUI();
+      if (convertButton) {
+        convertButton.removeAttribute('disabled');
+        convertButton.textContent = 'Convert to JPG';
+      }
+    });
+  }
+
+  setupPdfToJpg();
+  document.addEventListener('astro:after-swap', setupPdfToJpg);
+</script>

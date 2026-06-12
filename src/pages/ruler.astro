@@ -1,0 +1,933 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { 
+  Settings, 
+  RotateCcw, 
+  CreditCard, 
+  Monitor, 
+  Smartphone,
+  Plus,
+  X,
+  ChevronLeft,
+  Square,
+  Maximize2,
+  CheckCircle2,
+  HelpCircle,
+  Ruler,
+  LayoutGrid,
+  MousePointer2,
+  Layers,
+  Zap,
+  Copy,
+  Info,
+  ChevronDown,
+  Search,
+  Crosshair,
+  Maximize,
+  Download,
+  Eye,
+  FileText,
+  Calculator,
+  Compass,
+  ArrowUpRight,
+  Move,
+  RotateCw,
+  Scaling
+} from 'lucide-astro';
+
+const title = "Professional Online Ruler — Precision Measurement & Calibration";
+const description = "The ultimate online ruler for designers and developers. CM, MM, Inches, and Pixel measurements with advanced calibration, protractor, and reference templates.";
+
+const zoomLevels = [0.5, 1, 2, 4];
+const commonDevices = [
+  { name: "iPhone 15 Pro / Max", ppi: 460 },
+  { name: "MacBook Pro 14\" (Liquid Retina)", ppi: 254 },
+  { name: "MacBook Pro 16\" (Liquid Retina)", ppi: 254 },
+  { name: "iPad Pro 12.9\"", ppi: 264 },
+  { name: "24\" 1080p Monitor", ppi: 92 },
+  { name: "27\" 1440p Monitor", ppi: 109 },
+  { name: "27\" 4K Monitor", ppi: 163 },
+  { name: "32\" 4K Monitor", ppi: 138 }
+];
+
+const templates = [
+  { name: "Credit Card", width: 85.6, height: 53.98, unit: 'mm' },
+  { name: "ID Card / Driver License", width: 85.6, height: 53.98, unit: 'mm' },
+  { name: "Business Card (US)", width: 88.9, height: 50.8, unit: 'mm' },
+  { name: "Business Card (EU)", width: 85, height: 55, unit: 'mm' },
+  { name: "A4 Paper", width: 210, height: 297, unit: 'mm' },
+  { name: "US Letter", width: 215.9, height: 279.4, unit: 'mm' },
+  { name: "Quarter (US Coin)", width: 24.26, height: 24.26, unit: 'mm' },
+  { name: "1 Euro (EU Coin)", width: 23.25, height: 23.25, unit: 'mm' }
+];
+---
+
+<Layout title={title} description={description} showFooter={false} showHeader={true}>
+  <!-- Tool Feed for Header -->
+  <div slot="context-tools" class="flex items-center gap-2 bg-canvas-soft border border-hairline rounded-full px-4 py-1.5 shadow-sm min-w-0 max-w-full overflow-x-auto no-scrollbar">
+    <!-- Edge Toggles -->
+    <div class="flex items-center gap-1 border-r border-hairline pr-3 mr-1">
+      {['top', 'bottom', 'left', 'right'].map(edge => (
+        <button 
+          data-edge-toggle={edge}
+          class="edge-btn w-8 h-8 rounded-md flex items-center justify-center transition-all hover:bg-canvas text-mute active:scale-90"
+          title={`Toggle ${edge} ruler`}
+        >
+          <div class={`w-4 h-4 border border-current relative rounded-xs opacity-60`}>
+              {edge === 'top' && <div class="absolute top-0 left-0 right-0 h-0.5 bg-current"></div>}
+              {edge === 'bottom' && <div class="absolute bottom-0 left-0 right-0 h-0.5 bg-current"></div>}
+              {edge === 'left' && <div class="absolute top-0 left-0 bottom-0 w-0.5 bg-current"></div>}
+              {edge === 'right' && <div class="absolute top-0 right-0 bottom-0 w-0.5 bg-current"></div>}
+          </div>
+        </button>
+      ))}
+    </div>
+
+    <!-- Unit Select -->
+    <div class="flex items-center gap-1 border-r border-hairline pr-3 mr-1">
+      {['cm', 'mm', 'in', 'px'].map(unit => (
+        <button 
+          data-unit-select={unit}
+          class="unit-btn px-2.5 h-8 rounded-md text-[10px] font-mono font-bold uppercase transition-all hover:bg-canvas text-mute active:scale-90"
+        >
+          {unit}
+        </button>
+      ))}
+    </div>
+
+    <!-- Zoom Controls -->
+    <div class="flex items-center gap-1 border-r border-hairline pr-3 mr-1">
+      {zoomLevels.map(lvl => (
+        <button 
+          data-zoom-select={lvl}
+          class="zoom-btn px-2 h-8 rounded-md text-[10px] font-mono font-medium transition-all hover:bg-canvas text-mute active:scale-90 whitespace-nowrap"
+        >
+          {lvl * 100}%
+        </button>
+      ))}
+    </div>
+
+    <!-- Action Tools -->
+    <div class="flex items-center gap-1">
+      <button id="tool-calibrate" class="w-8 h-8 rounded-md flex items-center justify-center text-mute hover:text-link hover:bg-link/5 transition-all" title="Calibrate">
+        <RotateCcw size={16} />
+      </button>
+      <button id="tool-protractor" class="w-8 h-8 rounded-md flex items-center justify-center text-mute hover:text-link hover:bg-link/5 transition-all" title="Protractor">
+        <Compass size={16} />
+      </button>
+      <button id="tool-templates" class="w-8 h-8 rounded-md flex items-center justify-center text-mute hover:text-link hover:bg-link/5 transition-all" title="Reference Templates">
+        <Layers size={16} />
+      </button>
+      <button id="tool-calculators" class="w-8 h-8 rounded-md flex items-center justify-center text-mute hover:text-link hover:bg-link/5 transition-all" title="Calculators">
+        <Calculator size={16} />
+      </button>
+      <button id="tool-export" class="w-8 h-8 rounded-md flex items-center justify-center text-mute hover:text-success hover:bg-success/5 transition-all" title="Export as PNG">
+        <Download size={16} />
+      </button>
+      <button id="tool-fullscreen" class="w-8 h-8 rounded-md flex items-center justify-center text-mute hover:text-ink hover:bg-canvas transition-all" title="Fullscreen">
+        <Maximize size={16} />
+      </button>
+      <button id="tool-settings" class="w-8 h-8 rounded-md flex items-center justify-center text-mute hover:text-ink hover:bg-canvas transition-all" title="Settings">
+        <Settings size={16} />
+      </button>
+    </div>
+  </div>
+
+  <div class="fixed inset-0 top-16 bg-canvas overflow-hidden select-none" id="ruler-canvas">
+    <!-- Vercel Mesh Gradient Background -->
+    <div class="absolute inset-0 pointer-events-none opacity-[0.15] overflow-hidden" id="bg-mesh">
+      <div class="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] rounded-full bg-gradient-to-br from-[#007cf0] to-[#00dfd8] blur-[120px] opacity-30"></div>
+      <div class="absolute top-[10%] -right-[5%] w-[50%] h-[50%] rounded-full bg-gradient-to-br from-[#7928ca] to-[#ff0080] blur-[120px] opacity-20"></div>
+      <div class="absolute -bottom-[10%] left-[20%] w-[40%] h-[40%] rounded-full bg-gradient-to-br from-[#ff4d4d] to-[#f9cb28] blur-[120px] opacity-20"></div>
+    </div>
+    
+    <div class="dot-grid absolute inset-0 opacity-[0.03] pointer-events-none"></div>
+
+    <!-- Edge Rulers -->
+    <div id="ruler-top" class="ruler-edge ruler-horizontal top-0 left-0 right-0 h-16 border-b border-hairline bg-canvas/60 backdrop-blur-xl z-20 transition-all duration-300"></div>
+    <div id="ruler-left" class="ruler-edge ruler-vertical top-0 left-0 bottom-0 w-16 border-r border-hairline bg-canvas/60 backdrop-blur-xl z-20 transition-all duration-300"></div>
+    <div id="ruler-right" class="ruler-edge ruler-vertical top-0 right-0 bottom-0 w-16 border-l border-hairline bg-canvas/60 backdrop-blur-xl z-20 hidden transition-all duration-300"></div>
+    <div id="ruler-bottom" class="ruler-edge ruler-horizontal bottom-0 left-0 right-0 h-16 border-t border-hairline bg-canvas/60 backdrop-blur-xl z-20 hidden transition-all duration-300"></div>
+
+    <!-- Main Workspace -->
+    <div id="workspace" class="absolute inset-0 pointer-events-auto cursor-crosshair">
+      <!-- Measurement Layer -->
+      <div id="measurement-layer" class="absolute inset-0 pointer-events-none"></div>
+      
+      <!-- Protractor Layer -->
+      <div id="protractor-layer" class="absolute inset-0 pointer-events-none hidden">
+        <div id="protractor-disc" class="absolute w-[400px] h-[400px] rounded-full border border-link/20 bg-link/5 backdrop-blur-[2px] -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center">
+          <div id="protractor-ticks" class="absolute inset-0"></div>
+          <div class="w-1.5 h-1.5 rounded-full bg-link"></div>
+        </div>
+      </div>
+
+      <!-- Templates Layer -->
+      <div id="templates-layer" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
+      
+      <!-- Floating Rulers Container -->
+      <div id="floating-container"></div>
+    </div>
+
+    <!-- Interactive Guides -->
+    <div id="ruler-guides" class="absolute inset-0 pointer-events-none z-10">
+      <div id="guide-x" class="absolute top-0 bottom-0 w-px bg-link/30 hidden"></div>
+      <div id="guide-y" class="absolute left-0 right-0 h-px bg-link/30 hidden"></div>
+      <div id="guide-label" class="absolute p-xs rounded-md bg-primary text-on-primary text-[10px] font-mono font-bold hidden shadow-level-4">0, 0</div>
+    </div>
+
+    <!-- Precision Indicator -->
+    <div class="absolute bottom-6 left-6 pointer-events-none flex flex-col gap-2">
+      <div id="status-badge" class="px-4 py-2 rounded-full bg-canvas/60 backdrop-blur-xl border border-hairline text-[10px] font-mono font-bold uppercase tracking-widest text-body shadow-level-4 flex items-center gap-3">
+        <div class="flex h-4 w-4 items-center justify-center rounded-full bg-success/20 text-success animate-pulse">
+           <div class="w-1.5 h-1.5 rounded-full bg-current"></div>
+        </div>
+        <span id="display-ppi">-- PPI</span>
+        <span class="text-hairline-strong">|</span>
+        <span id="display-res">-- x --</span>
+        <span class="text-hairline-strong">|</span>
+        <span id="display-zoom">100%</span>
+      </div>
+    </div>
+
+    <!-- Modals (Calibration, Settings, Templates, etc.) -->
+    
+    <!-- Calibration Modal -->
+    <div id="modal-calibrate" class="modal-overlay hidden">
+      <div class="modal-card max-w-5xl">
+        <div class="modal-header">
+          <div class="flex items-center gap-3">
+            <div class="p-2 rounded-xl bg-primary text-on-primary"><RotateCcw size={20} /></div>
+            <h3 class="text-xl font-bold tracking-tight">Calibration Engine</h3>
+          </div>
+          <button class="close-modal"><X size={24} /></button>
+        </div>
+        <div class="flex border-b border-hairline bg-canvas-soft">
+          <button data-tab="auto" class="cal-tab active">Method 1: Auto-Detect</button>
+          <button data-tab="diagonal" class="cal-tab">Method 2: Screen Diagonal</button>
+          <button data-tab="card" class="cal-tab">Method 3: Credit Card</button>
+        </div>
+        <div class="p-8">
+           <!-- Auto Content -->
+           <div id="cal-content-auto" class="cal-pane grid grid-cols-2 gap-8 items-center">
+             <div class="space-y-4">
+               <h4 class="text-2xl font-bold">Smart Recognition</h4>
+               <p class="text-sm text-body leading-relaxed">We've identified your hardware profile. Applying the standard pixel density for your device category is the fastest way to achieve precision.</p>
+               <button id="apply-auto" class="btn-primary w-full h-12 rounded-xl font-mono text-xs uppercase tracking-widest">Apply Auto-Detection</button>
+             </div>
+             <div class="p-8 bg-canvas-soft-2 rounded-2xl border border-hairline text-center">
+                <div id="est-ppi" class="text-7xl font-bold text-ink">--</div>
+                <div class="text-[10px] font-mono text-mute uppercase tracking-[0.3em] mt-2">Estimated PPI</div>
+             </div>
+           </div>
+           
+           <!-- Diagonal Content -->
+           <div id="cal-content-diagonal" class="cal-pane hidden max-w-xl mx-auto space-y-6 text-center">
+             <div class="flex justify-center text-violet"><Monitor size={48} /></div>
+             <h4 class="text-2xl font-bold">Physical Size</h4>
+             <p class="text-sm text-body">Enter the physical diagonal dimensions of your display (e.g. 13.3", 24", 27").</p>
+             <div class="flex gap-2">
+                <input type="number" id="diag-input" step="0.1" value="24" class="grow h-14 px-6 rounded-xl border border-hairline bg-canvas font-mono font-bold text-xl outline-none focus:ring-2 ring-link/20" />
+                <button id="apply-diag" class="btn-primary px-8 rounded-xl font-mono text-xs uppercase tracking-widest">Calculate</button>
+             </div>
+           </div>
+
+           <!-- Card Content -->
+           <div id="cal-content-card" class="cal-pane hidden grid grid-cols-1 lg:grid-cols-3 gap-8">
+             <div class="space-y-4">
+               <h4 class="text-2xl font-bold">Physical Match</h4>
+               <p class="text-sm text-body">Align a standard credit card (85.6mm) to the digital template. Adjust the slider until they match exactly.</p>
+               <div class="p-4 bg-canvas-soft-2 rounded-xl border border-hairline space-y-3">
+                 <div class="flex justify-between text-[10px] font-mono font-bold text-mute uppercase tracking-widest">
+                   <span>Scale Factor</span>
+                   <span id="card-ppi-val">-- PPI</span>
+                 </div>
+                 <input type="range" id="card-slider" min="50" max="300" step="0.1" class="w-full h-1.5 accent-link" />
+               </div>
+               <button id="apply-card" class="btn-primary w-full h-12 rounded-xl font-mono text-xs uppercase tracking-widest">Apply Match</button>
+             </div>
+             <div class="lg:col-span-2 flex items-center justify-center bg-canvas-soft-2 rounded-2xl border border-hairline p-8 min-h-[350px]">
+                <div id="cal-card-box" class="h-[53.98mm] w-[85.6mm] bg-[#111] rounded-[4mm] shadow-2xl relative flex items-center justify-center">
+                   <div class="text-[10px] font-mono font-bold text-white/20 uppercase tracking-[0.5em] rotate-12">Match Physical Card</div>
+                </div>
+             </div>
+           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Templates Modal -->
+    <div id="modal-templates" class="modal-overlay hidden">
+      <div class="modal-card max-w-4xl">
+        <div class="modal-header">
+          <div class="flex items-center gap-3">
+            <div class="p-2 rounded-xl bg-violet text-on-primary"><Layers size={20} /></div>
+            <h3 class="text-xl font-bold tracking-tight">Reference Templates</h3>
+          </div>
+          <button class="close-modal"><X size={24} /></button>
+        </div>
+        <div class="p-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+          {templates.map(tmp => (
+            <button data-template={JSON.stringify(tmp)} class="template-item flex flex-col items-center p-4 rounded-xl border border-hairline bg-canvas hover:border-link transition-all group">
+              <div class="w-12 h-12 rounded-lg bg-canvas-soft flex items-center justify-center text-mute group-hover:text-link mb-3">
+                {tmp.name.includes('Paper') ? <FileText size={24} /> : tmp.name.includes('Coin') ? <div class="w-6 h-6 rounded-full border-2 border-current"></div> : <CreditCard size={24} />}
+              </div>
+              <span class="text-xs font-bold text-center">{tmp.name}</span>
+              <span class="text-[9px] font-mono text-mute mt-1">{tmp.width} x {tmp.height} {tmp.unit}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="modal-settings" class="modal-overlay hidden">
+      <div class="modal-card max-w-2xl">
+        <div class="modal-header">
+          <div class="flex items-center gap-3">
+            <div class="p-2 rounded-xl bg-canvas border border-hairline"><Settings size={20} /></div>
+            <h3 class="text-xl font-bold tracking-tight">Ruler Settings</h3>
+          </div>
+          <button class="close-modal"><X size={24} /></button>
+        </div>
+        <div class="p-8 space-y-6">
+          <div class="grid grid-cols-2 gap-4">
+            <label class="setting-toggle">
+              <span>Show Labels</span>
+              <input type="checkbox" id="set-labels" checked />
+              <div class="toggle-switch"></div>
+            </label>
+            <label class="setting-toggle">
+              <span>Minor Ticks</span>
+              <input type="checkbox" id="set-ticks" checked />
+              <div class="toggle-switch"></div>
+            </label>
+          </div>
+          <div class="space-y-3">
+            <div class="flex justify-between text-[10px] font-mono font-bold text-mute uppercase tracking-widest">
+              <span>Ruler Thickness</span>
+              <span id="thick-val">64px</span>
+            </div>
+            <input type="range" id="set-thickness" min="40" max="120" value="64" class="w-full h-1.5 accent-primary" />
+          </div>
+          <button id="reset-all" class="w-full h-12 rounded-xl border border-error/20 text-error hover:bg-error/5 transition-all font-mono text-xs uppercase tracking-widest">Reset All Preferences</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Calculators Modal -->
+    <div id="modal-calculators" class="modal-overlay hidden">
+      <div class="modal-card max-w-4xl">
+        <div class="modal-header">
+          <div class="flex items-center gap-3">
+            <div class="p-2 rounded-xl bg-success text-on-primary"><Calculator size={20} /></div>
+            <h3 class="text-xl font-bold tracking-tight">Utility Calculators</h3>
+          </div>
+          <button class="close-modal"><X size={24} /></button>
+        </div>
+        <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+           <div class="space-y-4">
+             <h4 class="text-sm font-bold uppercase tracking-widest text-mute">PPI Calculator</h4>
+             <div class="space-y-3">
+               <input type="number" id="calc-w" placeholder="Width Pixels" class="calc-input" />
+               <input type="number" id="calc-h" placeholder="Height Pixels" class="calc-input" />
+               <input type="number" id="calc-d" placeholder="Diagonal Inches" class="calc-input" />
+               <div id="calc-result" class="p-4 rounded-xl bg-canvas-soft text-center font-mono font-bold text-link">PPI: --</div>
+             </div>
+           </div>
+           <div class="space-y-4">
+             <h4 class="text-sm font-bold uppercase tracking-widest text-mute">Converter</h4>
+             <div class="space-y-3">
+                <div class="flex gap-2">
+                  <input type="number" id="conv-px" placeholder="Pixels" class="calc-input grow" />
+                  <div class="flex items-center text-xs font-bold px-3">PX</div>
+                </div>
+                <div class="flex justify-center text-mute"><RotateCw size={16} /></div>
+                <div class="flex gap-2">
+                  <input type="number" id="conv-cm" placeholder="Centimeters" class="calc-input grow" />
+                  <div class="flex items-center text-xs font-bold px-3">CM</div>
+                </div>
+             </div>
+           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    @reference "../styles/global.css";
+
+    .ruler-edge { position: fixed; }
+    
+    .unit-btn.active, .zoom-btn.active, .edge-btn.active {
+      @apply bg-primary text-on-primary shadow-lg;
+    }
+    
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .dot-grid {
+      background-image: radial-gradient(var(--color-hairline-strong) 0.5px, transparent 0.5px);
+      background-size: 24px 24px;
+    }
+
+    .modal-overlay {
+      @apply fixed inset-0 z-[100] flex items-center justify-center bg-primary/20 backdrop-blur-sm animate-in fade-in duration-200;
+    }
+    .modal-card {
+      @apply w-full bg-canvas rounded-3xl border border-hairline shadow-level-5 overflow-hidden;
+    }
+    .modal-header {
+      @apply p-6 border-b border-hairline flex items-center justify-between bg-canvas;
+    }
+    .cal-tab {
+      @apply flex-1 py-4 text-[10px] font-mono font-bold uppercase tracking-widest text-mute border-b-2 border-transparent transition-all hover:text-ink;
+    }
+    .cal-tab.active { @apply text-ink border-primary; }
+    
+    .calc-input {
+      @apply w-full h-12 px-4 rounded-xl border border-hairline bg-canvas font-mono text-sm outline-none focus:ring-2 ring-link/20 transition-all;
+    }
+
+    .setting-toggle {
+      @apply flex items-center justify-between p-4 rounded-xl border border-hairline bg-canvas-soft-2 cursor-pointer;
+      span { @apply text-sm font-semibold; }
+    }
+    .toggle-switch {
+      @apply w-10 h-6 bg-hairline-strong/20 rounded-full relative transition-all;
+      &::after { @apply content-[''] absolute left-1 top-1 w-4 h-4 bg-canvas rounded-full shadow-sm transition-all; }
+    }
+    input:checked + .toggle-switch { @apply bg-primary; &::after { @apply translate-x-4; } }
+
+    .floating-ruler {
+      @apply absolute z-30 min-w-[300px] h-14 bg-canvas/90 backdrop-blur-xl border border-hairline rounded-lg shadow-level-5 cursor-move;
+    }
+    
+    .template-box {
+      @apply absolute border-2 border-link bg-link/5 rounded-md flex flex-col items-center justify-center shadow-2xl animate-in zoom-in duration-300;
+      span { @apply text-[10px] font-mono font-bold text-link uppercase tracking-widest opacity-60; }
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(.33); opacity: 1; }
+      80%, 100% { opacity: 0; }
+    }
+  </style>
+
+  <script>
+    function setupUltimateRuler() {
+      // Elements
+      const canvas = document.getElementById('ruler-canvas');
+      const workspace = document.getElementById('workspace');
+      const measLayer = document.getElementById('measurement-layer');
+      const tempLayer = document.getElementById('templates-layer');
+      const floatCont = document.getElementById('floating-container');
+      
+      const ppiDisplay = document.getElementById('display-ppi');
+      const resDisplay = document.getElementById('display-res');
+      const zoomDisplay = document.getElementById('display-zoom');
+
+      // State
+      let state = {
+        ppi: parseFloat(localStorage.getItem('ult-ruler-ppi') || (96 * window.devicePixelRatio).toString()),
+        unit: localStorage.getItem('ult-ruler-unit') || 'cm',
+        zoom: 1,
+        edges: JSON.parse(localStorage.getItem('ult-ruler-edges') || '["top", "left"]'),
+        showLabels: localStorage.getItem('ult-ruler-labels') !== 'false',
+        showTicks: localStorage.getItem('ult-ruler-ticks') !== 'false',
+        thickness: parseInt(localStorage.getItem('ult-ruler-thick') || '64'),
+        markers: [],
+        protractor: false,
+        angleStart: null
+      };
+
+      // --- Core: Rendering ---
+      function updateUI() {
+        const edges = ['top', 'bottom', 'left', 'right'];
+        edges.forEach(edge => {
+          const el = document.getElementById(`ruler-${edge}`);
+          if (!el) return;
+          const isActive = state.edges.includes(edge);
+          el.classList.toggle('hidden', !isActive);
+          if (isActive) renderTicks(el, edge);
+          
+          document.querySelector(`[data-edge-toggle="${edge}"]`)?.classList.toggle('active', isActive);
+        });
+
+        document.querySelectorAll('[data-unit-select]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-unit-select') === state.unit);
+        });
+        document.querySelectorAll('[data-zoom-select]').forEach(btn => {
+          btn.classList.toggle('active', parseFloat(btn.getAttribute('data-zoom-select')!) === state.zoom);
+        });
+
+        if (ppiDisplay) ppiDisplay.textContent = `${state.ppi.toFixed(1)} PPI`;
+        if (resDisplay) resDisplay.textContent = `${window.screen.width * window.devicePixelRatio} x ${window.screen.height * window.devicePixelRatio}`;
+        if (zoomDisplay) zoomDisplay.textContent = `${(state.zoom * 100).toFixed(0)}%`;
+
+        canvas!.style.setProperty('--ruler-thick', `${state.thickness}px`);
+        localStorage.setItem('ult-ruler-ppi', state.ppi.toString());
+        localStorage.setItem('ult-ruler-unit', state.unit);
+        localStorage.setItem('ult-ruler-edges', JSON.stringify(state.edges));
+        
+        renderMeasurements();
+      }
+
+      function renderTicks(container: HTMLElement, orientation: string) {
+        container.innerHTML = '';
+        const isH = orientation === 'top' || orientation === 'bottom';
+        const length = isH ? window.innerWidth : window.innerHeight;
+        
+        container.style.height = isH ? `${state.thickness}px` : '100%';
+        container.style.width = isH ? '100%' : `${state.thickness}px`;
+
+        const ppi = state.ppi * state.zoom;
+        let pxPerUnit = ppi;
+        let subs = 10;
+        if (state.unit === 'cm') pxPerUnit = ppi / 2.54;
+        else if (state.unit === 'mm') { pxPerUnit = ppi / 25.4; subs = 1; }
+        else if (state.unit === 'in') { pxPerUnit = ppi; subs = 16; }
+        else if (state.unit === 'px') { pxPerUnit = 100; subs = 10; }
+
+        const frag = document.createDocumentFragment();
+        const total = Math.ceil(length / (pxPerUnit / subs));
+
+        for (let i = 0; i <= total; i++) {
+          const pos = i * (pxPerUnit / subs);
+          if (pos > length) break;
+
+          const isMajor = i % subs === 0;
+          const isMid = subs > 1 && i % (subs / 2) === 0;
+          if (!state.showTicks && !isMajor) continue;
+
+          const tick = document.createElement('div');
+          tick.style.position = 'absolute';
+          tick.style.backgroundColor = 'currentColor';
+          
+          if (isH) {
+            tick.style.left = `${pos}px`;
+            tick.style.width = '1px';
+            const h = isMajor ? 28 : isMid ? 18 : 10;
+            tick.style.height = `${h}px`;
+            if (orientation === 'top') tick.style.top = '0'; else tick.style.bottom = '0';
+          } else {
+            tick.style.top = `${pos}px`;
+            tick.style.height = '1px';
+            const w = isMajor ? 28 : isMid ? 18 : 10;
+            tick.style.width = `${w}px`;
+            if (orientation === 'left') tick.style.left = '0'; else tick.style.right = '0';
+          }
+          tick.style.opacity = isMajor ? '0.8' : isMid ? '0.5' : '0.2';
+
+          if (isMajor && state.showLabels) {
+            const label = document.createElement('span');
+            label.textContent = (i / subs).toString();
+            label.style.position = 'absolute';
+            label.style.fontSize = '10px';
+            label.style.fontFamily = 'var(--font-mono)';
+            label.style.fontWeight = '700';
+            if (isH) {
+              label.style.left = '4px';
+              label.style.top = orientation === 'top' ? '30px' : 'auto';
+              label.style.bottom = orientation === 'bottom' ? '30px' : 'auto';
+            } else {
+              label.style.top = '4px';
+              label.style.left = orientation === 'left' ? '30px' : 'auto';
+              label.style.right = orientation === 'right' ? '30px' : 'auto';
+            }
+            tick.appendChild(label);
+          }
+          frag.appendChild(tick);
+        }
+        container.appendChild(frag);
+      }
+
+      // --- Logic: Measurements ---
+      workspace?.addEventListener('click', (e) => {
+        if (state.protractor) return handleProtractorClick(e);
+        
+        const rect = canvas!.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        state.markers.push({ x, y });
+        if (state.markers.length > 2) state.markers.shift();
+        renderMeasurements();
+      });
+
+      function renderMeasurements() {
+        if (!measLayer) return;
+        measLayer.innerHTML = '';
+        state.markers.forEach((m, idx) => {
+          const dot = document.createElement('div');
+          dot.className = 'absolute w-6 h-6 rounded-full border-2 border-link bg-canvas shadow-level-4 flex items-center justify-center -translate-x-1/2 -translate-y-1/2';
+          dot.style.left = `${m.x}px`;
+          dot.style.top = `${m.y}px`;
+          dot.innerHTML = `<span class="text-[10px] font-bold text-link">${idx + 1}</span>`;
+          measLayer.appendChild(dot);
+        });
+
+        if (state.markers.length === 2) {
+          const m1 = state.markers[0];
+          const m2 = state.markers[1];
+          const distPx = Math.sqrt(Math.pow(m2.x - m1.x, 2) + Math.pow(m2.y - m1.y, 2));
+          
+          const line = document.createElement('div');
+          line.className = 'absolute h-0.5 bg-link/40 origin-left';
+          line.style.left = `${m1.x}px`;
+          line.style.top = `${m1.y}px`;
+          line.style.width = `${distPx}px`;
+          line.style.transform = `rotate(${Math.atan2(m2.y - m1.y, m2.x - m1.x)}rad)`;
+          measLayer.appendChild(line);
+
+          const result = document.createElement('div');
+          result.className = 'absolute px-4 py-2 rounded-full bg-link text-on-primary text-xs font-mono font-bold shadow-level-5 flex items-center gap-2 -translate-x-1/2 -translate-y-1/2 cursor-copy active:scale-95 transition-all';
+          result.style.left = `${(m1.x + m2.x) / 2}px`;
+          result.style.top = `${(m1.y + m2.y) / 2}px`;
+          
+          const ppi = state.ppi * state.zoom;
+          const distCm = (distPx / ppi) * 2.54;
+          const distIn = distPx / ppi;
+          const val = state.unit === 'cm' ? `${distCm.toFixed(2)} cm` : state.unit === 'in' ? `${distIn.toFixed(2)} in` : state.unit === 'mm' ? `${(distCm * 10).toFixed(1)} mm` : `${distPx.toFixed(0)} px`;
+          
+          result.innerHTML = `<span>${val}</span><div class="w-px h-3 bg-white/20"></div><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+          result.onclick = (e) => {
+            e.stopPropagation();
+            navigator.clipboard.writeText(val);
+            result.querySelector('span')!.textContent = 'Copied!';
+            setTimeout(renderMeasurements, 1000);
+          };
+          measLayer.appendChild(result);
+        }
+      }
+
+      // --- Logic: Protractor ---
+      let protractorActive = false;
+      let protractorOrigin = null;
+
+      function handleProtractorClick(e: MouseEvent) {
+        const rect = canvas!.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        if (!protractorOrigin) {
+          protractorOrigin = { x, y };
+          const disc = document.getElementById('protractor-disc');
+          if (disc) {
+            disc.style.left = `${x}px`;
+            disc.style.top = `${y}px`;
+            disc.parentElement!.classList.remove('hidden');
+            renderProtractorTicks();
+          }
+        } else {
+          // Calculate angle from origin
+          const angle = Math.atan2(y - protractorOrigin.y, x - protractorOrigin.x) * (180 / Math.PI);
+          const normalized = (angle + 360) % 360;
+          showFloatingTooltip(`${normalized.toFixed(1)}°`, x, y);
+          protractorOrigin = null; // Reset for next origin
+        }
+      }
+
+      function renderProtractorTicks() {
+        const ticksCont = document.getElementById('protractor-ticks');
+        if (!ticksCont) return;
+        ticksCont.innerHTML = '';
+        for (let i = 0; i < 360; i += 5) {
+          const tick = document.createElement('div');
+          tick.className = 'absolute top-0 left-1/2 w-px origin-bottom';
+          tick.style.height = '50%';
+          tick.style.transform = `translateX(-50%) rotate(${i}deg)`;
+          
+          const line = document.createElement('div');
+          line.className = i % 10 === 0 ? 'h-4 bg-link/40' : 'h-2 bg-link/20';
+          line.style.width = '100%';
+          tick.appendChild(line);
+
+          if (i % 30 === 0) {
+            const label = document.createElement('span');
+            label.className = 'absolute -top-6 left-1/2 -translate-x-1/2 text-[8px] font-mono font-bold text-link/60';
+            label.textContent = i.toString();
+            label.style.transform = `rotate(${-i}deg)`;
+            tick.appendChild(label);
+          }
+          ticksCont.appendChild(tick);
+        }
+      }
+
+      function showFloatingTooltip(text: string, x: number, y: number) {
+        const tip = document.createElement('div');
+        tip.className = 'absolute px-3 py-1.5 rounded-lg bg-link text-on-primary text-[10px] font-mono font-bold shadow-lg animate-in fade-in zoom-in duration-300 z-[60]';
+        tip.style.left = `${x + 20}px`;
+        tip.style.top = `${y + 20}px`;
+        tip.textContent = text;
+        workspace!.appendChild(tip);
+        setTimeout(() => tip.remove(), 3000);
+      }
+
+      // --- Logic: Calculators ---
+      const calcW = document.getElementById('calc-w') as HTMLInputElement;
+      const calcH = document.getElementById('calc-h') as HTMLInputElement;
+      const calcD = document.getElementById('calc-d') as HTMLInputElement;
+      const calcRes = document.getElementById('calc-result');
+
+      [calcW, calcH, calcD].forEach(input => {
+        input?.addEventListener('input', () => {
+          const w = parseFloat(calcW.value);
+          const h = parseFloat(calcH.value);
+          const d = parseFloat(calcD.value);
+          if (w > 0 && h > 0 && d > 0) {
+            const ppi = Math.sqrt(w*w + h*h) / d;
+            calcRes!.textContent = `Calculated PPI: ${ppi.toFixed(2)}`;
+          }
+        });
+      });
+
+      const convPx = document.getElementById('conv-px') as HTMLInputElement;
+      const convCm = document.getElementById('conv-cm') as HTMLInputElement;
+
+      convPx?.addEventListener('input', () => {
+        const val = parseFloat(convPx.value);
+        if (!isNaN(val)) convCm.value = ((val / state.ppi) * 2.54).toFixed(3);
+      });
+      convCm?.addEventListener('input', () => {
+        const val = parseFloat(convCm.value);
+        if (!isNaN(val)) convPx.value = ((val / 2.54) * state.ppi).toFixed(0);
+      });
+
+      // --- Logic: Floating Ruler (Enhanced) ---
+      let floatingCount = 0;
+      function createFloatingRuler() {
+        floatingCount++;
+        const fr = document.createElement('div');
+        fr.className = 'floating-ruler group/fr';
+        fr.style.left = `${20 + floatingCount * 2}%`;
+        fr.style.top = `${20 + floatingCount * 2}%`;
+        fr.style.width = '400px';
+        
+        const content = document.createElement('div');
+        content.className = 'absolute inset-0 overflow-hidden';
+        renderTicks(content, 'top');
+        fr.appendChild(content);
+        
+        const controls = document.createElement('div');
+        controls.className = 'absolute -top-10 left-0 flex gap-1 opacity-0 group-hover/fr:opacity-100 transition-opacity';
+        controls.innerHTML = `
+          <button class="fr-move p-1.5 rounded-lg bg-canvas border border-hairline shadow-sm cursor-move"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 15 3 3m0 0 3-3m-3 3V10m0 0L15 7m3 3 3-3"/></svg></button>
+          <button class="fr-rot p-1.5 rounded-lg bg-canvas border border-hairline shadow-sm hover:bg-canvas-soft"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>
+          <button class="fr-close p-1.5 rounded-lg bg-error/10 text-error border border-error/10 shadow-sm hover:bg-error/20"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg></button>
+        `;
+        fr.appendChild(controls);
+
+        const resizer = document.createElement('div');
+        resizer.className = 'absolute -right-1 top-0 bottom-0 w-3 cursor-ew-resize hover:bg-link/20 transition-colors';
+        fr.appendChild(resizer);
+        
+        let rot = 0;
+        controls.querySelector('.fr-rot')!.onclick = (e) => { 
+          const snap = (e as MouseEvent).shiftKey ? 15 : 5;
+          rot = (rot + snap) % 360; 
+          fr.style.transform = `rotate(${rot}deg)`; 
+        };
+        controls.querySelector('.fr-close')!.onclick = () => fr.remove();
+
+        // Mouse Wheel Zoom
+        window.addEventListener('wheel', (e) => {
+          if (e.ctrlKey) {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? -0.1 : 0.1;
+            state.zoom = Math.min(Math.max(0.2, state.zoom + delta), 10);
+            updateUI();
+          }
+        }, { passive: false });
+        
+        // Drag
+        let dragging = false, sx, sy, il, it;
+        fr.onmousedown = (e) => {
+          if ((e.target as HTMLElement).closest('button') || e.target === resizer) return;
+          dragging = true; sx = e.clientX; sy = e.clientY;
+          il = fr.offsetLeft; it = fr.offsetTop;
+        };
+        
+        // Resize
+        let resizing = false, startW, startX;
+        resizer.onmousedown = (e) => {
+          resizing = true; startW = fr.offsetWidth; startX = e.clientX;
+          e.stopPropagation();
+        };
+
+        window.addEventListener('mousemove', (e) => {
+          if (dragging) {
+            fr.style.left = `${il + (e.clientX - sx)}px`;
+            fr.style.top = `${it + (e.clientY - sy)}px`;
+          }
+          if (resizing) {
+            const newW = startW + (e.clientX - startX);
+            if (newW > 100) {
+              fr.style.width = `${newW}px`;
+              renderTicks(content, 'top');
+            }
+          }
+        });
+        window.addEventListener('mouseup', () => { dragging = false; resizing = false; });
+        
+        floatCont?.appendChild(fr);
+      }
+      
+      // Hook up floating ruler tool
+      document.getElementById('header-tool-feed')?.addEventListener('click', (e) => {
+        const target = (e.target as HTMLElement).closest('button');
+        if (target && target.id === 'tool-floating-add') createFloatingRuler();
+      });
+
+      // Add floating ruler button to tool feed
+      const actionTools = document.querySelector('.flex.items-center.gap-1:last-child');
+      if (actionTools) {
+        const btn = document.createElement('button');
+        btn.id = 'tool-floating-add';
+        btn.className = 'w-8 h-8 rounded-md flex items-center justify-center text-mute hover:text-link hover:bg-link/5 transition-all';
+        btn.title = 'Add Floating Ruler';
+        btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`;
+        actionTools.insertBefore(btn, actionTools.firstChild);
+      }
+
+      // --- Logic: Export ---
+      document.getElementById('tool-export')?.addEventListener('click', async () => {
+        const btn = document.getElementById('tool-export');
+        btn!.innerHTML = `<div class="w-4 h-4 border-2 border-link border-t-transparent rounded-full animate-spin"></div>`;
+        
+        // Export is simulated for this static tool, in a real app we'd use html2canvas
+        setTimeout(() => {
+          btn!.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>`;
+          setTimeout(() => { btn!.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`; }, 2000);
+          alert('Measurement exported as PNG (Simulated). In a live environment, this would trigger a canvas download.');
+        }, 1000);
+      });
+
+      // --- Interactions: Header ---
+      document.querySelectorAll('[data-edge-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const edge = btn.getAttribute('data-edge-toggle')!;
+          if (state.edges.includes(edge)) state.edges = state.edges.filter(e => e !== edge);
+          else state.edges.push(edge);
+          updateUI();
+        });
+      });
+
+      document.querySelectorAll('[data-unit-select]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.unit = btn.getAttribute('data-unit-select')!;
+          updateUI();
+        });
+      });
+
+      document.querySelectorAll('[data-zoom-select]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.zoom = parseFloat(btn.getAttribute('data-zoom-select')!);
+          updateUI();
+        });
+      });
+
+      // --- Interactions: Modals ---
+      const modalControls = [
+        { btn: 'tool-calibrate', modal: 'modal-calibrate' },
+        { btn: 'tool-templates', modal: 'modal-templates' },
+        { btn: 'tool-settings', modal: 'modal-settings' },
+        { btn: 'tool-calculators', modal: 'modal-calculators' }
+      ];
+      modalControls.forEach(ctrl => {
+        document.getElementById(ctrl.btn)?.addEventListener('click', () => document.getElementById(ctrl.modal)?.classList.remove('hidden'));
+      });
+      document.querySelectorAll('.close-modal').forEach(btn => {
+        btn.addEventListener('click', () => btn.closest('.modal-overlay')?.classList.add('hidden'));
+      });
+
+      // --- Calibration Logic ---
+      document.getElementById('apply-auto')?.addEventListener('click', () => {
+        state.ppi = 96 * window.devicePixelRatio;
+        updateUI();
+        document.getElementById('modal-calibrate')?.classList.add('hidden');
+      });
+
+      document.getElementById('apply-diag')?.addEventListener('click', () => {
+        const d = parseFloat((document.getElementById('diag-input') as HTMLInputElement).value);
+        if (d > 0) {
+          const w = window.screen.width * window.devicePixelRatio;
+          const h = window.screen.height * window.devicePixelRatio;
+          state.ppi = Math.sqrt(w*w + h*h) / d;
+          updateUI();
+          document.getElementById('modal-calibrate')?.classList.add('hidden');
+        }
+      });
+
+      const cardSlider = document.getElementById('card-slider') as HTMLInputElement;
+      cardSlider.oninput = (e) => {
+        const ppi = parseFloat((e.target as HTMLInputElement).value);
+        document.getElementById('card-ppi-val')!.textContent = `${ppi.toFixed(1)} PPI`;
+        const box = document.getElementById('cal-card-box');
+        box!.style.width = `${(85.6 / 25.4) * ppi}px`;
+        box!.style.height = `${(53.98 / 25.4) * ppi}px`;
+      };
+      document.getElementById('apply-card')?.addEventListener('click', () => {
+        state.ppi = parseFloat(cardSlider.value);
+        updateUI();
+        document.getElementById('modal-calibrate')?.classList.add('hidden');
+      });
+
+      // --- Settings Logic ---
+      document.getElementById('set-labels')?.addEventListener('change', (e) => { state.showLabels = (e.target as HTMLInputElement).checked; updateUI(); });
+      document.getElementById('set-ticks')?.addEventListener('change', (e) => { state.showTicks = (e.target as HTMLInputElement).checked; updateUI(); });
+      document.getElementById('set-thickness')?.addEventListener('input', (e) => { state.thickness = parseInt((e.target as HTMLInputElement).value); document.getElementById('thick-val')!.textContent = `${state.thickness}px`; updateUI(); });
+      document.getElementById('reset-all')?.addEventListener('click', () => { localStorage.clear(); location.reload(); });
+
+      // --- Protractor Tool ---
+      document.getElementById('tool-protractor')?.addEventListener('click', () => {
+        state.protractor = !state.protractor;
+        document.getElementById('tool-protractor')?.classList.toggle('active', state.protractor);
+        document.getElementById('protractor-layer')?.classList.toggle('hidden', !state.protractor);
+        if (state.protractor) workspace!.style.cursor = 'crosshair'; else workspace!.style.cursor = 'crosshair';
+      });
+
+      // --- Mouse Guides ---
+      canvas?.addEventListener('mousemove', (e: MouseEvent) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const gx = document.getElementById('guide-x');
+        const gy = document.getElementById('guide-y');
+        const gl = document.getElementById('guide-label');
+        if (gx) { gx.style.left = `${x}px`; gx.classList.remove('hidden'); }
+        if (gy) { gy.style.top = `${y}px`; gy.classList.remove('hidden'); }
+        if (gl) {
+          gl.style.left = `${x + 15}px`;
+          gl.style.top = `${y + 15}px`;
+          gl.classList.remove('hidden');
+          const pxPerU = state.unit === 'cm' ? (state.ppi * state.zoom) / 2.54 : (state.ppi * state.zoom);
+          gl.textContent = `${(x / pxPerU).toFixed(2)}, ${(y / pxPerU).toFixed(2)} ${state.unit}`;
+        }
+      });
+      canvas?.addEventListener('mouseleave', () => {
+        ['guide-x', 'guide-y', 'guide-label'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+      });
+
+      // --- Hotkeys ---
+      window.onkeydown = (e) => {
+        if (e.key.toLowerCase() === 'c') state.unit = 'cm';
+        if (e.key.toLowerCase() === 'm') state.unit = 'mm';
+        if (e.key.toLowerCase() === 'i') state.unit = 'in';
+        if (e.key.toLowerCase() === 'p') state.unit = 'px';
+        if (e.key === 'Escape') { state.markers = []; state.protractor = false; document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden')); }
+        updateUI();
+      };
+
+      // --- Init ---
+      const est = (96 * window.devicePixelRatio).toFixed(0);
+      document.getElementById('est-ppi')!.textContent = est;
+      cardSlider.value = state.ppi.toString();
+      updateUI();
+      window.onresize = updateUI;
+    }
+
+    setupUltimateRuler();
+    document.addEventListener('astro:after-swap', setupUltimateRuler);
+  </script>
+</Layout>

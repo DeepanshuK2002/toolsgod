@@ -1,0 +1,172 @@
+---
+import { 
+  Compass, TrendingUp, Star, LayoutGrid, FileText, Store, Sparkles, PlusCircle, ChevronRight,
+  ChevronDown, Cpu, Code, Palette, FileType2, Image as ImageIcon, Video, Music, 
+  Youtube, Type, Search, Zap, Shield, Calculator, Briefcase, GraduationCap,
+  BookOpen, Rocket, Megaphone, ShoppingBag, Share2, Box, Laptop, Globe, Link, ListTodo, Clock, StickyNote, Mic, BarChart3, Scissors, Pencil
+} from 'lucide-astro';
+import { toolfolioLibraries } from '../../config/toolsfolio';
+
+const currentPath = Astro.url.pathname;
+
+// Map library icons
+const libraryIcons: Record<string, any> = {
+  'book-open': BookOpen,
+  'palette': Palette,
+  'sparkles': Sparkles,
+  'box': Box,
+  'rocket': Rocket,
+  'megaphone': Megaphone,
+  'video': Video,
+  'shopping-bag': ShoppingBag,
+  'share-2': Share2,
+  'code': Code
+};
+
+// Map subcategories to original brand logos
+const subcategoryLogos: Record<string, string> = {
+  'lib-framer': 'https://logo.clearbit.com/framer.com',
+  'lib-apple': 'https://logo.clearbit.com/apple.com',
+  'lib-figma': 'https://logo.clearbit.com/figma.com',
+  'lib-shopify': 'https://logo.clearbit.com/shopify.com',
+  'lib-notion': 'https://logo.clearbit.com/notion.so',
+  'lib-webflow': 'https://logo.clearbit.com/webflow.com',
+  'lib-chrome': 'https://logo.clearbit.com/chrome.google.com'
+};
+
+// Main Navigation
+const mainNav = [
+  { name: 'Explore', icon: Compass, href: '/toolsfolio', active: currentPath === '/toolsfolio' || currentPath === '/toolsfolio/' },
+  { name: 'Articles', icon: FileText, href: '/toolsfolio/articles', active: currentPath.startsWith('/toolsfolio/articles') },
+  { name: 'Marketplace', icon: Store, href: '/toolsfolio/marketplace', active: currentPath.startsWith('/toolsfolio/marketplace'), comingSoon: true },
+  { name: 'Collections', icon: LayoutGrid, href: '/toolsfolio/collections', active: currentPath.startsWith('/toolsfolio/collections') },
+];
+
+---
+
+<aside class="w-full flex flex-col gap-6 p-6 pb-24">
+  <!-- Main Nav -->
+  <nav class="space-y-1">
+    {mainNav.map(item => {
+      const isSoon = item.comingSoon;
+      const Tag = isSoon ? 'div' : 'a';
+      
+      return (
+        <Tag 
+          href={isSoon ? undefined : item.href} 
+          class={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${item.active ? 'bg-primary/10 text-primary' : 'text-body hover:bg-canvas-soft hover:text-ink'} ${isSoon ? 'opacity-60 cursor-not-allowed' : ''}`}
+        >
+          <item.icon size={18} class={item.active ? 'text-primary' : 'text-mute'} />
+          <span class="flex-grow">{item.name}</span>
+          {isSoon && (
+            <span class="text-[9px] font-bold uppercase tracking-tighter px-1.5 py-0.5 rounded bg-mute/10 text-mute border border-hairline/50 shrink-0">
+              Soon
+            </span>
+          )}
+        </Tag>
+      );
+    })}
+  </nav>
+
+  <!-- Tools Section -->
+  <div>
+    <h3 class="text-xs font-mono font-bold uppercase tracking-widest text-mute mb-3 px-3">Tools</h3>
+    <div class="space-y-1">
+      {toolfolioLibraries.map(lib => {
+        const isLibActive = currentPath === `/toolsfolio/libraries/${lib.slug}` || currentPath === `/toolsfolio/libraries/${lib.slug}/` || currentPath.startsWith(`/toolsfolio/libraries/${lib.slug}/`);
+        
+        return (
+          <div class="library-tree-group">
+            <div 
+              class={`flex items-center justify-between px-3 py-2 rounded-xl text-sm transition-colors ${isLibActive ? 'bg-canvas-soft text-ink font-bold border border-hairline/50 shadow-sm' : 'text-body hover:bg-canvas-soft hover:text-ink'}`}
+              data-target={`library-sub-${lib.slug}`}
+              data-active={isLibActive ? 'true' : 'false'}
+            >
+              <a href={`/toolsfolio/libraries/${lib.slug}`} class="flex items-center gap-3 flex-grow">
+                {lib.icon && libraryIcons[lib.icon] && (
+                  <div class={`${isLibActive ? 'text-primary' : 'text-mute'}`}>
+                    {(() => {
+                      const Icon = libraryIcons[lib.icon];
+                      return <Icon size={18} />;
+                    })()}
+                  </div>
+                )}
+                <span>{lib.name}</span>
+              </a>
+              {lib.subcategories.length > 0 && (
+                <button class="p-1 rounded hover:bg-canvas transition-colors shrink-0 library-tree-toggle" data-target={`library-sub-${lib.slug}`}>
+                  <ChevronDown size={14} class={`transition-transform duration-200 library-tree-chevron ${isLibActive ? 'rotate-180 opacity-100 text-ink' : 'text-mute opacity-50'}`} />
+                </button>
+              )}
+            </div>
+            
+            {lib.subcategories.length > 0 && (
+              <div id={`library-sub-${lib.slug}`} class={`pl-3 mt-1 library-tree-content ${isLibActive ? 'block' : 'hidden'}`}>
+                <div class="border-l border-hairline/50 ml-2 pl-3 py-1 space-y-1">
+                  {lib.subcategories.map(sub => {
+                    const isSubActive = currentPath === `/toolsfolio/libraries/${lib.slug}/${sub.slug}` || currentPath === `/toolsfolio/libraries/${lib.slug}/${sub.slug}/`;
+                    const subLogo = subcategoryLogos[sub.id];
+                    
+                    return (
+                      <a 
+                        href={`/toolsfolio/libraries/${lib.slug}#${sub.slug}`}
+                        class={`flex items-center gap-2 text-xs py-1.5 transition-colors ${isSubActive ? 'font-bold text-primary' : 'font-medium text-mute hover:text-ink'}`}
+                      >
+                        {subLogo ? (
+                          <img src={subLogo} alt="" class="w-3 h-3 object-contain opacity-50 grayscale brightness-200" />
+                        ) : null}
+                        {sub.name}
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  </div>
+
+</aside>
+
+<script>
+  function setupLibraryTree() {
+    const toggles = document.querySelectorAll('.library-tree-toggle');
+    
+    toggles.forEach(toggle => {
+      // Remove old listener to avoid duplicates on swap
+      const newToggle = toggle.cloneNode(true);
+      if(toggle.parentNode) toggle.parentNode.replaceChild(newToggle, toggle);
+      
+      newToggle.addEventListener('click', (e) => {
+        const targetId = (newToggle as HTMLElement).dataset.target;
+        if (!targetId) return;
+
+        const content = document.getElementById(targetId);
+        const chevron = newToggle.querySelector('.library-tree-chevron');
+        
+        if (content && chevron) {
+          const isHidden = content.classList.contains('hidden');
+          
+          if (isHidden) {
+            content.classList.remove('hidden');
+            content.classList.add('block');
+            chevron.classList.add('rotate-180', 'opacity-100', 'text-ink');
+            chevron.classList.remove('opacity-50');
+            (newToggle as HTMLElement).dataset.active = 'true';
+          } else {
+            content.classList.add('hidden');
+            content.classList.remove('block');
+            chevron.classList.remove('rotate-180', 'opacity-100', 'text-ink');
+            chevron.classList.add('opacity-50');
+            (newToggle as HTMLElement).dataset.active = 'false';
+          }
+        }
+      });
+    });
+  }
+
+  setupLibraryTree();
+  document.addEventListener('astro:after-swap', setupLibraryTree);
+</script>

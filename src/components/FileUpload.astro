@@ -1,0 +1,31 @@
+---
+import { Upload, File } from 'lucide-astro';
+
+interface Props {
+  id?: string;
+  accept?: string;
+  multiple?: boolean;
+}
+
+const { id = 'file-upload', accept = '.pdf', multiple = true } = Astro.props;
+---
+
+<div class="w-full">
+  <label
+    for={id}
+    class="group flex h-64 w-full min-w-0 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-hairline bg-canvas-soft transition-colors hover:bg-canvas"
+  >
+    <div class="flex w-full min-w-0 flex-col items-center justify-center px-md pt-5 pb-6 text-center">
+      <div class="mb-md rounded-full bg-canvas p-md shadow-level-2 transition-transform group-hover:scale-110">
+        <Upload size={32} class="text-primary" />
+      </div>
+      <p class="mb-xs w-full text-lg font-semibold text-ink">
+        Click to upload or drag and drop
+      </p>
+      <p class="w-full text-sm text-body">
+        Select PDF files to merge (Max 100MB per file)
+      </p>
+    </div>
+    <input id={id} type="file" class="hidden" accept={accept} multiple={multiple} />
+  </label>
+</div>

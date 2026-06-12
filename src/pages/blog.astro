@@ -1,0 +1,101 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/Container.astro';
+import { Newspaper, ChevronRight, Clock, User, ArrowRight } from 'lucide-astro';
+
+const title = "Blog — ToolsGod";
+const description = "Insights, tutorials, and updates from the ToolsGod team. Learn how to get the most out of our browser-based professional tool suite.";
+
+const posts = [
+  {
+    title: "Privacy First: How Local Processing Works",
+    excerpt: "Understand the technology behind our zero-upload philosophy and how we keep your documents secure.",
+    date: "June 12, 2024",
+    author: "ToolsGod Team",
+    category: "Privacy",
+    image: "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&q=80&w=800",
+  },
+  {
+    title: "5 Tips to Optimize Your PDF Workflow",
+    excerpt: "Learn how to use merging, splitting, and compression tools to manage your documents more effectively.",
+    date: "June 08, 2024",
+    author: "Sarah Chen",
+    category: "Tutorial",
+    image: "https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&q=80&w=800",
+  },
+  {
+    title: "Expanding Beyond PDFs: Our Roadmap",
+    excerpt: "A first look at the upcoming Image, Video, and Developer tools coming to the ToolsGod Studio.",
+    date: "June 02, 2024",
+    author: "Product Team",
+    category: "News",
+    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=800",
+  }
+];
+---
+
+<Layout title={title} description={description}>
+  <main class="py-20 bg-canvas">
+    <Container size="7xl">
+      <div class="space-y-16">
+        <header class="max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono font-bold uppercase tracking-wider mb-6">
+            <Newspaper size={14} />
+            <span>Latest Insights</span>
+          </div>
+          <h1 class="text-4xl font-bold tracking-tight text-ink md:text-6xl">The ToolsGod Blog</h1>
+          <p class="mt-6 text-xl text-body leading-relaxed">
+            Stay updated with the latest features, security practices, and guides for our professional online tool suite.
+          </p>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {posts.map(post => (
+            <article class="group flex flex-col bg-canvas-soft border border-hairline rounded-3xl overflow-hidden hover:border-link transition-all hover:shadow-xl hover:shadow-link/5">
+              <div class="aspect-video overflow-hidden">
+                <img 
+                  src={post.image} 
+                  alt={post.title}
+                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+              <div class="p-8 flex flex-col flex-grow">
+                <div class="flex items-center gap-4 text-xs font-mono text-mute mb-4">
+                  <span class="px-2 py-0.5 rounded bg-canvas border border-hairline text-link">{post.category}</span>
+                  <span class="flex items-center gap-1"><Clock size={12} /> 5 min read</span>
+                </div>
+                <h2 class="text-2xl font-bold text-ink group-hover:text-link transition-colors mb-4 line-clamp-2">
+                  {post.title}
+                </h2>
+                <p class="text-body text-sm leading-relaxed mb-6 line-clamp-3">
+                  {post.excerpt}
+                </p>
+                <div class="mt-auto pt-6 border-t border-hairline/50 flex items-center justify-between">
+                   <div class="flex items-center gap-2">
+                      <div class="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
+                        {post.author[0]}
+                      </div>
+                      <span class="text-xs font-medium text-ink">{post.author}</span>
+                   </div>
+                   <button class="text-link flex items-center gap-1 text-sm font-bold group/btn">
+                     Read More <ArrowRight size={14} class="transition-transform group-hover/btn:translate-x-1" />
+                   </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <!-- Newsletter Lite -->
+        <section class="rounded-3xl bg-link-bg-soft border border-link/10 p-12 text-center">
+           <h3 class="text-2xl font-bold text-ink mb-4">Never miss an update</h3>
+           <p class="text-body max-w-xl mx-auto mb-8">Get the latest tools and security insights delivered straight to your inbox.</p>
+           <form class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+              <input type="email" placeholder="you@example.com" class="flex-grow bg-canvas border border-hairline rounded-xl px-4 py-3 outline-none focus:border-link transition-all" />
+              <button class="btn-primary whitespace-nowrap px-8">Subscribe</button>
+           </form>
+        </section>
+      </div>
+    </Container>
+  </main>
+</Layout>

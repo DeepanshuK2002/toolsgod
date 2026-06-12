@@ -1,11 +1,422 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import ToolCard from '../components/ToolCard.astro';
+import Container from '../components/Container.astro';
+import FAQAccordion from '../components/FAQAccordion.astro';
+import AsciiHero from '../components/AsciiHero.astro';
+import { toolCategories } from '../config/tools';
+import { 
+  Combine, 
+  Scissors, 
+  Zap, 
+  FileText, 
+  FileImage, 
+  ShieldCheck, 
+  Pencil, 
+  Lock, 
+  Unlock, 
+  RotateCw, 
+  Trash2, 
+  Copy,
+  ChevronRight,
+  Shield,
+  Clock,
+  LayoutGrid as GridIcon,
+  Search,
+  ChevronDown,
+  ArrowRight,
+  Check,
+  Monitor
+} from 'lucide-astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const categories = [
+  { name: 'PDF Tools', active: true },
+  { name: 'Image Tools', comingSoon: true },
+  { name: 'Video Tools', comingSoon: true },
+  { name: 'Audio Tools', comingSoon: true },
+  { name: 'YouTube Tools', comingSoon: true },
+  { name: 'Convertors', comingSoon: true },
+  { name: 'CSS Tools', comingSoon: true },
+  { name: 'SVG Tools', comingSoon: true },
+  { name: 'Color Tools', comingSoon: true },
+  { name: 'Developer Tools', comingSoon: true },
+  { name: 'Text Tools', comingSoon: true },
+  { name: 'SEO Tools', comingSoon: true },
+  { name: 'Design Tools', comingSoon: true },
+  { name: 'Calculators', comingSoon: true },
+  { name: 'Security Tools', comingSoon: true },
+  { name: 'Productivity Tools', comingSoon: true },
+  { name: 'File Tools', comingSoon: true },
+];
+
+const popularTools = [
+  {
+    title: 'Merge PDF',
+    description: 'Combine multiple PDFs into one document quickly and easily.',
+    href: '/merge-pdf',
+    icon: Combine,
+    category: 'Organize',
+  },
+  {
+    title: 'Split PDF',
+    description: 'Separate one page or a whole set for easy conversion into independent PDF files.',
+    href: '/split-pdf',
+    icon: Scissors,
+    category: 'Organize',
+  },
+  {
+    title: 'Compress PDF',
+    description: 'Reduce the file size of your PDF while maintaining the best possible quality.',  
+    href: '/compress-pdf',
+    icon: Zap,
+    category: 'Optimize',
+  },
+  {
+    title: 'PDF Reader',
+    description: 'View and read PDF files with smooth navigation and zooming.',
+    href: '/pdf-reader',
+    icon: FileText,
+    category: 'Organize',
+  },
+  {
+    title: 'PDF Editor',
+    description: 'Edit PDF text, add images, shapes and annotations.',
+    href: '/pdf-editor',
+    icon: Pencil,
+    category: 'Organize',
+  },
+  {
+    title: 'PDF to JPG',
+    description: 'Extract images from your PDF or save each page as a separate image.',
+    href: '/pdf-to-jpg',
+    icon: FileImage,
+    category: 'Convert',
+  },
+  {
+    title: 'Remove Pages',
+    description: 'Delete unwanted pages from your PDF document.',
+    href: '#',
+    icon: Trash2,
+    category: 'Organize',
+    comingSoon: true
+  },
+  {
+    title: 'Rotate PDF',
+    description: 'Rotate PDF pages permanently in seconds.',
+    href: '#',
+    icon: RotateCw,
+    category: 'Edit',
+    comingSoon: true
+  },
+];
+
+const homeFaqs = [
+  { q: 'Is ToolsGod really free?', a: 'Yes, all our tools are free to use with no hidden costs, subscriptions, or watermarks.' },
+  { q: 'Where are my files stored?', a: 'Your files are never stored. Most of our tools process files directly in your browser. If temporary server-side processing is required, files are deleted immediately after download.' },
+  { q: 'Do I need to register?', a: 'No registration is required. We believe in providing a seamless experience without the need for accounts or emails.' },
+  { q: 'Is it safe to use for sensitive documents?', a: 'Absolutely. Since the processing is local, your sensitive documents are never uploaded to a server, making ToolsGod one of the most secure ways to handle PDF files.' }
+];
 ---
 
 <Layout>
-	<Welcome />
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden pt-12 pb-16 md:pt-20 md:pb-24 lg:pt-0 lg:pb-0 border-b border-hairline bg-canvas flex flex-col justify-center min-h-[90vh]" id="hero">
+    <!-- Animated ASCII Background -->
+    <AsciiHero mode="wave" speed={1.2} intensity={1.5} charSize={12} />
+
+    <!-- Floating Blobs for Depth -->
+    <div class="blob h-[300px] w-[300px] bg-link-deep/10 top-[-10%] left-[-5%] absolute filter blur-[100px] rounded-full"></div> 
+    <div class="blob h-[400px] w-[400px] bg-violet/5 bottom-[-10%] right-[-5%] absolute filter blur-[100px] rounded-full delay-1000"></div>
+    
+    <Container class="text-center relative z-10 max-w-[1440px] px-5">
+      <div class="animate-reveal inline-flex items-center rounded-full bg-link/5 border border-link/10 px-4 py-1.5 text-[10px] font-mono font-bold text-link uppercase tracking-[0.2em]">
+        <span class="relative flex h-2 w-2 mr-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-link opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-link"></span>
+        </span>
+        Phase 1: Beta Stage
+      </div>
+      
+      <h1 class="animate-reveal delay-100 mt-5 text-4xl font-black tracking-tight text-ink md:text-5xl lg:text-6xl leading-[1.1] max-w-none mx-auto dark:headline-glow">
+        Every <span id="rotate-text" class="inline-block min-w-[1.2em] text-link/90 transition-all duration-500">Video</span> Tool You Need. 
+        <span class="block mt-2">Fast, Private & Free.</span>
+      </h1>
+
+      <div class="animate-reveal delay-200 mt-7 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <a href="#tools" class="btn-primary h-12 px-8 text-sm shadow-2xl shadow-primary/20 group"> 
+          Get Started
+          <ChevronRight size={18} class="transition-transform group-hover:translate-x-1 ml-1" />        
+        </a>
+        <a href="/studio" class="btn-secondary h-12 px-8 text-sm glass-card group">
+          <Monitor size={18} class="mr-2 text-mute transition-transform group-hover:scale-110" />  
+          Open Studio Workspace
+        </a>
+      </div>
+      
+      <div class="animate-reveal delay-300 mx-auto mt-10 flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
+        {[
+          { label: 'No Registration', icon: ShieldCheck, color: 'text-green-500' },
+          { label: 'No Watermarks', icon: Check, color: 'text-green-500' },
+          { label: 'Privacy First', icon: Shield, color: 'text-blue-500' },
+          { label: 'Lightning Fast', icon: Zap, color: 'text-amber-500' }
+        ].map(badge => (
+          <div class="flex items-center gap-3 text-[10px] font-bold text-mute uppercase tracking-widest font-mono group cursor-default">
+            <badge.icon size={14} class={`shrink-0 ${badge.color} transition-transform group-hover:scale-125 duration-300`} />
+            <span class="transition-colors group-hover:text-ink">{badge.label}</span>
+          </div>
+        ))}
+      </div>
+    </Container>
+  </section>
+
+  <!-- Tools & Categories Section -->
+  <section id="tools" class="py-10 bg-canvas-soft transition-colors">
+    <Container class="text-center max-w-6xl px-5">
+      <h2 class="text-sm font-mono font-medium text-link uppercase tracking-widest mb-1">Toolkit</h2>
+      <h3 class="text-3xl font-semibold md:text-4xl mb-8 text-ink">Professional PDF Suite</h3>
+
+      <!-- Category Selector -->
+      <div class="relative max-w-[1440px] mx-auto flex items-center mb-12 gap-sm">
+        <div class="relative flex-grow overflow-hidden group/nav">
+          <!-- Edge Fade (Right only) -->
+          <div class="absolute right-0 top-0 bottom-0 w-12 z-10 bg-gradient-to-l from-canvas-soft to-canvas-soft/0 pointer-events-none opacity-100 transition-opacity duration-500" id="right-fade"></div>    
+
+          <div class="category-scroll-container flex items-center gap-sm overflow-x-auto pb-4 -mb-4 scroll-smooth snap-x snap-mandatory no-scrollbar">
+            {categories.map((cat) => (
+              <div 
+                class={`
+                  flex-none snap-start first:ml-0 last:mr-12
+                  ${cat.active ? 'cursor-pointer' : 'cursor-default opacity-60'}
+                `}
+                data-nav-item={cat.name.toLowerCase()}
+              >
+                <div class={`
+                  relative flex items-center gap-xs px-xl py-sm rounded-full border transition-all duration-300 whitespace-nowrap text-sm font-medium
+                  ${cat.active 
+                    ? 'bg-link/10 border-link/50 text-link shadow-[0_0_15px_rgba(0,112,243,0.15)]' 
+                    : 'bg-canvas border-hairline text-mute'
+                  }
+                `}>
+                  {cat.active && <Check size={14} class="shrink-0" />}
+                  {cat.name}
+                  {cat.comingSoon && (
+                    <span class="ml-xs text-[9px] font-bold uppercase tracking-tighter px-xs py-0.5 rounded bg-canvas-soft-2 text-mute border border-hairline">
+                      Soon
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- Quick Select Dropdown (Icon Only) -->
+        <div class="relative z-40">
+          <button 
+            id="quick-select-trigger"
+            class="flex h-10 w-10 items-center justify-center rounded-full border border-hairline bg-canvas shadow-sm hover:border-hairline-strong transition-all text-mute hover:text-ink group"
+            title="Jump to category"
+          >
+            <GridIcon size={20} class="transition-transform group-hover:scale-110" />
+          </button>
+
+          <!-- Dropdown Menu -->
+          <div 
+            id="quick-select-menu"
+            class="absolute right-0 mt-xs w-64 origin-top-right rounded-xl border border-hairline bg-canvas/95 backdrop-blur-xl shadow-level-4 p-xs hidden animate-in fade-in zoom-in duration-200 z-50 overflow-hidden"
+          >
+            <div class="px-md py-sm border-b border-hairline mb-xs bg-canvas-soft">
+              <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-mute text-left block">Jump to Category</span>
+            </div>
+            <div class="max-h-80 overflow-y-auto pr-1 custom-scrollbar">
+              <div class="space-y-px">
+                {categories.map(cat => (
+                  <div 
+                    class={`
+                      flex items-center justify-between p-sm rounded-lg transition-colors menu-item
+                      ${cat.comingSoon ? 'opacity-50 cursor-default hover:bg-canvas-soft' : 'hover:bg-canvas-soft cursor-pointer bg-canvas border border-hairline/50'}
+                    `}
+                    data-target-category={cat.name.toLowerCase()}
+                  >
+                    <div class="text-sm font-semibold text-ink text-left">{cat.name}</div>
+                    {cat.comingSoon && (
+                      <span class="text-[8px] font-bold uppercase tracking-tighter px-xs py-0.5 rounded bg-canvas-soft-2 text-mute border border-hairline">Soon</span>
+                    )}
+                    {!cat.comingSoon && <Check size={12} class="text-link" />}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 items-stretch gap-lg sm:grid-cols-2 lg:grid-cols-4">
+        {popularTools.map(tool => (
+          <ToolCard 
+            {...tool} 
+            href={tool.comingSoon ? '#' : `/studio${tool.href}`}
+          />
+        ))}
+      </div>
+
+      <div class="mt-xl flex justify-center">
+        <a href="/tools" class="group flex items-center gap-xs text-sm font-medium text-body hover:text-ink">
+          Explore all tools
+          <ChevronRight size={16} class="transition-transform group-hover:translate-x-1" />        
+        </a>
+      </div>
+    </Container>
+  </section>
+
+  <style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    
+    /* Mask for edge fades */
+    .category-scroll-container {
+      mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
+      -webkit-mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
+    }
+  </style>
+
+  <!-- How it Works -->
+  <section class="py-8 bg-canvas">
+    <Container class="text-center max-w-6xl px-5">
+      <h2 class="text-sm font-mono font-medium text-link uppercase tracking-widest">Workflow</h2>  
+      <h3 class="mt-sm text-2xl font-semibold md:text-3xl text-ink">Three Simple Steps</h3>
+      
+      <div class="mt-2xl grid grid-cols-1 gap-2xl md:grid-cols-3">
+        {[
+          { step: '01', title: 'Upload Files', desc: 'Drag and drop your PDF files into our secure workspace area.' },
+          { step: '02', title: 'Configure Tool', desc: 'Select the options you need, from compression levels to merging order.' },
+          { step: '03', title: 'Download Result', desc: 'Get your processed file instantly. No waiting, no watermarks.' }
+        ].map(step => (
+          <div class="relative p-xl text-left card-marketing rounded-2xl bg-canvas-soft border border-hairline">
+            <span class="absolute top-lg right-lg text-4xl font-black text-ink/5">{step.step}</span>
+            <h4 class="text-xl font-bold text-ink">{step.title}</h4>
+            <p class="mt-md text-body text-sm">{step.desc}</p>
+          </div>
+        ))}
+      </div>
+    </Container>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="py-20 bg-canvas-soft">
+    <div class="max-w-[800px] mx-auto px-10">
+      <div class="flex flex-col items-start justify-between gap-md md:flex-row md:items-end mb-12">
+        <div>
+          <h2 class="text-sm font-mono font-medium text-link uppercase tracking-widest">FAQ</h2>   
+          <h3 class="mt-sm text-3xl font-semibold text-ink md:text-4xl tracking-tight">Common Questions</h3>
+        </div>
+        <a href="/faq" class="group flex items-center gap-xs text-sm font-medium text-body hover:text-ink">
+          See more questions
+          <ChevronRight size={16} class="transition-transform group-hover:translate-x-1" />        
+        </a>
+      </div>
+      
+      <FAQAccordion items={homeFaqs} />
+    </div>
+  </section>
+
+  <script>
+    function setupHomePage() {
+      // Text Rotator
+      const rotateEl = document.getElementById('rotate-text');
+      const categories = ['Video', 'PDF', 'Image', 'Audio', 'YouTube', 'Convertor', 'AI', 'Developer', 'Text', 'SEO', 'Design', 'Calculator', 'Security', 'Productivity', 'File'];
+      let index = 0;
+
+      if (rotateEl) {
+        setInterval(() => {
+          rotateEl.style.opacity = '0';
+          rotateEl.style.transform = 'translateY(10px)';
+
+          setTimeout(() => {
+            index = (index + 1) % categories.length;
+            rotateEl.textContent = categories[index];
+            rotateEl.style.opacity = '1';
+            rotateEl.style.transform = 'translateY(0)';
+          }, 500);
+        }, 3000);
+      }
+
+      // Mouse Parallax Effect
+      const hero = document.getElementById('hero');
+      const mesh = document.getElementById('parallax-mesh');
+      const dots = document.getElementById('parallax-dots');
+
+      if (hero && mesh && dots && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        window.addEventListener('mousemove', (e) => {
+          const { clientX, clientY } = e;
+          const centerX = window.innerWidth / 2;
+          const centerY = window.innerHeight / 2;
+
+          const moveX = (clientX - centerX) / 50;
+          const moveY = (clientY - centerY) / 50;
+
+          if (mesh) mesh.style.transform = `translate(${moveX}px, ${moveY}px)`;
+          if (dots) dots.style.transform = `translate(${moveX * 0.5}px, ${moveY * 0.5}px)`;        
+        });
+      }
+
+      // Category scroll indicators
+      const container = document.querySelector('.category-scroll-container');
+      const rightFade = document.getElementById('right-fade');
+
+      if (container) {
+        container.addEventListener('scroll', () => {
+          const scrollLeft = container.scrollLeft;
+          const maxScroll = container.scrollWidth - container.clientWidth;
+          if (rightFade) (rightFade as HTMLElement).style.opacity = scrollLeft < maxScroll - 10 ? '1' : '0';
+        });
+      }
+
+      // Quick Select Dropdown
+      const trigger = document.getElementById('quick-select-trigger');
+      const menu = document.getElementById('quick-select-menu');
+
+      if (trigger && menu) {
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          menu.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', () => {
+          menu.classList.add('hidden');
+        });
+
+        // Jump to Category Logic
+        const menuItems = menu.querySelectorAll('.menu-item');
+        menuItems.forEach(item => {
+          item.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const targetName = (item as HTMLElement).dataset.targetCategory;
+            const targetEl = container.querySelector(`[data-nav-item="${targetName}"]`);
+
+            if (targetEl) {
+              const containerRect = container.getBoundingClientRect();
+              const targetRect = targetEl.getBoundingClientRect();
+              const offset = targetRect.left - containerRect.left + container.scrollLeft - 20; // 20px padding
+
+              container.scrollTo({
+                left: offset,
+                behavior: 'smooth'
+              });
+
+              menu.classList.add('hidden');
+            }
+          });
+        });
+      }
+    }
+
+    setupHomePage();
+    document.addEventListener('astro:after-swap', setupHomePage);
+  </script>
 </Layout>

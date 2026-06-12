@@ -1,0 +1,428 @@
+---
+import { toolCategories, masterCategories } from '../config/tools';
+import { 
+  ChevronDown, 
+  ChevronRight, 
+  Menu, 
+  PanelLeftClose, 
+  PanelLeft,
+  Github,
+  ShieldCheck,
+  HelpCircle,
+  Home,
+  Scale,
+  LayoutGrid,
+  Pencil
+} from 'lucide-astro';
+
+interface Props {
+  activeToolId?: string;
+  activeCategoryId?: string;
+}
+
+const { activeToolId, activeCategoryId } = Astro.props;
+
+// Find the active master suite
+const activeMaster = masterCategories.find(m => m.ids.includes(activeCategoryId || ''));
+---
+
+<aside 
+  id="workspace-sidebar" 
+  class="fixed left-0 top-14 bottom-0 z-40 w-64 border-r border-hairline bg-canvas transition-all duration-300 ease-in-out lg:static lg:h-[calc(100vh-56px)] lg:block"
+  data-state="expanded"
+>
+  <div class="flex h-full flex-col">
+    <!-- Sidebar Header/Toggle (Desktop) -->
+    <div class="flex items-center justify-between p-md border-b border-hairline/50">
+       <div class="sidebar-brand flex items-center gap-xs overflow-hidden transition-all duration-300 opacity-100">
+         <span class="text-xs font-mono font-bold tracking-widest text-mute uppercase">Studio Workspace</span>
+       </div>
+       <button id="sidebar-toggle" class="p-xs rounded-md hover:bg-canvas-soft text-mute hover:text-ink transition-colors" title="Toggle Sidebar">
+         <PanelLeftClose id="icon-expanded" size={18} class="block" />
+         <PanelLeft id="icon-collapsed" size={18} class="hidden" />
+       </button>
+    </div>
+
+    <!-- Main Navigation -->
+    <nav class="flex-grow overflow-y-auto overflow-x-hidden p-sm space-y-lg no-scrollbar">
+      
+      <!-- General Sections -->
+      <div class="space-y-px">
+        <a href="/" class="flex items-center gap-md p-sm rounded-md hover:bg-canvas-soft text-body hover:text-ink transition-colors group">
+          <Home size={18} class="shrink-0" />
+          <span class="text-sm font-medium sidebar-label">Home</span>
+        </a>
+
+        <!-- Master Tool Panel Switcher -->
+        <div class="relative mt-2 sidebar-label" id="sidebar-master-panel">
+          <button 
+            id="sidebar-master-btn"
+            class="w-full flex items-center justify-between gap-sm p-sm rounded-md bg-canvas border border-hairline hover:bg-canvas-soft transition-colors text-sm font-medium shadow-sm group"
+            aria-haspopup="true"
+            aria-expanded="false"
+          >
+            <div class="flex items-center gap-md">
+              <LayoutGrid size={18} class="text-primary shrink-0" />
+              <span id="active-master-name-sidebar" class="truncate">{activeMaster ? activeMaster.name : 'Select Tools'}</span>
+            </div>
+            <ChevronDown id="sidebar-master-chevron" size={14} class="text-mute transition-transform group-hover:text-ink" />
+          </button>
+          
+          <div 
+            id="sidebar-master-dropdown"
+            class="absolute left-0 mt-1 w-full origin-top-left rounded-xl bg-canvas shadow-xl border border-hairline opacity-0 scale-95 pointer-events-none transition-all z-50 p-2 max-h-[50vh] overflow-y-auto no-scrollbar"
+          >
+            <div class="grid grid-cols-1 gap-1">
+              {masterCategories.map(cat => (
+                <button 
+                  class="sidebar-master-trigger w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-canvas-soft text-xs text-body hover:text-ink transition-colors group"
+                  data-name={cat.name}
+                  data-shortname={cat.shortName}
+                  data-ids={JSON.stringify(cat.ids)}
+                  disabled={cat.soon}
+                >
+                  <div class="flex items-center gap-sm">
+                    <cat.icon size={14} class={cat.soon ? 'text-mute' : 'text-primary'} />
+                    <span class={cat.soon ? 'text-mute' : ''}>{cat.name}</span>
+                  </div>
+                  {cat.soon && <span class="text-[8px] font-mono font-bold uppercase tracking-tighter border border-hairline px-1 rounded bg-mute/5 text-mute">Soon</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categories Accordion -->
+      <div class="space-y-sm pt-md flex flex-col" id="sidebar-categories-container">
+        {(() => {
+          const activeIds = activeMaster ? activeMaster.ids : [];
+          const selectedItems = toolCategories.filter(cat => activeIds.includes(cat.id));
+          const otherItems = toolCategories.filter(cat => !activeIds.includes(cat.id));
+          
+          return (
+            <>
+              {selectedItems.length > 0 && (
+                <div class="sidebar-group-header px-sm pb-2 pt-4 flex items-center gap-2 order-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+                  <span class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-primary">Active: {activeMaster?.shortName || 'Selection'}</span>
+                </div>
+              )}
+
+              {selectedItems.map((category) => {
+                const CategoryIcon = category.icon;
+                const isExpanded = category.id === activeCategoryId;
+                return (
+                  <div class="category-item order-2" data-category-id={category.id}>
+                    <button class="category-trigger w-full flex items-center justify-between p-sm rounded-md hover:bg-canvas-soft text-body hover:text-ink transition-colors group" aria-expanded={isExpanded ? "true" : "false"}>
+                      <div class="flex items-center gap-md">
+                        <CategoryIcon size={18} class="shrink-0" />
+                        <span class="text-sm font-medium sidebar-label">{category.name}</span>
+                        {activeMaster && <span class="suite-badge ml-auto text-[8px] font-mono font-black uppercase tracking-tighter border border-primary/20 px-1 rounded bg-primary/5 text-primary">{activeMaster.shortName}</span>}
+                      </div>
+                      <ChevronDown size={14} class={`sidebar-label transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
+                    </button>
+                    <div class={`category-content space-y-px mt-px pl-10 ${isExpanded ? 'block' : 'hidden'}`}>
+                      {category.tools.map((tool) => (
+                        <a 
+                          href={tool.comingSoon ? '#' : `/studio${tool.href}`} 
+                          class={`
+                            flex items-center justify-between gap-sm p-xs pr-sm rounded-md text-xs transition-colors 
+                            ${tool.href === activeToolId ? 'active-tool-link bg-primary/5 text-primary font-semibold border-l-2 border-primary -ml-1 rounded-l-none' : 'text-mute hover:text-ink hover:bg-canvas-soft-2'} 
+                            ${tool.comingSoon ? 'opacity-60 cursor-default' : 'cursor-pointer'}
+                          `}
+                        >
+                          <span class="sidebar-label truncate">{tool.title}</span>
+                          {tool.comingSoon && <span class="text-[8px] font-mono font-bold uppercase tracking-tighter border border-hairline px-1 rounded bg-mute/5 text-mute">Soon</span>}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+
+              {otherItems.length > 0 && selectedItems.length > 0 && (
+                <div class="sidebar-group-header px-sm pb-2 pt-8 border-t border-hairline/30 mt-6 order-3">
+                  <span class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-mute">Explore More</span>
+                </div>
+              )}
+
+              {otherItems.map((category) => {
+                const CategoryIcon = category.icon;
+                const isExpanded = category.id === activeCategoryId;
+                return (
+                  <div class={`category-item order-4 ${selectedItems.length > 0 ? 'opacity-50' : ''}`} data-category-id={category.id}>
+                    <button class="category-trigger w-full flex items-center justify-between p-sm rounded-md hover:bg-canvas-soft text-body hover:text-ink transition-colors group" aria-expanded={isExpanded ? "true" : "false"}>
+                      <div class="flex items-center gap-md">
+                        <CategoryIcon size={18} class="shrink-0" />
+                        <span class="text-sm font-medium sidebar-label">{category.name}</span>
+                      </div>
+                      <ChevronDown size={14} class={`sidebar-label transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
+                    </button>
+                    <div class={`category-content space-y-px mt-px pl-10 ${isExpanded ? 'block' : 'hidden'}`}>
+                      {category.tools.map((tool) => (
+                        <a 
+                          href={tool.comingSoon ? '#' : `/studio${tool.href}`} 
+                          class={`
+                            flex items-center justify-between gap-sm p-xs pr-sm rounded-md text-xs transition-colors 
+                            ${tool.href === activeToolId ? 'active-tool-link bg-primary/5 text-primary font-semibold border-l-2 border-primary -ml-1 rounded-l-none' : 'text-mute hover:text-ink hover:bg-canvas-soft-2'} 
+                            ${tool.comingSoon ? 'opacity-60 cursor-default' : 'cursor-pointer'}
+                          `}
+                        >
+                          <span class="sidebar-label truncate">{tool.title}</span>
+                          {tool.comingSoon && <span class="text-[8px] font-mono font-bold uppercase tracking-tighter border border-hairline px-1 rounded bg-mute/5 text-mute">Soon</span>}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+              
+              {!selectedItems.length && (
+                <div class="px-sm pb-xs order-0">
+                  <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-mute sidebar-label">Categories</span>
+                </div>
+              )}
+            </>
+          );
+        })()}
+      </div>
+
+      <!-- Secondary Links Integrated into Nav -->
+      <div class="space-y-px pt-lg border-t border-hairline/50">
+        <div class="px-sm pb-xs">
+          <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-mute sidebar-label">Resources</span>
+        </div>
+        <a href="https://github.com" target="_blank" class="flex items-center gap-md p-sm rounded-md hover:bg-canvas-soft text-body hover:text-ink transition-colors group cursor-pointer">
+          <Github size={18} class="shrink-0" />
+          <span class="text-sm font-medium sidebar-label">GitHub</span>
+        </a>
+        <a href="/privacy" class="flex items-center gap-md p-sm rounded-md hover:bg-canvas-soft text-body hover:text-ink transition-colors group cursor-pointer">
+          <ShieldCheck size={18} class="shrink-0" />
+          <span class="text-sm font-medium sidebar-label">Privacy</span>
+        </a>
+        <a href="/terms" class="flex items-center gap-md p-sm rounded-md hover:bg-canvas-soft text-body hover:text-ink transition-colors group cursor-pointer">
+          <Scale size={18} class="shrink-0" />
+          <span class="text-sm font-medium sidebar-label">Terms</span>
+        </a>
+        <a href="/faq" class="flex items-center gap-md p-sm rounded-md hover:bg-canvas-soft text-body hover:text-ink transition-colors group cursor-pointer">
+          <HelpCircle size={18} class="shrink-0" />
+          <span class="text-sm font-medium sidebar-label">FAQ</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+</aside>
+
+<style>
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  [data-state="collapsed"] {
+    width: 64px;
+  }
+  
+  [data-state="expanded"] {
+    width: 320px;
+  }
+
+  [data-state="collapsed"] .sidebar-label {
+    display: none;
+  }
+
+  [data-state="collapsed"] .sidebar-brand {
+    width: 0;
+    opacity: 0;
+    margin-right: 0;
+  }
+
+  [data-state="collapsed"] .category-content {
+    display: none !important;
+  }
+
+  [data-state="collapsed"] #icon-expanded {
+    display: none;
+  }
+
+  [data-state="collapsed"] #icon-collapsed {
+    display: block;
+  }
+</style>
+
+<script>
+  function setupSidebar() {
+    const sidebar = document.getElementById('workspace-sidebar');
+    const toggle = document.getElementById('sidebar-toggle');
+    const triggers = document.querySelectorAll('.category-trigger');
+    const categoryItems = document.querySelectorAll('.category-item');
+
+    if (!sidebar || !toggle) return;
+
+    // Load saved state
+    const savedState = localStorage.getItem('sidebar-state') || 'expanded';
+    sidebar.setAttribute('data-state', savedState);
+
+    toggle.addEventListener('click', () => {
+      const currentState = sidebar.getAttribute('data-state');
+      const newState = currentState === 'expanded' ? 'collapsed' : 'expanded';
+      sidebar.setAttribute('data-state', newState);
+      localStorage.setItem('sidebar-state', newState);
+      
+      window.dispatchEvent(new Event('resize'));
+    });
+
+    triggers.forEach(trigger => {
+      trigger.addEventListener('click', () => {
+        if (sidebar.getAttribute('data-state') === 'collapsed') {
+          sidebar.setAttribute('data-state', 'expanded');
+          localStorage.setItem('sidebar-state', 'expanded');
+        }
+
+        const content = trigger.nextElementSibling;
+        const icon = trigger.querySelector('svg:last-child');
+        const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+
+        if (isExpanded) {
+          content?.classList.add('hidden');
+          trigger.setAttribute('aria-expanded', 'false');
+          if (icon) icon.classList.remove('rotate-180');
+        } else {
+          content?.classList.remove('hidden');
+          trigger.setAttribute('aria-expanded', 'true');
+          if (icon) icon.classList.add('rotate-180');
+        }
+      });
+    });
+
+    // Master Tool Panel Logic (Sidebar)
+    const masterBtn = document.getElementById('sidebar-master-btn');
+    const masterDropdown = document.getElementById('sidebar-master-dropdown');
+    const masterChevron = document.getElementById('sidebar-master-chevron');
+    const masterTriggers = document.querySelectorAll('.sidebar-master-trigger');
+    const activeMasterName = document.getElementById('active-master-name-sidebar');
+
+    function toggleMasterDropdown(show?: boolean) {
+      const isExpanded = masterBtn?.getAttribute('aria-expanded') === 'true';
+      const shouldShow = show !== undefined ? show : !isExpanded;
+      
+      if (shouldShow) {
+        masterBtn?.setAttribute('aria-expanded', 'true');
+        masterDropdown?.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
+        masterDropdown?.classList.add('opacity-100', 'scale-100', 'pointer-events-auto');
+        masterChevron?.classList.add('rotate-180');
+      } else {
+        masterBtn?.setAttribute('aria-expanded', 'false');
+        masterDropdown?.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+        masterDropdown?.classList.remove('opacity-100', 'scale-100', 'pointer-events-auto');
+        masterChevron?.classList.remove('rotate-180');
+      }
+    }
+
+    masterBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMasterDropdown();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!masterBtn?.contains(e.target as Node) && !masterDropdown?.contains(e.target as Node)) {
+        toggleMasterDropdown(false);
+      }
+    });
+
+    masterTriggers.forEach(trigger => {
+      trigger.addEventListener('click', () => {
+        const name = (trigger as HTMLElement).dataset.name;
+        const shortName = (trigger as HTMLElement).dataset.shortname;
+        const ids = JSON.parse((trigger as HTMLElement).dataset.ids || '[]');
+        
+        if (activeMasterName && name) activeMasterName.textContent = name;
+        
+        // Filter sidebar categories
+        categoryItems.forEach(item => {
+          const catId = (item as HTMLElement).dataset.categoryId;
+          if (ids.length === 0 || ids.includes(catId)) {
+            item.classList.remove('hidden');
+          } else {
+            item.classList.add('hidden');
+          }
+        });
+
+        // Global sync for Dashboard
+        window.dispatchEvent(new CustomEvent('update-sidebar-categories', { detail: { ids, name, shortName } }));
+        
+        toggleMasterDropdown(false);
+      });
+    });
+
+    // Listen for category updates from elsewhere (sync)
+    window.addEventListener('update-sidebar-categories', (e: any) => {
+      const { ids, name, shortName } = e.detail;
+      
+      if (activeMasterName && name) activeMasterName.textContent = name;
+
+      const categoriesHeader = document.getElementById('sidebar-categories-container'); 
+      if (!categoriesHeader) return;
+
+      // Remove existing group headers
+      categoriesHeader.querySelectorAll('.sidebar-group-header').forEach(el => el.remove());
+
+      // Create Group Headers
+      const activeHeader = document.createElement('div');
+      activeHeader.className = 'sidebar-group-header px-sm pb-2 pt-4 flex items-center gap-2';
+      activeHeader.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span><span class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-primary">Active: ${shortName || 'Selection'}</span>`;
+      
+      const otherHeader = document.createElement('div');
+      otherHeader.className = 'sidebar-group-header px-sm pb-2 pt-8 border-t border-hairline/30 mt-6';
+      otherHeader.innerHTML = `<span class="text-[10px] font-mono font-bold uppercase tracking-[0.2em] text-mute">Explore More</span>`;
+
+      // Get all category items
+      const items = Array.from(categoriesHeader.querySelectorAll('.category-item'));
+
+      // Reorder items
+      items.forEach(item => {
+        const catId = (item as HTMLElement).dataset.categoryId;
+        const isSelected = ids.length > 0 && ids.includes(catId || '');
+        const trigger = item.querySelector('.category-trigger');
+        const oldBadge = trigger?.querySelector('.suite-badge');
+        if (oldBadge) oldBadge.remove();
+
+        if (isSelected) {
+          item.classList.remove('opacity-50');
+          (item as HTMLElement).style.order = "2";
+          
+          if (shortName && trigger) {
+            const badge = document.createElement('span');
+            badge.className = 'suite-badge ml-auto text-[8px] font-mono font-black uppercase tracking-tighter border border-primary/20 px-1 rounded bg-primary/5 text-primary';
+            badge.textContent = shortName;
+            trigger.querySelector('.flex')?.appendChild(badge);
+          }
+        } else {
+          item.classList.add('opacity-50');
+          (item as HTMLElement).style.order = "4";
+        }
+      });
+
+      // Insert Headers
+      if (ids.length > 0) {
+        categoriesHeader.prepend(activeHeader);
+        activeHeader.style.order = "1";
+        otherHeader.style.order = "3";
+        categoriesHeader.appendChild(otherHeader);
+      }
+    });
+
+    // Scroll active tool into view
+    const activeTool = document.querySelector('.active-tool-link');
+    if (activeTool) {
+      activeTool.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  }
+
+  setupSidebar();
+  document.addEventListener('astro:after-swap', setupSidebar);
+</script>

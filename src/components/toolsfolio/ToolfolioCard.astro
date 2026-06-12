@@ -1,0 +1,101 @@
+---
+import { ShieldCheck, BadgeCheck } from 'lucide-astro';
+import type { ToolfolioTool } from '../../config/toolsfolio';
+
+interface Props {
+  tool: ToolfolioTool;
+  isVerified?: boolean;
+}
+
+const { tool, isVerified = false } = Astro.props;
+
+// Pricing logic - ensure we have a fallback if none specified
+const pricing = tool.badges?.find(b => ['free', 'freemium', 'paid'].includes(b)) || 'freemium';
+
+// Use a screenshot service to get a preview of the website
+// Using microlink for better reliability, with 11ty as fallback in error handler if needed
+const screenshotUrl = `https://api.microlink.io/?url=${encodeURIComponent(tool.url)}&screenshot=true&embed=screenshot.url`;
+const previewImage = tool.image || screenshotUrl;
+---
+
+<a 
+  href={tool.url} 
+  target="_blank" 
+  rel="noopener noreferrer"
+  class="group block relative w-full h-full bg-transparent no-underline transition-all duration-500"
+>
+  <!-- Image Section (Visual Hero) -->
+  <div class="relative w-full aspect-[3/2] rounded-[16px] overflow-hidden border border-hairline dark:border-transparent mb-6 transition-all duration-500 shadow-sm group-hover:shadow-md bg-canvas-soft dark:bg-zinc-900">
+    <img 
+      src={previewImage} 
+      alt={`${tool.name} preview`} 
+      class="w-full h-full object-cover group-hover:scale-[1.03] group-hover:blur-[2px] transition-all duration-700 ease-out" 
+      loading="lazy"
+      onerror="this.src='https://v1.screenshot.11ty.dev/' + encodeURIComponent(this.parentElement.parentElement.href) + '/large/'"
+    />
+    
+    <!-- Hover Information Overlay -->
+    <div class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-black/60 backdrop-blur-[2px]">
+      <span class="text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1 rounded-full bg-primary text-on-primary mb-3 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
+        {pricing}
+      </span>
+      <p class="text-white text-xs font-medium leading-relaxed line-clamp-3 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500 delay-75 px-2">
+        {tool.description}
+      </p>
+    </div>
+  </div>
+
+  <!-- Content Section (Strong Hierarchy) -->
+  <div class="flex flex-col gap-1 px-1">
+    <!-- Title Row -->
+    <div class="flex items-start justify-between gap-4">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <h3 class="text-lg font-bold text-ink tracking-tight leading-tight group-hover:text-link transition-colors">
+          {tool.name}
+        </h3>
+
+        <!-- Premium Hand-Picked Badge -->
+        {tool.isPremiumVerified && (
+          <div class="relative group/trust shrink-0">
+            <div class="flex items-center justify-center cursor-help">
+              <BadgeCheck size={18} stroke-width={1.5} class="text-link fill-link/10" />
+            </div>
+            <!-- Tooltip -->
+            <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-ink text-canvas text-[9px] font-bold rounded shadow-xl opacity-0 group-hover/trust:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50">
+              Hand-picked by Team
+            </div>
+          </div>
+        )}
+
+        <!-- Baseline Safe Icon (For All) -->
+        <div class="relative group/trust shrink-0">
+          <div class="flex items-center justify-center cursor-help">
+            <ShieldCheck size={16} class="text-mute" />
+          </div>
+          <!-- Tooltip -->
+          <div class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-ink text-canvas text-[9px] font-bold rounded shadow-xl opacity-0 group-hover/trust:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50">
+            Verified Safe
+          </div>
+        </div>
+      </div>
+      
+      <!-- Monochrome Badges -->
+      <div class="flex items-center gap-2 shrink-0 mt-1">
+        {tool.badges?.includes('new') && (
+          <span class="text-[9px] font-bold uppercase tracking-widest text-mute">
+            NEW
+          </span>
+        )}
+      </div>
+    </div>
+
+    <!-- Category Label -->
+    <span class="text-sm font-normal text-body group-hover:text-ink transition-colors leading-none">
+      {tool.category.replace(' Tools', '')}
+    </span>
+  </div>
+</a>
+
+<style>
+  @reference "../../styles/global.css";
+</style>

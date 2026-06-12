@@ -1,0 +1,205 @@
+---
+import ToolsfolioLayout from '../../layouts/ToolsfolioLayout.astro';
+import ToolfolioCard from '../../components/toolsfolio/ToolfolioCard.astro';
+import { toolfolioTools } from '../../config/toolsfolio';
+import { ArrowUpRight, CheckCircle2, ShieldCheck, Zap, Globe, Share2, Heart, Github, CreditCard, LayoutGrid, Image as ImageIcon } from 'lucide-astro';
+
+export function getStaticPaths() {
+  return toolfolioTools.map(tool => ({
+    params: { slug: tool.slug },
+    props: { tool },
+  }));
+}
+
+const { tool } = Astro.props;
+
+// Generate images based on the tool's URL
+const domain = new URL(tool.url).hostname.replace('www.', '');
+const logoUrl = `https://logo.clearbit.com/${domain}?size=256`;
+const screenshotUrl = `https://v1.screenshot.11ty.dev/${encodeURIComponent(tool.url)}/large/`;
+
+// Mock extra data for the detail page
+const features = [
+  "Seamless integrations with your favorite apps",
+  "Advanced analytics and reporting dashboard",
+  "Real-time collaboration features",
+  "Enterprise-grade security and compliance",
+  "Customizable workflows and automations"
+];
+
+const similarTools = toolfolioTools.filter(t => t.id !== tool.id && t.category === tool.category).slice(0, 3);
+// If no similar tools in same category, just take random ones
+const alternatives = similarTools.length > 0 ? similarTools : toolfolioTools.filter(t => t.id !== tool.id).slice(0, 3);
+---
+
+<ToolsfolioLayout title={`${tool.name} — Toolsfolio`} description={tool.description}>
+  <div class="bg-canvas min-h-screen transition-colors">
+    <div class="max-w-[1600px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    
+    <!-- Breadcrumbs -->
+    <nav class="flex items-center gap-2 text-sm font-medium text-mute mb-8">
+      <a href="/toolsfolio" class="hover:text-ink transition-colors">Toolsfolio</a>
+      <span>/</span>
+      <a href={`/toolsfolio/category/${tool.category.toLowerCase().replace(' tools', '')}`} class="hover:text-ink transition-colors">{tool.category.replace(' Tools', '')}</a>
+      <span>/</span>
+      <span class="text-ink">{tool.name}</span>
+    </nav>
+
+    <!-- Header Section -->
+    <div class="bg-canvas rounded-3xl border border-hairline p-8 md:p-12 mb-8 shadow-sm flex flex-col md:flex-row gap-8 items-start md:items-center">
+      <div class={`w-32 h-32 shrink-0 rounded-3xl ${tool.color || 'bg-canvas-soft'} flex items-center justify-center shadow-lg border border-hairline overflow-hidden`}>
+        {tool.icon ? (
+          <img src={tool.icon} alt={tool.name} class="w-16 h-16" />
+        ) : (
+          <img 
+            src={logoUrl} 
+            alt={tool.name} 
+            class="w-full h-full object-contain p-4 bg-white dark:bg-white" 
+            onerror={`this.style.display='none'; this.nextElementSibling.style.display='block';`}
+          />
+          <span class="text-5xl font-black text-ink hidden">{tool.name[0]}</span>
+        )}
+      </div>
+      
+      <div class="flex-grow">
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          {tool.badges?.map(badge => (
+            <span class="px-3 py-1 rounded-full bg-canvas-soft border border-hairline text-xs font-mono font-bold uppercase tracking-widest text-mute">
+              {badge}
+            </span>
+          ))}
+        </div>
+        
+        <h1 class="text-4xl md:text-5xl font-black tracking-tight text-ink mb-4">{tool.name}</h1>
+        <p class="text-xl text-body leading-relaxed max-w-3xl">{tool.description}</p>
+      </div>
+
+      <div class="shrink-0 flex flex-col gap-3 w-full md:w-auto">
+        <a 
+          href={tool.url} 
+          target="_blank" 
+          rel="noopener noreferrer"
+          class="btn-primary h-14 px-8 text-base shadow-xl shadow-link/10 hover:shadow-link/20 flex items-center justify-center gap-2"
+        >
+          Visit Website <ArrowUpRight size={20} />
+        </a>
+        <div class="flex gap-3">
+          <button class="flex-1 h-12 rounded-xl bg-canvas-soft border border-hairline flex items-center justify-center gap-2 hover:bg-canvas transition-colors font-bold text-ink">
+            <Heart size={18} class="text-mute" /> Save
+          </button>
+          <button class="flex-1 h-12 rounded-xl bg-canvas-soft border border-hairline flex items-center justify-center gap-2 hover:bg-canvas transition-colors font-bold text-ink">
+            <Share2 size={18} class="text-mute" /> Share
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      
+      <div class="lg:col-span-2 space-y-8">
+        <!-- Interface & Screenshots -->
+        <section class="bg-canvas rounded-3xl border border-hairline p-8 shadow-sm">
+          <h2 class="text-2xl font-black text-ink mb-6 flex items-center gap-2">
+            <LayoutGrid size={24} class="text-link" /> Interface & Screenshots
+          </h2>
+          <div class="aspect-video bg-canvas-soft border border-hairline rounded-2xl overflow-hidden shadow-inner group">
+            <img 
+              src={screenshotUrl} 
+              alt={`${tool.name} website screenshot`} 
+              class="w-full h-full object-cover object-top group-hover:scale-[1.02] transition-transform duration-1000" 
+              loading="lazy"
+              onerror={`this.style.display='none'; this.nextElementSibling.style.display='flex';`}
+            />
+            <div class="hidden w-full h-full items-center justify-center bg-canvas-soft">
+              <div class="text-center">
+                <ImageIcon size={48} class="text-mute mx-auto mb-4 opacity-50" />
+                <p class="text-mute font-medium">Screenshot unavailable</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Features -->
+        <section class="bg-canvas rounded-3xl border border-hairline p-8 shadow-sm">
+          <h2 class="text-2xl font-black text-ink mb-6 flex items-center gap-2">
+            <Zap size={24} class="text-amber-500" /> Key Features
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {features.map(feature => (
+              <div class="flex items-start gap-3 p-4 rounded-xl bg-canvas-soft border border-hairline">
+                <CheckCircle2 size={20} class="text-success shrink-0 mt-0.5" />
+                <span class="text-body text-sm font-medium">{feature}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <div class="space-y-8">
+        <!-- Info Sidebar -->
+        <section class="bg-canvas rounded-3xl border border-hairline p-8 shadow-sm">
+          <h3 class="text-lg font-bold text-ink mb-6">Tool Information</h3>
+          
+          <div class="space-y-4">
+            <div class="flex items-center justify-between pb-4 border-b border-hairline">
+              <div class="flex items-center gap-2 text-mute">
+                <Globe size={16} /> <span class="text-sm">Website</span>
+              </div>
+              <a href={tool.url} target="_blank" class="text-sm font-bold text-link hover:underline truncate max-w-[150px]">
+                {tool.url.replace('https://', '')}
+              </a>
+            </div>
+            
+            <div class="flex items-center justify-between pb-4 border-b border-hairline">
+              <div class="flex items-center gap-2 text-mute">
+                <LayoutGrid size={16} /> <span class="text-sm">Category</span>
+              </div>
+              <span class="text-sm font-bold text-ink">{tool.category}</span>
+            </div>
+
+            <div class="flex items-center justify-between pb-4 border-b border-hairline">
+              <div class="flex items-center gap-2 text-mute">
+                <CreditCard size={16} /> <span class="text-sm">Pricing</span>
+              </div>
+              <span class="text-sm font-bold text-ink capitalize">{tool.badges?.find(b => ['free', 'freemium', 'paid'].includes(b)) || 'Freemium'}</span>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2 text-mute">
+                <ShieldCheck size={16} /> <span class="text-sm">Verified</span>
+              </div>
+              <span class="text-sm font-bold text-success flex items-center gap-1">
+                <CheckCircle2 size={14} /> Yes
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tags -->
+        <section class="bg-canvas rounded-3xl border border-hairline p-8 shadow-sm">
+          <h3 class="text-lg font-bold text-ink mb-4">Tags</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-canvas-soft border border-hairline text-xs font-medium text-mute hover:text-ink transition-colors cursor-pointer">{tool.category.replace(' Tools', '')}</span>
+            <span class="px-3 py-1.5 rounded-lg bg-canvas-soft border border-hairline text-xs font-medium text-mute hover:text-ink transition-colors cursor-pointer">SaaS</span>
+            <span class="px-3 py-1.5 rounded-lg bg-canvas-soft border border-hairline text-xs font-medium text-mute hover:text-ink transition-colors cursor-pointer">Web App</span>
+            {tool.badges?.includes('ai') && <span class="px-3 py-1.5 rounded-lg bg-canvas-soft border border-hairline text-xs font-medium text-mute hover:text-ink transition-colors cursor-pointer">Artificial Intelligence</span>}
+          </div>
+        </section>
+      </div>
+
+    </div>
+
+    <!-- Alternatives / Similar Tools -->
+    <section class="mt-24 pt-16 border-t border-hairline">
+      <h2 class="text-[32px] font-bold tracking-tight text-ink mb-10">Similar Tools & Alternatives</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+        {alternatives.map(alt => (
+          <ToolfolioCard tool={alt} />
+        ))}
+      </div>
+    </section>
+
+  </div>
+  </div>
+</ToolsfolioLayout>

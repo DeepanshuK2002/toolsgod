@@ -1,0 +1,89 @@
+---
+import WorkspaceLayout from '../../layouts/WorkspaceLayout.astro';
+import MergeTool from '../../components/tools/MergeTool.astro';
+import CompressTool from '../../components/tools/CompressTool.astro';
+import SplitTool from '../../components/tools/SplitTool.astro';
+import ReaderTool from '../../components/tools/ReaderTool.astro';
+import EditorTool from '../../components/tools/EditorTool.astro';
+import ToJpgTool from '../../components/tools/ToJpgTool.astro';
+import WatermarkTool from '../../components/tools/WatermarkTool.astro';
+import FileShareTool from '../../components/tools/FileShareTool.astro';
+import TextShareTool from '../../components/tools/TextShareTool.astro';
+import ReceiveFileTool from '../../components/tools/ReceiveFileTool.astro';
+import RelatedTools from '../../components/RelatedTools.astro';
+import { toolCategories } from '../../config/tools';
+import { ArrowLeft } from 'lucide-astro';
+
+export function getStaticPaths() {
+  return [
+    { params: { tool: 'file-share' }, props: { title: 'File Share', id: '/file-share', cat: 'share-tools' } },
+    { params: { tool: 'text-share' }, props: { title: 'Text Share', id: '/text-share', cat: 'share-tools' } },
+    { params: { tool: 'receive-file' }, props: { title: 'Receive File', id: '/receive-file', cat: 'share-tools' } },
+    { params: { tool: 'merge-pdf' }, props: { title: 'Merge PDF', id: '/merge-pdf', cat: 'pdf-organize' } },
+    { params: { tool: 'compress-pdf' }, props: { title: 'Compress PDF', id: '/compress-pdf', cat: 'pdf-organize' } },
+    { params: { tool: 'split-pdf' }, props: { title: 'Split PDF', id: '/split-pdf', cat: 'pdf-organize' } },
+    { params: { tool: 'pdf-reader' }, props: { title: 'PDF Reader', id: '/pdf-reader', cat: 'pdf-edit' } },
+    { params: { tool: 'pdf-editor' }, props: { title: 'PDF Editor', id: '/pdf-editor', cat: 'pdf-edit' } },
+    { params: { tool: 'pdf-to-jpg' }, props: { title: 'PDF to JPG', id: '/pdf-to-jpg', cat: 'pdf-convert' } },
+    { params: { tool: 'add-watermark' }, props: { title: 'Add Watermark', id: '/add-watermark', cat: 'pdf-edit' } },
+  ];
+}
+
+const { tool } = Astro.params;
+const { title, id, cat } = Astro.props;
+
+// Find tool description from config
+const toolData = toolCategories.flatMap(c => c.tools).find(t => t.href === id);
+const description = toolData?.description || '';
+const ToolIcon = toolData?.icon || FileText;
+---
+
+<WorkspaceLayout 
+  title={`${title} — Studio Workspace`} 
+  description={description}
+  activeToolId={id}
+  activeCategoryId={cat}
+>
+  <div class="flex flex-col min-h-full">
+    <!-- Studio Header -->
+    <header class="bg-canvas border-b border-hairline py-4 px-6 lg:px-8 text-ink">
+      <div class="flex items-center gap-md">
+        <a 
+          href="/tools" 
+          class="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-canvas hover:bg-canvas-soft transition-colors text-mute hover:text-ink shrink-0"
+          title="Back to Tools"
+        >
+          <ArrowLeft size={20} />
+        </a>
+        <div class="flex items-center gap-3">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-on-primary shrink-0 md:hidden">
+            {ToolIcon && <ToolIcon size={20} />}
+          </div>
+          <div>
+            <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+              {ToolIcon && <ToolIcon size={20} class="text-primary hidden md:block" />}
+              {title}
+            </h1>
+            <p class="text-xs text-body">{description}</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Studio Tool Area -->
+    <div class="p-4 lg:p-6 grow">
+      {tool === 'file-share' && <FileShareTool />}
+      {tool === 'text-share' && <TextShareTool />}
+      {tool === 'receive-file' && <ReceiveFileTool />}
+      {tool === 'merge-pdf' && <MergeTool />}
+      {tool === 'compress-pdf' && <CompressTool />}
+      {tool === 'split-pdf' && <SplitTool />}
+      {tool === 'pdf-reader' && <ReaderTool />}
+      {tool === 'pdf-editor' && <EditorTool />}
+      {tool === 'pdf-to-jpg' && <ToJpgTool />}
+      {tool === 'add-watermark' && <WatermarkTool />}
+
+      <RelatedTools currentToolId={id} categoryId={cat} isStudio={true} />
+    </div>
+  </div>
+</WorkspaceLayout>

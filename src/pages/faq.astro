@@ -1,0 +1,117 @@
+---
+import Layout from '../layouts/Layout.astro';
+import FAQAccordion from '../components/FAQAccordion.astro';
+import { faqs } from '../config/faqs';
+
+const title = "FAQ — ToolsGod";
+const description = "Frequently asked questions about ToolsGod's technology, privacy, and tools.";
+---
+
+<Layout title={title} description={description}>
+  <main class="py-20 bg-canvas">
+    <div class="max-w-[800px] mx-auto px-10 py-10">
+      <!-- Back Navigation -->
+      <nav class="mb-12">
+        <a href="/" class="text-sm font-mono text-mute hover:text-ink flex items-center gap-2 group">
+          <span class="transition-transform group-hover:-translate-x-1">←</span> Back to home
+        </a>
+      </nav>
+
+      <!-- Page Title -->
+      <header class="mb-16">
+        <h1 class="text-5xl font-bold tracking-tight text-ink mb-4">Frequently Asked Questions</h1>
+        <p class="text-xl text-body leading-relaxed">
+          Find answers to common questions about our platform and privacy-first approach.
+        </p>
+      </header>
+
+      <!-- Searchable Section -->
+      <div class="mb-16">
+        <div class="relative group">
+          <input 
+            type="text" 
+            id="faq-search" 
+            placeholder="Search questions..." 
+            class="w-full bg-canvas border border-hairline rounded-sm px-6 py-4 outline-none focus:border-ink transition-all text-lg placeholder:text-mute/40"
+          />
+          <div class="absolute right-6 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold text-mute uppercase tracking-widest hidden md:block">
+            Search
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ Content -->
+      <div id="faq-container" class="space-y-20">
+        {faqs.map(category => (
+          <section class="faq-category space-y-8" data-category={category.name.toLowerCase()}>
+            <FAQAccordion 
+              title={category.name} 
+              items={category.items.map(item => ({ q: item.question, a: item.answer }))} 
+            />
+          </section>
+        ))}
+      </div>
+
+      <!-- No Results Message -->
+      <div id="no-results" class="hidden text-center py-20 border border-dashed border-hairline rounded-sm">
+        <p class="text-lg text-mute">No matching questions found. Try different keywords.</p>
+      </div>
+
+      <!-- Still have questions? -->
+      <footer class="mt-32 pt-12 border-t border-hairline">
+        <div class="bg-canvas-soft p-8 rounded-sm space-y-4">
+          <h3 class="text-xl font-bold text-ink">Still have questions?</h3>
+          <p class="text-body text-lg">
+            Can't find the answer you're looking for? Reach out to us directly and we'll help you out.
+          </p>
+          <div class="pt-2">
+            <a href="/contact" class="inline-block text-ink font-bold border-b border-ink hover:text-mute hover:border-mute transition-colors">
+              Contact our team
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    function setupFAQSearch() {
+      const searchInput = document.getElementById('faq-search') as HTMLInputElement;
+      const faqItems = document.querySelectorAll('.faq-item');
+      const categories = document.querySelectorAll('.faq-category');
+      const noResults = document.getElementById('no-results');
+      const container = document.getElementById('faq-container');
+
+      searchInput?.addEventListener('input', (e) => {
+        const query = (e.target as HTMLInputElement).value.toLowerCase();
+        let anyVisible = false;
+
+        categories.forEach(category => {
+          let categoryHasMatch = false;
+          const items = category.querySelectorAll('.faq-item');
+          
+          items.forEach(item => {
+            const question = item.querySelector('.faq-question')?.textContent?.toLowerCase() || '';
+            const answer = item.querySelector('.faq-answer')?.textContent?.toLowerCase() || '';
+            
+            if (question.includes(query) || answer.includes(query)) {
+              (item as HTMLElement).style.display = 'block';
+              categoryHasMatch = true;
+              anyVisible = true;
+            } else {
+              (item as HTMLElement).style.display = 'none';
+            }
+          });
+
+          (category as HTMLElement).style.display = categoryHasMatch ? 'block' : 'none';
+        });
+
+        if (container) container.style.display = anyVisible ? 'block' : 'none';
+        if (noResults) noResults.style.display = anyVisible || query === '' ? 'none' : 'block';
+      });
+    }
+
+    setupFAQSearch();
+    document.addEventListener('astro:after-swap', setupFAQSearch);
+  </script>
+</Layout>

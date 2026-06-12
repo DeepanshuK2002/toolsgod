@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/Container.astro';
+import TextShareTool from '../components/tools/TextShareTool.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import { Type } from 'lucide-astro';
+
+const title = "Text Share — ToolsGod";
+const description = "Securely share text, code, or links directly between devices via P2P. End-to-end encrypted.";
+const ToolIcon = Type;
+---
+
+<Layout title={title} description={description}>
+  <section class="border-b border-hairline bg-canvas pt-12 pb-8">
+    <Container>
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-md">
+           <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-on-primary shadow-lg shadow-primary/20 shrink-0">
+             <ToolIcon size={32} />
+           </div>
+           <div>
+             <h1 class="text-3xl font-bold tracking-tight text-ink md:text-4xl">Text Share</h1>
+             <p class="mt-2 text-lg text-body">{description}</p>
+           </div>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <section class="py-12 bg-canvas-soft grow">
+    <Container size="full">
+      <TextShareTool />
+    </Container>
+  </section>
+
+  <RelatedTools currentToolId="/text-share" categoryId="share-tools" />
+</Layout>

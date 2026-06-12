@@ -1,0 +1,296 @@
+---
+import FileUpload from '../FileUpload.astro';
+import { Pencil, Shield, Zap, Download, ShieldCheck, Type, Square, Circle, Image as ImageIcon, MousePointer2, Trash2, Upload } from 'lucide-astro';
+---
+
+<div id="workspace-container" class="workspace-shell max-w-[1400px] mx-auto text-ink">
+  <!-- Upload State -->
+  <div id="upload-state" class="flex grow flex-col items-center justify-center p-lg sm:pb-xl min-h-[400px]">
+    <FileUpload id="editor-upload" multiple={false} />
+    
+    <div class="mt-lg flex flex-col md:flex-row flex-wrap items-center justify-center gap-x-xl gap-y-sm">
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Shield size={16} class="shrink-0 text-success" />
+        <span>Private local editing</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Zap size={16} class="shrink-0 text-warning" />
+        <span>Instant preview</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <ShieldCheck size={16} class="shrink-0 text-link" />
+        <span>Professional tools</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Editor State -->
+  <div id="editor-state" class="hidden flex-col grow">
+    <!-- Toolbar -->
+    <div class="flex flex-wrap items-center justify-between gap-md border-b border-hairline bg-canvas p-sm">
+       <div class="flex items-center gap-xs">
+          <button class="tool-btn p-xs rounded hover:bg-mute/5 text-ink border border-transparent selected" data-tool="select" title="Select"><MousePointer2 size={18} /></button>
+          <button class="tool-btn p-xs rounded hover:bg-mute/5 text-ink border border-transparent" data-tool="text" title="Add Text"><Type size={18} /></button>
+          <button class="tool-btn p-xs rounded hover:bg-mute/5 text-ink border border-transparent" data-tool="rect" title="Add Square"><Square size={18} /></button>
+          <button class="tool-btn p-xs rounded hover:bg-mute/5 text-ink border border-transparent" data-tool="circle" title="Add Circle"><Circle size={18} /></button>
+          <button class="tool-btn p-xs rounded hover:bg-mute/5 text-ink border border-transparent" data-tool="image" title="Add Image"><ImageIcon size={18} /></button>
+       </div>
+
+       <div class="flex items-center gap-sm">
+          <span class="text-xs font-medium text-mute">Page 1 of <span id="page-count">0</span></span>
+          <button id="save-pdf" class="btn-primary btn-sm h-8 px-lg text-on-primary">Save & Download</button>
+          <button id="clear-editor-file" class="text-xs text-error font-medium hover:underline ml-md">Change File</button>
+       </div>
+    </div>
+    
+    <div class="flex grow h-[700px] overflow-hidden">
+       <!-- Layers/Sidebar -->
+       <div class="w-64 border-r border-hairline bg-canvas-soft p-sm overflow-y-auto hidden md:block">
+          <h4 class="text-[10px] font-mono font-bold uppercase tracking-widest text-mute mb-md">Annotations</h4>
+          <div id="annotations-list" class="space-y-xs text-ink">
+             <p class="text-xs text-mute italic">No annotations added yet.</p>
+          </div>
+       </div>
+
+       <!-- Canvas Viewport -->
+       <div class="grow bg-mute/5 overflow-auto flex justify-center p-lg relative" id="editor-viewport">
+          <div id="canvas-container" class="relative shadow-level-4 bg-white">
+             <canvas id="pdf-bg-canvas"></canvas>
+             <div id="fabric-container" class="absolute inset-0">
+                <canvas id="editor-fabric-canvas"></canvas>
+             </div>
+          </div>
+       </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .tool-btn.selected {
+    background-color: rgba(var(--primary-rgb), 0.1);
+    border-color: rgba(var(--primary-rgb), 0.2);
+    color: var(--primary);
+  }
+</style>
+
+<script>
+  import * as pdfjs from 'pdfjs-dist';
+  import { PDFDocument, rgb, degrees, StandardFonts } from 'pdf-lib';
+  import * as fabric from 'fabric';
+
+  function setupEditorTool() {
+    pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
+
+    const uploadInput = document.getElementById('editor-upload') as HTMLInputElement;
+    const uploadState = document.getElementById('upload-state');
+    const editorState = document.getElementById('editor-state');
+    const bgCanvas = document.getElementById('pdf-bg-canvas') as HTMLCanvasElement;
+    const clearAll = document.getElementById('clear-editor-file');
+    const saveBtn = document.getElementById('save-pdf');
+    const pageCountSpan = document.getElementById('page-count');
+    const toolBtns = document.querySelectorAll('.tool-btn');
+    const annotationsList = document.getElementById('annotations-list');
+
+    let currentFile: File | null = null;
+    let fabricCanvas: any = null;
+    let pdfDoc: any = null;
+    let pageNum = 1;
+
+    function initFabric() {
+      if (fabricCanvas) fabricCanvas.dispose();
+      fabricCanvas = new fabric.Canvas('editor-fabric-canvas', {
+        width: bgCanvas.width,
+        height: bgCanvas.height
+      });
+
+      fabricCanvas.on('object:added', updateAnnotationsList);
+      fabricCanvas.on('object:removed', updateAnnotationsList);
+    }
+
+    function updateAnnotationsList() {
+      if (!annotationsList) return;
+      const objects = fabricCanvas.getObjects();
+      
+      if (objects.length === 0) {
+        annotationsList.innerHTML = '<p class="text-xs text-mute italic">No annotations added yet.</p>';
+        return;
+      }
+
+      annotationsList.innerHTML = '';
+      objects.forEach((obj: any, i: number) => {
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between p-xs bg-canvas rounded border border-hairline text-xs text-ink';
+        item.innerHTML = `
+          <span class="truncate">${obj.type} ${i + 1}</span>
+          <button class="text-error hover:text-error/80 remove-anno-btn" data-index="${i}">Remove</button>
+        `;
+        annotationsList.appendChild(item);
+      });
+
+      annotationsList.querySelectorAll('.remove-anno-btn').forEach(btn => {
+         btn.addEventListener('click', () => {
+            const index = parseInt((btn as HTMLElement).dataset.index!);
+            const obj = fabricCanvas.getObjects()[index];
+            if (obj) fabricCanvas.remove(obj);
+         });
+      });
+    }
+
+    async function loadPDF() {
+      if (!currentFile) return;
+
+      try {
+        const arrayBuffer = await currentFile.arrayBuffer();
+        const loadingTask = pdfjs.getDocument({ data: arrayBuffer });
+        pdfDoc = await loadingTask.promise;
+        
+        if (pageCountSpan) pageCountSpan.textContent = pdfDoc.numPages;
+        
+        const page = await pdfDoc.getPage(pageNum);
+        const viewport = page.getViewport({ scale: 1.5 });
+        
+        bgCanvas.height = viewport.height;
+        bgCanvas.width = viewport.width;
+        
+        const context = bgCanvas.getContext('2d');
+        await page.render({ canvasContext: context!, viewport }).promise;
+
+        initFabric();
+      } catch (err) {
+        console.error('Error loading PDF:', err);
+      }
+    }
+
+    function updateUI() {
+      if (!currentFile) {
+        uploadState?.classList.remove('hidden');
+        uploadState?.classList.add('flex');
+        editorState?.classList.add('hidden');
+        editorState?.classList.remove('flex');
+      } else {
+        uploadState?.classList.add('hidden');
+        uploadState?.classList.remove('flex');
+        editorState?.classList.remove('hidden');
+        editorState?.classList.add('flex');
+        loadPDF();
+      }
+    }
+
+    uploadInput?.addEventListener('change', (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        currentFile = file;
+        updateUI();
+      }
+    });
+
+    toolBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        toolBtns.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        const tool = (btn as HTMLElement).dataset.tool;
+
+        if (tool === 'text') {
+          const text = new fabric.IText('Double click to edit', {
+            left: 100,
+            top: 100,
+            fontSize: 20,
+            fill: '#000000'
+          });
+          fabricCanvas.add(text);
+          fabricCanvas.setActiveObject(text);
+        } else if (tool === 'rect') {
+          const rect = new fabric.Rect({
+            left: 100,
+            top: 100,
+            fill: 'transparent',
+            stroke: '#000000',
+            strokeWidth: 2,
+            width: 100,
+            height: 100
+          });
+          fabricCanvas.add(rect);
+        } else if (tool === 'circle') {
+          const circle = new fabric.Circle({
+            left: 100,
+            top: 100,
+            fill: 'transparent',
+            stroke: '#000000',
+            strokeWidth: 2,
+            radius: 50
+          });
+          fabricCanvas.add(circle);
+        } else if (tool === 'image') {
+          const input = document.createElement('input');
+          input.type = 'file';
+          input.accept = 'image/*';
+          input.onchange = (e: any) => {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = (f: any) => {
+              const data = f.target.result;
+              fabric.Image.fromURL(data, (img) => {
+                img.scaleToWidth(200);
+                fabricCanvas.add(img);
+              });
+            };
+            reader.readAsDataURL(file);
+          };
+          input.click();
+        }
+      });
+    });
+
+    saveBtn?.addEventListener('click', async () => {
+      if (!currentFile || !saveBtn) return;
+      
+      saveBtn.textContent = 'Saving...';
+      saveBtn.setAttribute('disabled', 'true');
+
+      try {
+        const arrayBuffer = await currentFile.arrayBuffer();
+        const pdfLibDoc = await PDFDocument.load(arrayBuffer);
+        const pages = pdfLibDoc.getPages();
+        const page = pages[pageNum - 1];
+        const { height } = page.getSize();
+
+        const objects = fabricCanvas.getObjects();
+        const scaleX = page.getSize().width / bgCanvas.width;
+        const scaleY = page.getSize().height / bgCanvas.height;
+
+        for (const obj of objects) {
+          if (obj.type === 'i-text') {
+            page.drawText(obj.text, {
+              x: obj.left * scaleX,
+              y: height - (obj.top * scaleY) - (obj.fontSize * scaleY),
+              size: obj.fontSize * scaleY,
+              color: rgb(0, 0, 0),
+            });
+          }
+        }
+
+        const pdfBytes = await pdfLibDoc.save();
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = currentFile.name.replace('.pdf', '-edited.pdf');
+        a.click();
+      } catch (err) {
+        console.error('Error saving PDF:', err);
+        alert('Error saving PDF.');
+      } finally {
+        saveBtn.textContent = 'Save & Download';
+        saveBtn.removeAttribute('disabled');
+      }
+    });
+
+    clearAll?.addEventListener('click', () => {
+      currentFile = null;
+      updateUI();
+    });
+  }
+
+  setupEditorTool();
+  document.addEventListener('astro:after-swap', setupEditorTool);
+</script>

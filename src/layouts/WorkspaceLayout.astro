@@ -1,0 +1,30 @@
+---
+import Layout from './Layout.astro';
+import WorkspaceSidebar from '../components/WorkspaceSidebar.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  activeToolId?: string;
+  activeCategoryId?: string;
+}
+
+const { title, description, activeToolId, activeCategoryId } = Astro.props;
+---
+
+<Layout title={title} description={description} showFooter={false}>
+  <div class="flex h-[calc(100vh-56px)] bg-canvas-soft overflow-hidden">
+    <WorkspaceSidebar activeToolId={activeToolId} activeCategoryId={activeCategoryId} />
+    
+    <main class="flex-grow overflow-y-auto h-full scroll-smooth relative" id="workspace-main">
+      <slot />
+    </main>
+  </div>
+</Layout>
+
+<style is:global>
+  /* Ensure smooth transitions between tools */
+  #workspace-main {
+    view-transition-name: workspace-content;
+  }
+</style>

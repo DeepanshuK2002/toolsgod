@@ -1,0 +1,84 @@
+---
+import ToolsfolioLayout from '../../layouts/ToolsfolioLayout.astro';
+import { toolfolioArticles } from '../../config/toolsfolio';
+import { FileText, Search } from 'lucide-astro';
+
+const title = "Articles & Guides — Toolsfolio";
+const description = "Read in-depth reviews, comparisons, and guides about the best tools on the internet.";
+
+const featuredArticle = toolfolioArticles[0];
+const otherArticles = toolfolioArticles.slice(1);
+---
+
+<ToolsfolioLayout title={title} description={description}>
+  <div class="bg-canvas border-b border-hairline sticky top-0 z-30 pt-6 pb-6 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div>
+        <h1 class="text-3xl md:text-4xl font-black tracking-tight text-ink mb-2">Articles & Guides</h1>
+        <p class="text-body text-sm md:text-base">In-depth reviews, comparisons, and tool roundups.</p>
+      </div>
+      <div class="relative w-full md:w-72 shrink-0">
+        <input 
+          type="text" 
+          placeholder="Search articles..."
+          class="w-full px-4 py-2.5 rounded-xl border border-hairline bg-canvas-soft shadow-sm focus:border-link focus:bg-canvas outline-none transition-all text-sm"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 md:py-12 space-y-16">
+    
+    <!-- Featured Article -->
+    {featuredArticle && (
+      <section>
+        <a href={`/toolsfolio/articles/${featuredArticle.slug}`} class="group relative flex flex-col lg:flex-row gap-8 bg-canvas rounded-3xl border border-hairline p-6 hover:border-link/30 hover:shadow-xl hover:shadow-link/5 transition-all">
+          <div class="w-full lg:w-3/5 aspect-[16/9] lg:aspect-auto bg-canvas-soft rounded-2xl overflow-hidden shrink-0">
+            <img src={featuredArticle.image} alt={featuredArticle.title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+          </div>
+          <div class="flex flex-col justify-center py-4 pr-4">
+            <div class="flex items-center gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-bold text-emerald-600 uppercase tracking-widest">Featured</span>
+              <span class="text-xs font-bold uppercase tracking-widest text-link">{featuredArticle.category}</span>
+            </div>
+            <h2 class="text-3xl md:text-4xl font-black tracking-tight text-ink mb-4 group-hover:text-link transition-colors">{featuredArticle.title}</h2>
+            <p class="text-lg text-body leading-relaxed mb-8">{featuredArticle.excerpt}</p>
+            <div class="flex items-center gap-3 mt-auto pt-6 border-t border-hairline/50">
+              <img src={featuredArticle.authorAvatar} alt={featuredArticle.author} class="w-8 h-8 rounded-full" />
+              <div>
+                <div class="text-sm font-bold text-ink">{featuredArticle.author}</div>
+                <div class="text-xs text-mute flex items-center gap-1.5">{featuredArticle.date} • {featuredArticle.readTime}</div>
+              </div>
+            </div>
+          </div>
+        </a>
+      </section>
+    )}
+
+    <!-- Recent Articles Grid -->
+    <section>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {otherArticles.map(article => (
+          <a href={`/toolsfolio/articles/${article.slug}`} class="group flex flex-col h-full bg-canvas rounded-3xl border border-hairline overflow-hidden hover:border-link/30 hover:-translate-y-1 hover:shadow-xl hover:shadow-link/5 transition-all duration-300">
+            <div class="w-full aspect-[16/10] bg-canvas-soft overflow-hidden border-b border-hairline/50 shrink-0">
+              <img src={article.image} alt={article.title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            </div>
+            <div class="p-6 flex flex-col flex-grow">
+              <span class="text-[10px] font-bold uppercase tracking-widest text-link mb-3">{article.category}</span>
+              <h3 class="text-xl font-bold text-ink mb-3 group-hover:text-link transition-colors line-clamp-2">{article.title}</h3>
+              <p class="text-sm text-body leading-relaxed mb-6 line-clamp-2 flex-grow">{article.excerpt}</p>
+              <div class="flex items-center justify-between pt-4 border-t border-hairline/50 mt-auto">
+                <div class="flex items-center gap-2">
+                  <img src={article.authorAvatar} alt={article.author} class="w-6 h-6 rounded-full" />
+                  <span class="text-xs font-medium text-ink">{article.author}</span>
+                </div>
+                <span class="text-[10px] font-mono font-medium text-mute">{article.readTime}</span>
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+  </div>
+</ToolsfolioLayout>
