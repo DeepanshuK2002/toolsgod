@@ -1,0 +1,16 @@
+---
+import WorkspaceLayout from '../layouts/WorkspaceLayout.astro';
+import HeicToPdfTool from '../components/tools/HeicToPdfTool.astro';
+
+const toolTitle = "HEIC to PDF Converter";
+const toolDescription = "Convert your HEIC images from iPhone and other devices into high-quality PDF documents for free.";
+---
+
+<WorkspaceLayout 
+  title={toolTitle} 
+  description={toolDescription}
+  activeToolId="/heic-to-pdf"
+  activeCategoryId="pdf-convert"
+>
+  <HeicToPdfTool />
+</WorkspaceLayout>

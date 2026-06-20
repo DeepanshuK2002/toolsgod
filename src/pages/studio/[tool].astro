@@ -6,13 +6,28 @@ import SplitTool from '../../components/tools/SplitTool.astro';
 import ReaderTool from '../../components/tools/ReaderTool.astro';
 import EditorTool from '../../components/tools/EditorTool.astro';
 import ToJpgTool from '../../components/tools/ToJpgTool.astro';
+import PdfToWordTool from '../../components/tools/PdfToWordTool.astro';
+import WordToPdfTool from '../../components/tools/WordToPdfTool.astro';
+import ExcelToPdfTool from '../../components/tools/ExcelToPdfTool.astro';
+import JpgToPdfTool from '../../components/tools/JpgToPdfTool.astro';
+import NumberingTool from '../../components/tools/NumberingTool.astro';
+import RotateTool from '../../components/tools/RotateTool.astro';
+import OcrTool from '../../components/tools/OcrTool.astro';
 import WatermarkTool from '../../components/tools/WatermarkTool.astro';
 import FileShareTool from '../../components/tools/FileShareTool.astro';
 import TextShareTool from '../../components/tools/TextShareTool.astro';
 import ReceiveFileTool from '../../components/tools/ReceiveFileTool.astro';
+import OrganizeTool from '../../components/tools/OrganizeTool.astro';
+import BackgroundRemoverTool from '../../components/tools/BackgroundRemoverTool.astro';
+import UpscalerTool from '../../components/tools/UpscalerTool.astro';
+import ColorizerTool from '../../components/tools/ColorizerTool.astro';
+import FaceSwapTool from '../../components/tools/FaceSwapTool.astro';
+import ImageWatermarkTool from '../../components/tools/ImageWatermarkTool.astro';
+import ScreenshotTool from '../../components/tools/ScreenshotTool.astro';
+import ImageToTextTool from '../../components/tools/ImageToTextTool.astro';
 import RelatedTools from '../../components/RelatedTools.astro';
 import { toolCategories } from '../../config/tools';
-import { ArrowLeft } from 'lucide-astro';
+import { ArrowLeft, FileText } from 'lucide-astro';
 
 export function getStaticPaths() {
   return [
@@ -22,10 +37,25 @@ export function getStaticPaths() {
     { params: { tool: 'merge-pdf' }, props: { title: 'Merge PDF', id: '/merge-pdf', cat: 'pdf-organize' } },
     { params: { tool: 'compress-pdf' }, props: { title: 'Compress PDF', id: '/compress-pdf', cat: 'pdf-organize' } },
     { params: { tool: 'split-pdf' }, props: { title: 'Split PDF', id: '/split-pdf', cat: 'pdf-organize' } },
+    { params: { tool: 'pdf-organize' }, props: { title: 'PDF Organize', id: '/pdf-organize', cat: 'pdf-organize' } },
     { params: { tool: 'pdf-reader' }, props: { title: 'PDF Reader', id: '/pdf-reader', cat: 'pdf-edit' } },
     { params: { tool: 'pdf-editor' }, props: { title: 'PDF Editor', id: '/pdf-editor', cat: 'pdf-edit' } },
     { params: { tool: 'pdf-to-jpg' }, props: { title: 'PDF to JPG', id: '/pdf-to-jpg', cat: 'pdf-convert' } },
+    { params: { tool: 'pdf-to-word' }, props: { title: 'PDF to Word', id: '/pdf-to-word', cat: 'pdf-convert' } },
+    { params: { tool: 'word-to-pdf' }, props: { title: 'Word to PDF', id: '/word-to-pdf', cat: 'pdf-convert' } },
+    { params: { tool: 'excel-to-pdf' }, props: { title: 'Excel to PDF', id: '/excel-to-pdf', cat: 'pdf-convert' } },
+    { params: { tool: 'jpg-to-pdf' }, props: { title: 'JPG to PDF', id: '/jpg-to-pdf', cat: 'pdf-convert' } },
+    { params: { tool: 'pdf-numbering' }, props: { title: 'PDF Numbering', id: '/pdf-numbering', cat: 'pdf-edit' } },
+    { params: { tool: 'pdf-rotate' }, props: { title: 'PDF Rotate', id: '/pdf-rotate', cat: 'pdf-edit' } },
+    { params: { tool: 'pdf-ocr' }, props: { title: 'PDF OCR', id: '/pdf-ocr', cat: 'pdf-edit' } },
     { params: { tool: 'add-watermark' }, props: { title: 'Add Watermark', id: '/add-watermark', cat: 'pdf-edit' } },
+    { params: { tool: 'background-remover' }, props: { title: 'Background Remover', id: '/background-remover', cat: 'image-ai' } },
+    { params: { tool: 'image-upscaler' }, props: { title: 'Image Upscaler', id: '/image-upscaler', cat: 'image-ai' } },
+    { params: { tool: 'image-colorizer' }, props: { title: 'Image Filters', id: '/image-colorizer', cat: 'image-ai' } },
+    { params: { tool: 'face-swap' }, props: { title: 'Face Swap', id: '/face-swap', cat: 'image-ai' } },
+    { params: { tool: 'image-watermark' }, props: { title: 'Image Watermark', id: '/image-watermark', cat: 'image-utils' } },
+    { params: { tool: 'screenshot' }, props: { title: 'Screenshot Tools', id: '/screenshot', cat: 'image-utils' } },
+    { params: { tool: 'image-to-text' }, props: { title: 'Image to Text', id: '/image-to-text', cat: 'image-utils' } },
   ];
 }
 
@@ -48,13 +78,13 @@ const ToolIcon = toolData?.icon || FileText;
     <!-- Studio Header -->
     <header class="bg-canvas border-b border-hairline py-4 px-6 lg:px-8 text-ink">
       <div class="flex items-center gap-md">
-        <a 
-          href="/tools" 
+        <button
+          onclick="history.back()"
           class="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-canvas hover:bg-canvas-soft transition-colors text-mute hover:text-ink shrink-0"
-          title="Back to Tools"
+          title="Go Back"
         >
           <ArrowLeft size={20} />
-        </a>
+        </button>
         <div class="flex items-center gap-3">
           <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-on-primary shrink-0 md:hidden">
             {ToolIcon && <ToolIcon size={20} />}
@@ -78,10 +108,25 @@ const ToolIcon = toolData?.icon || FileText;
       {tool === 'merge-pdf' && <MergeTool />}
       {tool === 'compress-pdf' && <CompressTool />}
       {tool === 'split-pdf' && <SplitTool />}
+      {tool === 'pdf-organize' && <OrganizeTool />}
       {tool === 'pdf-reader' && <ReaderTool />}
       {tool === 'pdf-editor' && <EditorTool />}
       {tool === 'pdf-to-jpg' && <ToJpgTool />}
+      {tool === 'pdf-to-word' && <PdfToWordTool />}
+      {tool === 'word-to-pdf' && <WordToPdfTool />}
+      {tool === 'excel-to-pdf' && <ExcelToPdfTool />}
+      {tool === 'jpg-to-pdf' && <JpgToPdfTool />}
+      {tool === 'pdf-numbering' && <NumberingTool />}
+      {tool === 'pdf-rotate' && <RotateTool />}
+      {tool === 'pdf-ocr' && <OcrTool />}
       {tool === 'add-watermark' && <WatermarkTool />}
+      {tool === 'background-remover' && <BackgroundRemoverTool />}
+      {tool === 'image-upscaler' && <UpscalerTool />}
+      {tool === 'image-colorizer' && <ColorizerTool />}
+      {tool === 'face-swap' && <FaceSwapTool />}
+      {tool === 'image-watermark' && <ImageWatermarkTool />}
+      {tool === 'screenshot' && <ScreenshotTool />}
+      {tool === 'image-to-text' && <ImageToTextTool />}
 
       <RelatedTools currentToolId={id} categoryId={cat} isStudio={true} />
     </div>

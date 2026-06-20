@@ -1,0 +1,67 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/Container.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import JpgToPdfTool from '../components/tools/JpgToPdfTool.astro';
+import { 
+  ArrowLeft,
+  FileImage, 
+  ChevronRight, 
+  Upload,
+  Sparkles,
+  Download
+} from 'lucide-astro';
+
+const tool = {
+  name: 'JPG to PDF',
+  description: 'Convert your images (JPG, PNG) into a single, high-quality PDF document instantly.',
+  icon: FileImage,
+};
+
+const ToolIcon = tool.icon;
+
+const jpgToPdfSteps = [
+  { title: 'Upload Images', description: 'Select one or more images from your device.', icon: Upload },
+  { title: 'Arrange & Options', description: 'Reorder images and choose page size or margins.', icon: Sparkles },
+  { title: 'Download PDF', description: 'Click "Convert to PDF" and download your document.', icon: Download }
+];
+---
+
+<Layout title="JPG to PDF — Convert Images to PDF Online for Free" description={tool.description}>
+  <section class="bg-canvas border-b border-hairline py-4 text-ink">
+    <Container>
+      <nav class="flex items-center gap-xs text-xs font-mono font-medium text-mute uppercase tracking-wider mb-1">
+        <a href="/" class="hover:text-ink">Home</a>
+        <ChevronRight size={12} />
+        <span class="text-ink">Convert To</span>
+        <ChevronRight size={12} />
+        <span class="text-ink">{tool.name}</span>
+      </nav>
+      
+      <div class="flex min-w-0 flex-col gap-sm md:flex-row md:items-center">
+        <button onclick="history.back()" class="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-canvas hover:bg-canvas-soft transition-colors text-mute hover:text-ink shrink-0" title="Go Back">
+          <ArrowLeft size={20} />
+        </button>
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary shrink-0">
+          <ToolIcon size={20} />
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl font-bold tracking-tight md:text-2xl">{tool.name}</h1>
+          <p class="mt-0 text-sm text-body">{tool.description}</p>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <section class="py-10 bg-canvas-soft">
+    <Container size="full">
+      <JpgToPdfTool />
+    </Container>
+  </section>
+
+  <div class="bg-canvas">
+    <HowItWorks steps={jpgToPdfSteps} />
+    <RelatedTools currentToolId="/jpg-to-pdf" categoryId="pdf-convert" />
+  </div>
+</Layout>

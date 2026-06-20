@@ -1,0 +1,67 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/Container.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import OrganizeTool from '../components/tools/OrganizeTool.astro';
+import { 
+  ArrowLeft,
+  LayoutGrid, 
+  ChevronRight, 
+  Upload,
+  Sparkles,
+  Download
+} from 'lucide-astro';
+
+const tool = {
+  name: 'PDF Organize',
+  description: 'Reorder, delete, and organize PDF pages visually with our simple drag-and-drop tool.',
+  icon: LayoutGrid,
+};
+
+const ToolIcon = tool.icon;
+
+const steps = [
+  { title: 'Upload Document', description: 'Select the PDF file you want to reorganize.', icon: Upload },
+  { title: 'Drag & Drop', description: 'Visually reorder or delete pages as needed.', icon: Sparkles },
+  { title: 'Download PDF', description: 'Save the organized document to your device.', icon: Download }
+];
+---
+
+<Layout title="PDF Organize — Reorder and Delete PDF Pages Online for Free" description={tool.description}>
+  <section class="bg-canvas border-b border-hairline py-4 text-ink">
+    <Container>
+      <nav class="flex items-center gap-xs text-xs font-mono font-medium text-mute uppercase tracking-wider mb-1">
+        <a href="/" class="hover:text-ink">Home</a>
+        <ChevronRight size={12} />
+        <span class="text-ink">Organize</span>
+        <ChevronRight size={12} />
+        <span class="text-ink">{tool.name}</span>
+      </nav>
+      
+      <div class="flex min-w-0 flex-col gap-sm md:flex-row md:items-center">
+        <button onclick="history.back()" class="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-canvas hover:bg-canvas-soft transition-colors text-mute hover:text-ink shrink-0" title="Go Back">
+          <ArrowLeft size={20} />
+        </button>
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary shrink-0">
+          <ToolIcon size={20} />
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl font-bold tracking-tight md:text-2xl">{tool.name}</h1>
+          <p class="mt-0 text-sm text-body">{tool.description}</p>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <section class="py-10 bg-canvas-soft">
+    <Container size="full">
+      <OrganizeTool />
+    </Container>
+  </section>
+
+  <div class="bg-canvas">
+    <HowItWorks steps={steps} />
+    <RelatedTools currentToolId="/pdf-organize" categoryId="pdf-organize" />
+  </div>
+</Layout>

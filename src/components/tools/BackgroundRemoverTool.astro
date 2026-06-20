@@ -1,0 +1,424 @@
+---
+import FileUpload from '../FileUpload.astro';
+import { Shield, Zap, Download, ShieldCheck, Sparkles, Eraser, PenTool, RotateCcw } from 'lucide-astro';
+---
+
+<div id="workspace-container" class="workspace-shell max-w-[1400px] mx-auto text-ink">
+  <!-- Upload State -->
+  <div id="upload-state" class="flex grow flex-col items-center justify-center p-lg sm:pb-xl min-h-[400px]">
+    <div class="w-full max-w-7xl bg-white rounded-[40px] shadow-2xl border border-slate-100 ring-8 ring-red-50/50">
+      <FileUpload id="bg-remove-upload" multiple={false} accept=".jpg,.jpeg,.png,.webp" width="max-w-full" />
+    </div>
+    
+    <div class="mt-lg flex flex-col md:flex-row flex-wrap items-center justify-center gap-x-xl gap-y-sm">
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Shield size={16} class="shrink-0 text-success" />
+        <span>100% Private local processing</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Sparkles size={16} class="shrink-0 text-warning" />
+        <span>AI-powered extraction</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <PenTool size={16} class="shrink-0 text-link" />
+        <span>Manual touch-ups</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Processing State -->
+  <div id="processing-state" class="hidden flex-col grow">
+    <div class="flex flex-col gap-sm border-b border-hairline bg-canvas-soft p-md sm:flex-row sm:items-center sm:justify-between">
+      <span class="text-sm font-semibold text-ink" id="file-info">Ready to Remove Background</span>
+      <button id="clear-bg-file" class="btn-secondary btn-sm h-8 px-md text-error hover:bg-error-soft">
+        Change Image
+      </button>
+    </div>
+    
+    <div class="grow p-lg flex flex-col lg:flex-row gap-lg items-center justify-center">
+       <!-- Preview Area -->
+       <div class="w-full max-w-[600px] rounded-xl border border-hairline p-md flex flex-col items-center justify-center min-h-[400px] relative overflow-hidden shadow-inner checkerboard-bg">
+          <img id="image-preview" src="" alt="Original" class="max-w-full max-h-[500px] object-contain transition-opacity duration-300" />
+          
+          <!-- Processing Overlay -->
+          <div id="processing-overlay" class="absolute inset-0 bg-canvas/80 backdrop-blur-sm flex flex-col items-center justify-center hidden z-10">
+             <div class="animate-spin text-primary mb-md">
+                <Zap size={40} />
+             </div>
+             <p class="text-sm font-bold text-ink mb-xs">AI is working its magic...</p>
+             <p class="text-xs text-mute" id="progress-text">Loading model (first time takes a bit longer)</p>
+          </div>
+       </div>
+
+       <!-- Controls Area -->
+       <div class="w-full lg:w-80 flex flex-col gap-md">
+          <div class="p-md rounded-xl border border-hairline bg-canvas shadow-sm">
+             <h4 class="text-xs font-bold text-mute uppercase tracking-widest mb-md">Background Removal</h4>
+             <p class="text-sm text-body mb-sm">Our AI model runs entirely in your browser. Your image is never uploaded to any server, ensuring complete privacy.</p>
+             
+             <div class="mb-lg">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">AI Quality Model</label>
+                <select id="bg-model-select" class="w-full p-sm rounded-md border border-hairline bg-canvas text-sm focus:ring-2 focus:ring-link focus:outline-none text-ink">
+                  <option value="isnet">High Quality (isnet - Best precision)</option>
+                  <option value="isnet_fp16" selected>Standard (isnet_fp16 - Balanced)</option>
+                  <option value="isnet_quint8">Fast (isnet_quint8 - Smaller model)</option>
+                </select>
+             </div>
+
+             <button id="remove-bg-button" class="btn-primary w-full py-sm text-on-primary">
+               Remove Background
+             </button>
+          </div>
+
+          <div class="p-md rounded-xl border border-hairline bg-canvas shadow-sm">
+             <p class="text-[10px] text-body text-ink">After the AI finishes, you will be able to manually erase or restore parts of the image using a brush.</p>
+          </div>
+       </div>
+    </div>
+  </div>
+
+  <!-- Edit & Success State -->
+  <div id="success-state" class="hidden p-lg text-center flex-col items-center justify-center grow animate-fade-in text-ink w-full">
+     <div class="flex items-center justify-center gap-sm mb-lg">
+       <div class="h-10 w-10 bg-success/10 text-success rounded-full flex items-center justify-center">
+         <ShieldCheck size={20} />
+       </div>
+       <h2 class="text-2xl font-bold">Touch up & Download</h2>
+     </div>
+     
+     <!-- Touch-up Toolbar -->
+     <div class="flex flex-wrap items-center justify-center gap-md mb-md bg-canvas-soft p-sm rounded-xl border border-hairline w-full max-w-[800px]">
+        <div class="flex items-center gap-xs border-r border-hairline pr-md">
+           <button id="mode-erase" class="mode-btn flex items-center gap-xs px-sm py-xs rounded bg-primary/10 text-primary border border-primary/20 font-medium text-sm transition-colors shadow-sm" data-mode="erase">
+              <Eraser size={16} /> Erase
+           </button>
+           <button id="mode-restore" class="mode-btn flex items-center gap-xs px-sm py-xs rounded hover:bg-canvas-soft text-mute hover:text-ink border border-transparent font-medium text-sm transition-colors" data-mode="restore">
+              <PenTool size={16} /> Restore
+           </button>
+        </div>
+        <div class="flex items-center gap-sm border-r border-hairline pr-md">
+           <label class="text-xs font-semibold text-mute uppercase">Brush Size (<span id="brush-size-val">20</span>px)</label>
+           <input type="range" id="brush-size" min="1" max="100" value="20" class="w-32 cursor-pointer" />
+        </div>
+        <button id="reset-touchup" class="flex items-center gap-xs px-sm py-xs rounded hover:bg-canvas-soft text-mute hover:text-ink font-medium text-sm transition-colors" title="Revert to original AI output">
+           <RotateCcw size={16} /> Reset
+        </button>
+     </div>
+
+     <!-- Interactive Canvas -->
+     <div class="w-full max-w-[800px] h-[500px] rounded-xl border border-hairline shadow-inner overflow-hidden relative flex items-center justify-center checkerboard-bg">
+        <canvas id="touchup-canvas" class="cursor-crosshair touch-none max-w-full max-h-full object-contain"></canvas>
+     </div>
+
+     <!-- Actions -->
+     <div class="mt-xl flex flex-col sm:flex-row gap-md justify-center w-full">
+       <button id="download-btn" class="btn-primary px-3xl gap-sm text-on-primary">
+         <Download size={20} /> Download PNG
+       </button>
+       <button id="start-over" class="btn-secondary px-3xl text-ink">
+         Start Over
+       </button>
+     </div>
+  </div>
+</div>
+
+<style>
+  .checkerboard-bg {
+    background-color: #ffffff;
+    background-image: 
+      linear-gradient(45deg, #e5e5e5 25%, transparent 25%), 
+      linear-gradient(-45deg, #e5e5e5 25%, transparent 25%), 
+      linear-gradient(45deg, transparent 75%, #e5e5e5 75%), 
+      linear-gradient(-45deg, transparent 75%, #e5e5e5 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+  }
+</style>
+
+<script>
+  import { removeBackground } from '@imgly/background-removal';
+
+  function setupBgRemoverTool() {
+    const uploadInput = document.getElementById('bg-remove-upload') as HTMLInputElement;
+    const uploadState = document.getElementById('upload-state');
+    const processingState = document.getElementById('processing-state');
+    const successState = document.getElementById('success-state');
+    const clearAll = document.getElementById('clear-bg-file');
+    const imagePreview = document.getElementById('image-preview') as HTMLImageElement;
+    
+    const removeBgButton = document.getElementById('remove-bg-button') as HTMLButtonElement;
+    const processingOverlay = document.getElementById('processing-overlay');
+    const progressText = document.getElementById('progress-text');
+    
+    // Editor controls
+    const canvas = document.getElementById('touchup-canvas') as HTMLCanvasElement;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const modeBtns = document.querySelectorAll('.mode-btn');
+    const brushSizeInput = document.getElementById('brush-size') as HTMLInputElement;
+    const brushSizeVal = document.getElementById('brush-size-val');
+    const resetTouchupBtn = document.getElementById('reset-touchup');
+    const downloadBtn = document.getElementById('download-btn');
+    const startOverBtn = document.getElementById('start-over');
+
+    let currentFile: File | null = null;
+    let resultBlob: Blob | null = null;
+    let objectUrl: string | null = null;
+    let aiResultUrl: string | null = null;
+
+    // Canvas & Brush State
+    let offCanvas = document.createElement('canvas');
+    let offCtx = offCanvas.getContext('2d');
+    let originalPattern: CanvasPattern | null = null;
+    let brushMode = 'erase';
+    let brushSize = 20;
+    let isDrawing = false;
+    let origImgEl = new Image();
+    let resultImgEl = new Image();
+
+    function updateUI() {
+      if (!currentFile) {
+        uploadState?.classList.remove('hidden');
+        uploadState?.classList.add('flex');
+        processingState?.classList.add('hidden');
+        processingState?.classList.remove('flex');
+        successState?.classList.add('hidden');
+        successState?.classList.remove('flex');
+      } else if (!resultBlob) {
+        uploadState?.classList.add('hidden');
+        uploadState?.classList.remove('flex');
+        processingState?.classList.remove('hidden');
+        processingState?.classList.add('flex');
+        successState?.classList.add('hidden');
+        successState?.classList.remove('flex');
+        
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(currentFile);
+        if (imagePreview) imagePreview.src = objectUrl;
+      } else {
+        uploadState?.classList.add('hidden');
+        processingState?.classList.add('hidden');
+        successState?.classList.remove('hidden');
+        successState?.classList.add('flex');
+      }
+    }
+
+    async function initCanvasEditor() {
+      if (!objectUrl || !aiResultUrl || !ctx || !offCtx) return;
+
+      origImgEl.src = objectUrl;
+      resultImgEl.src = aiResultUrl;
+
+      await Promise.all([
+        new Promise(r => origImgEl.onload = r),
+        new Promise(r => resultImgEl.onload = r)
+      ]);
+
+      // Calculate fit dimensions (Max 1200x1200px internal resolution to keep quality decent without lagging)
+      const maxW = 1200;
+      const maxH = 1200;
+      let drawW = origImgEl.width;
+      let drawH = origImgEl.height;
+
+      if (drawW > maxW || drawH > maxH) {
+        const ratio = Math.min(maxW / drawW, maxH / drawH);
+        drawW = Math.round(drawW * ratio);
+        drawH = Math.round(drawH * ratio);
+      }
+
+      canvas.width = drawW;
+      canvas.height = drawH;
+      offCanvas.width = drawW;
+      offCanvas.height = drawH;
+
+      // Draw original to offscreen for the restore pattern
+      offCtx.clearRect(0, 0, drawW, drawH);
+      offCtx.drawImage(origImgEl, 0, 0, drawW, drawH);
+      originalPattern = ctx.createPattern(offCanvas, 'no-repeat');
+
+      // Draw AI result to interactive canvas
+      resetCanvasToAI();
+      
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      updateBrushState();
+    }
+
+    function resetCanvasToAI() {
+      if (!ctx || !canvas) return;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(resultImgEl, 0, 0, canvas.width, canvas.height);
+      updateBrushState();
+    }
+
+    function updateBrushState() {
+      if (!ctx) return;
+      if (brushMode === 'erase') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.strokeStyle = 'rgba(0,0,0,1)';
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = originalPattern || 'rgba(0,0,0,1)';
+      }
+      ctx.lineWidth = brushSize;
+    }
+
+    function getPointerPos(e: MouseEvent | TouchEvent) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      
+      let clientX, clientY;
+      if (e.type.includes('touch')) {
+        clientX = (e as TouchEvent).touches[0].clientX;
+        clientY = (e as TouchEvent).touches[0].clientY;
+      } else {
+        clientX = (e as MouseEvent).clientX;
+        clientY = (e as MouseEvent).clientY;
+      }
+      
+      return {
+        x: (clientX - rect.left) * scaleX,
+        y: (clientY - rect.top) * scaleY
+      };
+    }
+
+    // Canvas Events
+    const startDraw = (e: MouseEvent | TouchEvent) => {
+      e.preventDefault();
+      if (!ctx) return;
+      isDrawing = true;
+      const pos = getPointerPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      // Draw a single dot if they just click without moving
+      ctx.lineTo(pos.x + 0.1, pos.y + 0.1);
+      ctx.stroke();
+    };
+
+    const draw = (e: MouseEvent | TouchEvent) => {
+      e.preventDefault();
+      if (!isDrawing || !ctx) return;
+      const pos = getPointerPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    };
+
+    const stopDraw = () => {
+      if (!isDrawing || !ctx) return;
+      ctx.closePath();
+      isDrawing = false;
+    };
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', draw);
+    window.addEventListener('mouseup', stopDraw);
+
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', draw, { passive: false });
+    window.addEventListener('touchend', stopDraw);
+
+    // Toolbar Controls
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        modeBtns.forEach(b => {
+          b.classList.remove('bg-primary/10', 'text-primary', 'border-primary/20', 'shadow-sm');
+          b.classList.add('text-mute', 'border-transparent', 'hover:bg-canvas-soft', 'hover:text-ink');
+        });
+        
+        btn.classList.remove('text-mute', 'border-transparent', 'hover:bg-canvas-soft', 'hover:text-ink');
+        btn.classList.add('bg-primary/10', 'text-primary', 'border-primary/20', 'shadow-sm');
+        
+        brushMode = (btn as HTMLElement).dataset.mode!;
+        updateBrushState();
+      });
+    });
+
+    brushSizeInput?.addEventListener('input', (e) => {
+      brushSize = parseInt((e.target as HTMLInputElement).value);
+      if (brushSizeVal) brushSizeVal.textContent = brushSize.toString();
+      updateBrushState();
+    });
+
+    resetTouchupBtn?.addEventListener('click', resetCanvasToAI);
+
+    // Standard Tool Flow
+    uploadInput?.addEventListener('change', (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        currentFile = file;
+        updateUI();
+      }
+    });
+
+    clearAll?.addEventListener('click', () => {
+      currentFile = null;
+      updateUI();
+    });
+
+    removeBgButton?.addEventListener('click', async () => {
+      if (!currentFile) return;
+
+      removeBgButton.disabled = true;
+      processingOverlay?.classList.remove('hidden');
+      if (progressText) progressText.textContent = 'Processing image...';
+
+      const modelSelect = document.getElementById('bg-model-select') as HTMLSelectElement;
+      const selectedModel = modelSelect ? modelSelect.value : 'isnet_fp16';
+
+      try {
+        resultBlob = await removeBackground(currentFile, {
+          model: selectedModel as any,
+          progress: (key, current, total) => {
+            if (progressText) {
+              const action = key.split(':')[0];
+              if (action === 'fetch') {
+                 progressText.textContent = `Downloading AI model: ${Math.round((current / total) * 100)}%`;
+              } else if (action === 'compute') {
+                 progressText.textContent = 'Removing background...';
+              }
+            }
+          }
+        });
+
+        if (aiResultUrl) URL.revokeObjectURL(aiResultUrl);
+        aiResultUrl = URL.createObjectURL(resultBlob);
+        
+        await initCanvasEditor();
+        updateUI();
+      } catch (error) {
+        console.error('Error removing background:', error);
+        alert('Failed to remove background. The image might be too large or complex.');
+      } finally {
+        removeBgButton.disabled = false;
+        processingOverlay?.classList.add('hidden');
+      }
+    });
+
+    downloadBtn?.addEventListener('click', () => {
+      if (!currentFile || !canvas) return;
+      
+      // Get the final edited image directly from canvas
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = currentFile!.name.replace(/\.[^/.]+$/, "") + '-nobg-edited.png';
+        a.click();
+        URL.revokeObjectURL(url);
+      }, 'image/png');
+    });
+
+    startOverBtn?.addEventListener('click', () => {
+      currentFile = null;
+      resultBlob = null;
+      if (imagePreview) imagePreview.src = '';
+      if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      updateUI();
+    });
+  }
+
+  setupBgRemoverTool();
+  document.addEventListener('astro:after-swap', setupBgRemoverTool);
+</script>

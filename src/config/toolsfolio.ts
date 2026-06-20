@@ -626,7 +626,6 @@ export const toolfolioTools: ToolfolioTool[] = [
     libraryIds: ["lib-coding", "lib-library"],
     subcategoryIds: ["coding-resource", "lib-apple"],
   },
-  ,
   {
     id: "t-100",
     slug: "capcut",
@@ -3283,7 +3282,7 @@ export const toolfolioTools: ToolfolioTool[] = [
     description:
       "Xn--metaai-lm0c is an industry-leading platform for advanced AI workflows.",
     category: "Productivity & Utility",
-    url: "https://xn--metaai-lm0c.com",
+    url: "https://meta.ai",
     libraryIds: ["lib-ai"],
     subcategoryIds: ["ai-productivity"],
     badges: ["ai"],

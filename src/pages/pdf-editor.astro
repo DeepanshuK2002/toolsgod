@@ -7,29 +7,28 @@ import EditorTool from '../components/tools/EditorTool.astro';
 import { 
   ArrowLeft,
   Pencil, 
-  ChevronRight,
+  ChevronRight, 
   Upload,
-  MousePointer2,
+  Zap,
   Download
 } from 'lucide-astro';
 
 const tool = {
   name: 'PDF Editor',
-  description: 'Fully functional, private PDF editor. Add text, images, shapes and annotations entirely in your browser.',
+  description: 'Edit PDF text, add images, shapes, and annotations directly in your browser.',
   icon: Pencil,
 };
 
 const ToolIcon = tool.icon;
 
 const editorSteps = [
-  { title: 'Upload Document', description: 'Select the PDF file you want to edit. No files are ever sent to our servers.', icon: Upload },
-  { title: 'Edit & Annotate', description: 'Add text, draw shapes, or insert images using our professional editing tools.', icon: MousePointer2 },
-  { title: 'Save & Download', description: 'Save your changes and download your edited PDF instantly for free.', icon: Download }
+  { title: 'Upload PDF', description: 'Select the PDF file you want to edit.', icon: Upload },
+  { title: 'Edit Content', description: 'Add text, shapes, or drawings to your document.', icon: Zap },
+  { title: 'Save & Download', description: 'Download your edited PDF instantly.', icon: Download }
 ];
 ---
 
-<Layout title="PDF Editor — Free & Private Online PDF Editor" description={tool.description}>
-  <!-- Tool Hero -->
+<Layout title="PDF Editor — Edit PDF Files Online for Free" description={tool.description}>
   <section class="bg-canvas border-b border-hairline py-4 text-ink">
     <Container>
       <nav class="flex items-center gap-xs text-xs font-mono font-medium text-mute uppercase tracking-wider mb-1">
@@ -41,13 +40,9 @@ const editorSteps = [
       </nav>
       
       <div class="flex min-w-0 flex-col gap-sm md:flex-row md:items-center">
-        <a 
-          href="/tools" 
-          class="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-canvas hover:bg-canvas-soft transition-colors text-mute hover:text-ink shrink-0"
-          title="Back to Tools"
-        >
+        <button onclick="history.back()" class="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-canvas hover:bg-canvas-soft transition-colors text-mute hover:text-ink shrink-0" title="Go Back">
           <ArrowLeft size={20} />
-        </a>
+        </button>
         <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary shrink-0">
           <ToolIcon size={20} />
         </div>
@@ -59,7 +54,6 @@ const editorSteps = [
     </Container>
   </section>
 
-  <!-- Tool Workspace Area -->
   <section class="py-10 bg-canvas-soft">
     <Container size="full">
       <EditorTool />
@@ -69,6 +63,6 @@ const editorSteps = [
   <!-- Info Sections -->
   <div class="bg-canvas">
     <HowItWorks steps={editorSteps} />
-    <RelatedTools currentToolId="/pdf-editor" categoryId="organize" />
+    <RelatedTools currentToolId="/pdf-editor" categoryId="pdf-edit" />
   </div>
 </Layout>

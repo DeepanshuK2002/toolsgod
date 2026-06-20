@@ -1,0 +1,221 @@
+---
+import FileUpload from '../FileUpload.astro';
+import { CheckSquare, Shield, Zap, Download, ShieldCheck, FileText, Plus, RotateCcw, Type, Square } from 'lucide-astro';
+import { Image } from 'astro:assets';
+import logo from '../../assets/img/logo.png';
+---
+
+<div id="fill-workspace" class="fixed inset-0 flex flex-col bg-[#f8fafc] text-slate-900 overflow-hidden font-sans group" data-file-loaded="false">
+  
+  <!-- Upload State -->
+  <div id="upload-state" class="absolute inset-0 z-50 flex flex-col bg-white transition-all duration-500 overflow-y-auto pt-24">
+    <div class="w-full flex flex-col items-center justify-start min-h-full px-xl space-y-2xl">
+       <div class="inline-flex p-md bg-red-50 rounded-2xl text-red-600 animate-bounce">
+          <Image src={logo} alt="ToolsGod" class="w-14 h-14 object-contain" />
+       </div>
+
+       <div class="space-y-md text-center">
+          <h1 class="text-5xl font-extrabold tracking-tighter text-slate-900 sm:text-9xl leading-tight text-balance">
+             Fill PDF <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-orange-500">Forms Online</span>
+          </h1>
+          <p class="text-2xl text-slate-500 w-full max-w-none px-xl mx-auto font-medium leading-relaxed">
+             Add text, marks, and checkboxes to your PDF forms instantly. 100% Free.
+          </p>
+       </div>
+       
+       <div class="w-full px-xl max-w-7xl mx-auto">
+          <div class="w-full bg-white rounded-[40px] shadow-[0_32px_64px_-12px_rgba(220,38,38,0.1)] border border-slate-100 ring-12 ring-red-50/50">
+             <FileUpload id="fill-upload" multiple={false} accept=".pdf" width="max-w-full" />
+          </div>
+       </div>
+
+       <div class="flex flex-wrap items-center justify-center gap-x-32 gap-y-xl pt-xl w-full">
+          <div class="flex items-center gap-md text-left group/badge">
+             <div class="text-red-600 transition-transform group-hover/badge:scale-110 drop-shadow-sm"><CheckSquare size={36} /></div>
+             <div>
+                <div class="text-sm font-black text-slate-800 uppercase tracking-tighter">Form Filler</div>
+                <div class="text-xs text-slate-400 font-bold uppercase tracking-widest leading-none mt-1">Easy Typing</div>
+             </div>
+          </div>
+          <div class="flex items-center gap-md text-left group/badge">
+             <div class="text-amber-500 transition-transform group-hover/badge:scale-110 drop-shadow-sm"><Type size={36} /></div>
+             <div>
+                <div class="text-sm font-black text-slate-800 uppercase tracking-tighter">Custom Text</div>
+                <div class="text-xs text-slate-400 font-bold uppercase tracking-widest leading-none mt-1">All Fonts</div>
+             </div>
+          </div>
+          <div class="flex items-center gap-md text-left group/badge">
+             <div class="text-red-500 transition-transform group-hover/badge:scale-110 drop-shadow-sm"><ShieldCheck size={36} /></div>
+             <div>
+                <div class="text-sm font-black text-slate-800 uppercase tracking-tighter">Private</div>
+                <div class="text-xs text-slate-400 font-bold uppercase tracking-widest leading-none mt-1">Local Only</div>
+             </div>
+          </div>
+       </div>
+
+       <div class="w-full max-w-7xl mt-auto pt-32 pb-24 space-y-xl mx-auto px-md">
+          <div class="flex items-center gap-md opacity-40">
+             <div class="h-px grow bg-slate-200"></div>
+             <h2 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em] whitespace-nowrap">Explore Related Utilities</h2>
+             <div class="h-px grow bg-slate-200"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-xl">
+             <a href="/studio/pdf-sign" class="p-lg bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group/card">
+                <div class="w-12 h-12 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center mb-md group-hover/card:scale-110 transition-transform"><CheckSquare size={24} /></div>
+                <div class="text-sm font-black text-slate-800 uppercase tracking-tighter mb-xs text-left">Sign PDF</div>
+                <p class="text-xs text-slate-400 font-bold uppercase tracking-widest text-left">Electronic signatures</p>
+             </a>
+             <a href="/studio/pdf-editor" class="p-lg bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group/card">
+                <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mb-md group-hover/card:scale-110 transition-transform"><Pencil size={24} /></div>
+                <div class="text-sm font-black text-slate-800 uppercase tracking-tighter mb-xs text-left">PDF Editor</div>
+                <p class="text-xs text-slate-400 font-bold uppercase tracking-widest text-left">Full editing suite</p>
+             </a>
+             <a href="/studio/pdf-ocr" class="p-lg bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group/card">
+                <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-md group-hover/card:scale-110 transition-transform"><ScanText size={24} /></div>
+                <div class="text-sm font-black text-slate-800 uppercase tracking-tighter mb-xs text-left">AI OCR</div>
+                <p class="text-xs text-slate-400 font-bold uppercase tracking-widest text-left">Turn images to text</p>
+             </a>
+          </div>
+       </div>
+    </div>
+  </div>
+
+  <!-- Fill Interface -->
+  <header class="h-14 border-b border-slate-200 bg-white flex items-center justify-between px-md shrink-0 z-40">
+     <div class="flex items-center gap-md">
+        <a href="/" class="flex items-center gap-xs group">
+           <Image src={logo} alt="Logo" class="w-8 h-8 object-contain" />
+           <span class="font-black text-xl tracking-tighter text-slate-800 uppercase">TOOLS<span class="text-red-600">GOD</span></span>
+        </a>
+        <div class="hidden xl:flex items-center bg-slate-100/50 p-1 rounded-xl border border-slate-200 ml-xl gap-1">
+           <button class="tool-btn p-2 rounded-lg transition-all selected bg-red-600 text-white" data-tool="text" title="Type Text"><Type size={18} /></button>
+           <button class="tool-btn p-2 text-slate-500 hover:bg-white hover:text-red-600 rounded-lg transition-all" data-tool="check" title="Add Checkmark"><CheckSquare size={18} /></button>
+           <button class="tool-btn p-2 text-slate-500 hover:bg-white hover:text-red-600 rounded-lg transition-all" data-tool="cross" title="Add Cross"><Plus size={18} class="rotate-45" /></button>
+        </div>
+     </div>
+     <div class="flex items-center gap-sm">
+        <button id="save-filled" class="btn-sm bg-red-600 text-white rounded-xl px-lg py-2 flex items-center gap-xs hover:bg-red-700 shadow-lg shadow-red-200 transition-all font-bold">
+           <Download size={16} /> Save & Download
+        </button>
+        <button id="clear-file" class="text-xs font-black text-slate-400 uppercase tracking-widest hover:text-red-600 ml-md">Change File</button>
+     </div>
+  </header>
+
+  <main class="grow flex overflow-hidden bg-slate-50">
+     <aside class="w-48 border-r border-slate-200 bg-white overflow-y-auto shrink-0 flex flex-col items-center py-md gap-md" id="thumbnails-container">
+     </aside>
+
+     <section class="grow overflow-auto flex justify-center p-2xl relative" id="editor-viewport">
+        <div id="canvas-container" class="relative bg-white shadow-2xl rounded-lg origin-top transition-transform">
+           <canvas id="pdf-bg-canvas"></canvas>
+           <div id="fabric-overlay" class="absolute inset-0">
+              <canvas id="editor-fabric-canvas"></canvas>
+           </div>
+        </div>
+     </section>
+  </main>
+</div>
+
+<script>
+  import * as pdfjs from 'pdfjs-dist';
+  import { PDFDocument, rgb } from 'pdf-lib';
+  import * as fabric from 'fabric';
+
+  function setupFillTool() {
+    pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+
+    const els = {
+      uploadInput: document.getElementById('fill-upload') as HTMLInputElement,
+      uploadState: document.getElementById('upload-state'),
+      bgCanvas: document.getElementById('pdf-bg-canvas') as HTMLCanvasElement,
+      saveBtn: document.getElementById('save-filled'),
+      thumbnails: document.getElementById('thumbnails-container'),
+      toolBtns: document.querySelectorAll('.tool-btn'),
+      clearFile: document.getElementById('clear-file')
+    };
+
+    let state = {
+      file: null as File | null,
+      fabricCanvas: null as any,
+      pdfDoc: null as any,
+      pageNum: 1,
+      pdfData: null as Uint8Array | null,
+      annotations: {} as Record<number, any>
+    };
+
+    async function initFabric() {
+       if (state.fabricCanvas) {
+          state.annotations[state.pageNum] = state.fabricCanvas.toJSON();
+          state.fabricCanvas.dispose();
+       }
+       state.fabricCanvas = new fabric.Canvas('editor-fabric-canvas', { width: els.bgCanvas.width, height: els.bgCanvas.height });
+       if (state.annotations[state.pageNum]) await state.fabricCanvas.loadFromJSON(state.annotations[state.pageNum]);
+    }
+
+    async function renderPage() {
+       if (!state.pdfDoc) return;
+       const page = await state.pdfDoc.getPage(state.pageNum);
+       const vp = page.getViewport({ scale: 1.2 });
+       els.bgCanvas.width = vp.width; els.bgCanvas.height = vp.height;
+       await page.render({ canvasContext: els.bgCanvas.getContext('2d')!, viewport: vp }).promise;
+       await initFabric();
+    }
+
+    els.uploadInput?.addEventListener('change', async (e) => {
+       state.file = (e.target as HTMLInputElement).files?.[0] || null;
+       if (state.file) {
+          const buf = await state.file.arrayBuffer();
+          state.pdfData = new Uint8Array(buf);
+          state.pdfDoc = await pdfjs.getDocument({ data: state.pdfData }).promise;
+          state.pageNum = 1;
+          state.annotations = {};
+          await renderPage();
+          els.uploadState?.classList.add('opacity-0', 'pointer-events-none');
+       }
+    });
+
+    els.toolBtns.forEach(btn => {
+       btn.addEventListener('click', () => {
+          els.toolBtns.forEach(b => b.classList.remove('bg-red-600', 'text-white'));
+          btn.classList.add('bg-red-600', 'text-white');
+          const tool = (btn as HTMLElement).dataset.tool;
+          if (tool === 'text') {
+             const t = new fabric.IText('Type here', { left: 50, top: 50, fontSize: 16, fill: '#000' });
+             state.fabricCanvas.add(t); state.fabricCanvas.setActiveObject(t);
+          } else if (tool === 'check') {
+             const c = new fabric.IText('✓', { left: 50, top: 50, fontSize: 24, fill: '#dc2626', fontWeight: 'bold' });
+             state.fabricCanvas.add(c);
+          } else if (tool === 'cross') {
+             const c = new fabric.IText('✕', { left: 50, top: 50, fontSize: 24, fill: '#000', fontWeight: 'bold' });
+             state.fabricCanvas.add(c);
+          }
+       });
+    });
+
+    els.saveBtn?.addEventListener('click', async () => {
+       if (!state.pdfData) return;
+       state.annotations[state.pageNum] = state.fabricCanvas.toJSON();
+       const pdf = await PDFDocument.load(state.pdfData);
+       const pages = pdf.getPages();
+       for (const [pn, json] of Object.entries(state.annotations)) {
+          const page = pages[parseInt(pn)-1];
+          const { width, height } = page.getSize();
+          const sp = await state.pdfDoc.getPage(parseInt(pn));
+          const vp = sp.getViewport({ scale: 1.2 });
+          const sx = width / vp.width, sy = height / vp.height;
+          for (const obj of (json as any).objects) {
+             if (obj.type === 'i-text') {
+                page.drawText(obj.text, { x: obj.left * sx, y: height - (obj.top * sy) - (obj.fontSize * sy * 0.8), size: obj.fontSize * sy, color: rgb(0,0,0) });
+             }
+          }
+       }
+       const bytes = await pdf.save();
+       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); a.download = 'filled.pdf'; a.click();
+    });
+
+    els.clearFile?.addEventListener('click', () => { state.file = null; els.uploadState?.classList.remove('opacity-0', 'pointer-events-none'); });
+  }
+
+  setupFillTool();
+  document.addEventListener('astro:after-swap', setupFillTool);
+</script>

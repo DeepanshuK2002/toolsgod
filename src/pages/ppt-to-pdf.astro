@@ -1,0 +1,16 @@
+---
+import WorkspaceLayout from '../layouts/WorkspaceLayout.astro';
+import PptToPdfTool from '../components/tools/PptToPdfTool.astro';
+
+const toolTitle = "PowerPoint to PDF Converter";
+const toolDescription = "Convert PPT and PPTX presentations into high-quality PDF documents for free.";
+---
+
+<WorkspaceLayout 
+  title={toolTitle} 
+  description={toolDescription}
+  activeToolId="/ppt-to-pdf"
+  activeCategoryId="pdf-convert"
+>
+  <PptToPdfTool />
+</WorkspaceLayout>

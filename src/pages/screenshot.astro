@@ -1,0 +1,67 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/Container.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import ScreenshotTool from '../components/tools/ScreenshotTool.astro';
+import { 
+  ArrowLeft,
+  Laptop, 
+  ChevronRight,
+  Monitor,
+  Camera,
+  Download
+} from 'lucide-astro';
+
+const tool = {
+  name: 'Screenshot Tools',
+  description: 'Capture high-quality screenshots of your browser tabs, windows, or entire screen securely without installing any extensions.',
+  icon: Laptop,
+};
+
+const ToolIcon = tool.icon;
+
+const steps = [
+  { title: 'Start Capture', description: 'Click start and choose the window or tab you want to capture.', icon: Monitor },
+  { title: 'Take Snapshot', description: 'Click the camera button to instantly snap high-resolution images.', icon: Camera },
+  { title: 'Download Gallery', description: 'Review your captured shots and download them as PNG files.', icon: Download }
+];
+---
+
+<Layout title="Screenshot Tools — Free Screen Capture Online" description={tool.description}>
+  <section class="bg-canvas border-b border-hairline py-4 text-ink">
+    <Container>
+      <nav class="flex items-center gap-xs text-xs font-mono font-medium text-mute uppercase tracking-wider mb-1">
+        <a href="/" class="hover:text-ink">Home</a>
+        <ChevronRight size={12} />
+        <span class="text-ink">Image Utils</span>
+        <ChevronRight size={12} />
+        <span class="text-ink">{tool.name}</span>
+      </nav>
+      
+      <div class="flex min-w-0 flex-col gap-sm md:flex-row md:items-center">
+        <button onclick="history.back()" class="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-canvas hover:bg-canvas-soft transition-colors text-mute hover:text-ink shrink-0" title="Go Back">
+          <ArrowLeft size={20} />
+        </button>
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary shrink-0">
+          <ToolIcon size={20} />
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl font-bold tracking-tight md:text-2xl">{tool.name}</h1>
+          <p class="mt-0 text-sm text-body">{tool.description}</p>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <section class="bg-canvas-soft py-10">
+    <Container size="full">
+       <ScreenshotTool />
+    </Container>
+  </section>
+
+  <div class="bg-canvas">
+    <HowItWorks steps={steps} />
+    <RelatedTools currentToolId="/screenshot" categoryId="image-utils" />
+  </div>
+</Layout>

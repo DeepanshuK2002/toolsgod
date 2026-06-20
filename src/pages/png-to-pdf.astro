@@ -1,0 +1,16 @@
+---
+import WorkspaceLayout from '../layouts/WorkspaceLayout.astro';
+import PngToPdfTool from '../components/tools/PngToPdfTool.astro';
+
+const toolTitle = "PNG to PDF Converter";
+const toolDescription = "Convert your PNG images into high-quality PDF documents for free.";
+---
+
+<WorkspaceLayout 
+  title={toolTitle} 
+  description={toolDescription}
+  activeToolId="/png-to-pdf"
+  activeCategoryId="pdf-convert"
+>
+  <PngToPdfTool />
+</WorkspaceLayout>

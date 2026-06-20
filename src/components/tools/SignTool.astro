@@ -1,0 +1,169 @@
+---
+import FileUpload from '../FileUpload.astro';
+import { Pencil, Shield, Zap, Download, ShieldCheck, Signature, MousePointer2, RotateCcw, Plus, ScanText, Scissors } from 'lucide-astro';
+import { Image } from 'astro:assets';
+import logo from '../../assets/img/logo.png';
+import signIcon from '../../assets/img/pdf icons/signpdf.svg';
+---
+
+<div id="workspace-container" class="workspace-shell max-w-[1400px] mx-auto text-ink group" data-file-loaded="false">
+  
+  <!-- Upload State -->
+  <div id="upload-state" class="flex grow flex-col items-center justify-center p-lg sm:pb-xl min-h-[500px]">
+    <div class="w-full max-w-7xl bg-white rounded-[40px] shadow-2xl border border-slate-100 ring-8 ring-red-50/50">
+       <FileUpload id="sign-upload" multiple={false} accept=".pdf" width="max-w-full" />
+    </div>
+
+    <div class="flex flex-wrap items-center justify-center gap-x-12 gap-y-sm mt-xl text-slate-400">
+       <div class="flex items-center gap-xs text-sm font-bold uppercase tracking-widest">
+          <ShieldCheck size={20} class="text-red-600" />
+          <span>Legally Binding</span>
+       </div>
+       <div class="flex items-center gap-xs text-sm font-bold uppercase tracking-widest">
+          <Zap size={20} class="text-amber-500" />
+          <span>Instant Sign</span>
+       </div>
+    </div>
+  </div>
+
+  <!-- Sign UI -->
+  <div id="sign-ui" class="hidden flex-col grow">
+     <div class="flex flex-wrap items-center justify-between gap-md border-b border-hairline bg-canvas p-sm sticky top-0 z-20">
+        <div class="flex items-center gap-md">
+           <img src={signIcon.src} class="w-8 h-8" />
+           <div class="flex items-center bg-slate-100/50 p-1 rounded-xl gap-1 border border-slate-200">
+              <button class="tool-btn p-2 rounded-lg transition-all selected bg-red-600 text-white" data-tool="select" title="Move"><MousePointer2 size={18} /></button>
+              <button class="tool-btn p-2 text-slate-500 hover:bg-white hover:text-red-600 rounded-lg transition-all" data-tool="sign" title="Sign"><Signature size={18} /></button>
+           </div>
+        </div>
+        <div class="flex items-center gap-sm">
+           <button id="save-btn" class="btn-primary btn-sm h-9 px-lg text-on-primary font-bold shadow-sm flex items-center gap-xs">
+              <Download size={16} /> Finish & Download
+           </button>
+           <button id="clear-file" class="text-xs text-slate-400 font-bold hover:text-red-600 ml-md">Change File</button>
+        </div>
+     </div>
+
+     <div class="p-xl bg-slate-50 min-h-[600px] flex justify-center">
+        <div id="canvas-container" class="relative bg-white shadow-2xl rounded-lg origin-top transition-transform mb-8">
+           <canvas id="pdf-bg-canvas"></canvas>
+           <div id="fabric-overlay" class="absolute inset-0">
+              <canvas id="fabric-canvas"></canvas>
+           </div>
+        </div>
+     </div>
+
+     <!-- Sign Modal -->
+     <div id="sign-modal" class="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-center justify-center hidden p-xl">
+        <div class="w-full max-w-lg bg-white rounded-[40px] shadow-2xl p-2xl space-y-xl animate-slide text-center">
+           <h2 class="text-2xl font-black uppercase tracking-tight">Draw Signature</h2>
+           <div class="w-full aspect-[2/1] bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl overflow-hidden cursor-crosshair">
+              <canvas id="sign-pad"></canvas>
+           </div>
+           <div class="flex gap-4">
+              <button id="clear-pad" class="grow py-3 bg-slate-100 rounded-2xl font-bold uppercase text-[10px]">Clear</button>
+              <button id="adopt-sign" class="grow py-3 bg-red-600 text-white rounded-2xl font-bold uppercase text-[10px] shadow-lg shadow-red-100">Adopt</button>
+           </div>
+           <button id="close-modal" class="text-[9px] font-black text-slate-300 uppercase tracking-widest hover:text-red-600">Close</button>
+        </div>
+     </div>
+  </div>
+</div>
+
+<script>
+  import * as pdfjs from 'pdfjs-dist';
+  import { PDFDocument } from 'pdf-lib';
+  import * as fabric from 'fabric';
+
+  function setupMinimalSign() {
+    pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+
+    const els = {
+      uploadInput: document.getElementById('sign-upload') as HTMLInputElement,
+      uploadState: document.getElementById('upload-state'),
+      signUi: document.getElementById('sign-ui'),
+      bgCanvas: document.getElementById('pdf-bg-canvas') as HTMLCanvasElement,
+      saveBtn: document.getElementById('save-btn'),
+      toolBtns: document.querySelectorAll('.tool-btn'),
+      modal: document.getElementById('sign-modal'),
+      closeModal: document.getElementById('close-modal'),
+      clearPad: document.getElementById('clear-pad'),
+      adoptSign: document.getElementById('adopt-sign'),
+      clearBtn: document.getElementById('clear-file')
+    };
+
+    let state = { file: null as File | null, fabricCanvas: null as any, signPad: null as any, pdfDoc: null as any, pdfData: null as Uint8Array | null };
+
+    async function initFabric() {
+       if (state.fabricCanvas) state.fabricCanvas.dispose();
+       state.fabricCanvas = new fabric.Canvas('fabric-canvas', { width: els.bgCanvas.width, height: els.bgCanvas.height });
+    }
+
+    function initSignPad() {
+       if (state.signPad) return;
+       state.signPad = new fabric.Canvas('sign-pad', { isDrawingMode: true, width: 450, height: 220 });
+       state.signPad.freeDrawingBrush = new fabric.PencilBrush(state.signPad);
+       state.signPad.freeDrawingBrush.width = 3;
+    }
+
+    async function renderPage() {
+       if (!state.pdfDoc) return;
+       const page = await state.pdfDoc.getPage(1);
+       const vp = page.getViewport({ scale: 1.2 });
+       els.bgCanvas.width = vp.width; els.bgCanvas.height = vp.height;
+       await page.render({ canvasContext: els.bgCanvas.getContext('2d')!, viewport: vp }).promise;
+       await initFabric();
+    }
+
+    els.uploadInput?.addEventListener('change', async (e) => {
+       state.file = (e.target as HTMLInputElement).files?.[0] || null;
+       if (state.file) {
+          state.pdfData = new Uint8Array(await state.file.arrayBuffer());
+          state.pdfDoc = await pdfjs.getDocument({ data: state.pdfData }).promise;
+          await renderPage();
+          els.uploadState?.classList.add('hidden');
+          els.signUi?.classList.remove('hidden');
+          els.signUi?.classList.add('flex');
+       }
+    });
+
+    els.toolBtns.forEach(btn => {
+       btn.addEventListener('click', () => {
+          const t = (btn as HTMLElement).dataset.tool;
+          if (t === 'sign') { els.modal?.classList.remove('hidden'); initSignPad(); }
+       });
+    });
+
+    els.adoptSign?.addEventListener('click', () => {
+       const data = state.signPad.toDataURL({ format: 'png', quality: 1.0 });
+       fabric.Image.fromURL(data, (img) => { img.scale(0.5); state.fabricCanvas.add(img); });
+       els.modal?.classList.add('hidden'); state.signPad.clear();
+    });
+
+    els.closeModal?.addEventListener('click', () => els.modal?.classList.add('hidden'));
+    els.clearPad?.addEventListener('click', () => state.signPad?.clear());
+    els.clearBtn?.addEventListener('click', () => { state.file = null; els.uploadState?.classList.remove('hidden'); els.signUi?.classList.add('hidden'); });
+
+    els.saveBtn?.addEventListener('click', async () => {
+       if (!state.pdfData) return;
+       const pdf = await PDFDocument.load(state.pdfData);
+       const page = pdf.getPages()[0];
+       const { width, height } = page.getSize();
+       const sp = await state.pdfDoc.getPage(1);
+       const vp = sp.getViewport({ scale: 1.2 });
+       const sx = width / vp.width, sy = height / vp.height;
+       
+       for (const obj of state.fabricCanvas.getObjects()) {
+          if (obj.type === 'image') {
+             const img = await pdf.embedPng(obj.src);
+             page.drawImage(img, { x: obj.left * sx, y: height - (obj.top * sy) - (obj.height * obj.scaleY * sy), width: obj.width * obj.scaleX * sx, height: obj.height * obj.scaleY * sy });
+          }
+       }
+       const bytes = await pdf.save();
+       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); a.download = 'signed.pdf'; a.click();
+    });
+  }
+
+  setupMinimalSign();
+  document.addEventListener('astro:after-swap', setupMinimalSign);
+</script>

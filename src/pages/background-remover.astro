@@ -1,0 +1,67 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/Container.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import BackgroundRemoverTool from '../components/tools/BackgroundRemoverTool.astro';
+import { 
+  ArrowLeft,
+  Scissors, 
+  ChevronRight, 
+  Upload,
+  Sparkles,
+  Download
+} from 'lucide-astro';
+
+const tool = {
+  name: 'Background Remover',
+  description: 'Instantly remove backgrounds from images using AI. Works entirely locally in your browser for maximum privacy.',
+  icon: Scissors,
+};
+
+const ToolIcon = tool.icon;
+
+const steps = [
+  { title: 'Upload Image', description: 'Select a JPG, PNG, or WebP image.', icon: Upload },
+  { title: 'AI Processing', description: 'Our local AI model automatically detects and removes the background.', icon: Sparkles },
+  { title: 'Download PNG', description: 'Save your image with a transparent background.', icon: Download }
+];
+---
+
+<Layout title="Background Remover — Free AI Background Eraser Online" description={tool.description}>
+  <section class="bg-canvas border-b border-hairline py-4 text-ink">
+    <Container>
+      <nav class="flex items-center gap-xs text-xs font-mono font-medium text-mute uppercase tracking-wider mb-1">
+        <a href="/" class="hover:text-ink">Home</a>
+        <ChevronRight size={12} />
+        <span class="text-ink">Image AI</span>
+        <ChevronRight size={12} />
+        <span class="text-ink">{tool.name}</span>
+      </nav>
+      
+      <div class="flex min-w-0 flex-col gap-sm md:flex-row md:items-center">
+        <button onclick="history.back()" class="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-canvas hover:bg-canvas-soft transition-colors text-mute hover:text-ink shrink-0" title="Go Back">
+          <ArrowLeft size={20} />
+        </button>
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary shrink-0">
+          <ToolIcon size={20} />
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl font-bold tracking-tight md:text-2xl">{tool.name}</h1>
+          <p class="mt-0 text-sm text-body">{tool.description}</p>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <section class="py-10 bg-canvas-soft">
+    <Container size="full">
+      <BackgroundRemoverTool />
+    </Container>
+  </section>
+
+  <div class="bg-canvas">
+    <HowItWorks steps={steps} />
+    <RelatedTools currentToolId="/background-remover" categoryId="image-ai" />
+  </div>
+</Layout>

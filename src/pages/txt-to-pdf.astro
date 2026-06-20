@@ -1,0 +1,16 @@
+---
+import WorkspaceLayout from '../layouts/WorkspaceLayout.astro';
+import TxtToPdfTool from '../components/tools/TxtToPdfTool.astro';
+
+const toolTitle = "TXT to PDF Converter";
+const toolDescription = "Convert plain text files into professional PDF documents instantly.";
+---
+
+<WorkspaceLayout 
+  title={toolTitle} 
+  description={toolDescription}
+  activeToolId="/txt-to-pdf"
+  activeCategoryId="pdf-convert"
+>
+  <TxtToPdfTool />
+</WorkspaceLayout>

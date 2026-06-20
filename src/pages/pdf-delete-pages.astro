@@ -1,0 +1,16 @@
+---
+import WorkspaceLayout from '../layouts/WorkspaceLayout.astro';
+import PageManagerTool from '../components/tools/PageManagerTool.astro';
+
+const toolTitle = "Delete PDF Pages & Extract Pages";
+const toolDescription = "Easily remove unwanted pages or extract specific pages from your PDF documents online.";
+---
+
+<WorkspaceLayout 
+  title={toolTitle} 
+  description={toolDescription}
+  activeToolId="/pdf-delete-pages"
+  activeCategoryId="pdf-organize"
+>
+  <PageManagerTool mode="delete" />
+</WorkspaceLayout>

@@ -95,12 +95,12 @@ const categories = [
             <ChevronDown size={14} class="transition-transform duration-300" id="trigger-chevron" />
           </button>
 
-          <div id="quick-select-menu" class="absolute right-0 mt-xs w-64 origin-top-right rounded-xl border border-white/10 bg-zinc-900/90 backdrop-blur-xl shadow-2xl p-xs hidden animate-in fade-in zoom-in duration-200 z-50 overflow-hidden">
+          <div id="quick-select-menu" class="absolute right-0 mt-xs w-[90vw] max-w-[600px] origin-top-right rounded-xl border border-white/10 bg-zinc-900/90 backdrop-blur-xl shadow-2xl p-xs hidden animate-in fade-in zoom-in duration-200 z-50 overflow-hidden">
             <div class="px-md py-sm border-b border-white/5 mb-xs bg-white/5 text-left">
               <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-white/40">Jump to Category</span>
             </div>
             <div class="max-h-80 overflow-y-auto pr-1 custom-scrollbar">
-              <div class="space-y-px">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-px">
                 {categories.map(cat => (
                   <button class={`menu-item w-full flex items-center justify-between p-sm rounded-lg transition-colors ${cat.comingSoon ? 'opacity-50 cursor-default' : 'hover:bg-white/5 cursor-pointer'} ${cat.active ? 'active-menu' : ''}`} data-target-id={cat.id} data-suite-ids={JSON.stringify(cat.suiteIds || [])} disabled={cat.comingSoon}>
                     <div class="text-sm font-semibold text-white">{cat.name}</div>

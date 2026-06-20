@@ -13,17 +13,27 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
+    "@imgly/background-removal": "^1.7.0",
     "@tailwindcss/vite": "^4.3.0",
+    "@tensorflow/tfjs": "^4.11.0",
+    "@types/sortablejs": "^1.15.9",
     "astro": "^6.4.2",
     "astro-seo": "^1.1.0",
     "clsx": "^2.1.1",
+    "docx": "^9.7.1",
     "fabric": "^7.4.0",
+    "face-api.js": "^0.22.2",
+    "html2pdf.js": "^0.14.0",
     "jszip": "^3.10.1",
     "lucide-astro": "^0.556.0",
+    "mammoth": "^1.12.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.0.227",
+    "sortablejs": "^1.15.7",
     "tailwind-merge": "^3.6.0",
     "tailwindcss": "^4.3.0",
-    "tesseract.js": "^7.0.0"
+    "tesseract.js": "^7.0.0",
+    "upscaler": "^1.0.0",
+    "xlsx": "^0.18.5"
   }
 }

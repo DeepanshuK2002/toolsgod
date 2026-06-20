@@ -1,0 +1,136 @@
+---
+import FileUpload from '../FileUpload.astro';
+import { Eye, Shield, Zap, Download, ShieldCheck, FileText, Search, Sparkles, RotateCcw, Scissors, Pencil, ScanText } from 'lucide-astro';
+import { Image } from 'astro:assets';
+import logo from '../../assets/img/logo.png';
+import ocrIcon from '../../assets/img/pdf icons/highlight-pdf.svg';
+---
+
+<div id="workspace-container" class="workspace-shell max-w-[1400px] mx-auto text-ink group" data-file-loaded="false">
+  
+  <!-- Upload State -->
+  <div id="upload-state" class="flex grow flex-col items-center justify-center p-lg sm:pb-xl min-h-[500px]">
+    <div class="w-full max-w-7xl bg-white rounded-[40px] shadow-2xl border border-slate-100 ring-8 ring-red-50/50">
+       <FileUpload id="ocr-upload" multiple={false} accept=".pdf,.jpg,.jpeg,.png" width="max-w-full" />
+    </div>
+
+    <div class="flex flex-wrap items-center justify-center gap-x-12 gap-y-sm mt-xl text-slate-400">
+       <div class="flex items-center gap-xs text-sm font-bold uppercase tracking-widest">
+          <ShieldCheck size={20} class="text-red-600" />
+          <span>Private</span>
+       </div>
+       <div class="flex items-center gap-xs text-sm font-bold uppercase tracking-widest">
+          <Zap size={20} class="text-amber-500" />
+          <span>Fast</span>
+       </div>
+    </div>
+  </div>
+
+  <!-- OCR UI -->
+  <div id="ocr-ui" class="hidden flex-col grow">
+     <div class="flex flex-wrap items-center justify-between gap-md border-b border-hairline bg-canvas p-sm sticky top-0 z-20">
+        <div class="flex items-center gap-md">
+           <img src={ocrIcon.src} class="w-8 h-8" />
+           <span class="text-sm font-black text-slate-800 uppercase tracking-widest">OCR Workspace</span>
+        </div>
+        <div class="flex items-center gap-sm">
+           <button id="ocr-button" class="btn-primary btn-sm h-9 px-lg text-on-primary font-bold shadow-sm flex items-center gap-xs">
+              <Search size={16} /> Run OCR Engine
+           </button>
+           <button id="clear-file" class="text-xs text-slate-400 font-bold hover:text-red-600 ml-md">Change File</button>
+        </div>
+     </div>
+
+     <div class="p-xl bg-slate-50 min-h-[500px] flex flex-col items-center">
+        <div id="ocr-result-container" class="w-full max-w-4xl bg-white rounded-3xl border border-slate-100 shadow-2xl flex flex-col overflow-hidden min-h-[400px]">
+           <div class="p-md border-b border-slate-50 flex items-center justify-between bg-slate-50/30">
+              <span class="text-xs font-black text-slate-400 uppercase tracking-widest">Extracted Text</span>
+              <button id="download-txt" class="btn-sm bg-red-600 text-white rounded-xl px-lg font-bold flex items-center gap-xs shadow-md shadow-red-100">
+                 <Download size={14} /> Download .txt
+              </button>
+           </div>
+           <div id="extracted-text-preview" class="grow p-xl overflow-y-auto text-sm text-slate-700 leading-relaxed font-medium whitespace-pre-wrap selection:bg-red-100 scrollbar-thin">
+              <!-- Result here -->
+           </div>
+        </div>
+     </div>
+  </div>
+</div>
+
+<script>
+  import { createWorker } from 'tesseract.js';
+  import * as pdfjs from 'pdfjs-dist';
+
+  function setupMinimalOcr() {
+    pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+
+    const els = {
+      uploadInput: document.getElementById('ocr-upload') as HTMLInputElement,
+      uploadState: document.getElementById('upload-state'),
+      ocrUi: document.getElementById('ocr-ui'),
+      ocrButton: document.getElementById('ocr-button'),
+      clearBtn: document.getElementById('clear-file'),
+      textPreview: document.getElementById('extracted-text-preview'),
+      downloadBtn: document.getElementById('download-txt')
+    };
+
+    let file: File | null = null;
+    let extractedText = '';
+
+    function updateUI() {
+       if (!file) {
+          els.uploadState?.classList.remove('hidden');
+          els.ocrUi?.classList.add('hidden');
+          if (els.textPreview) els.textPreview.textContent = '';
+       } else {
+          els.uploadState?.classList.add('hidden');
+          els.ocrUi?.classList.remove('hidden');
+          els.ocrUi?.classList.add('flex');
+       }
+    }
+
+    els.uploadInput?.addEventListener('change', (e) => {
+       file = (e.target as HTMLInputElement).files?.[0] || null;
+       updateUI();
+    });
+
+    els.ocrButton?.addEventListener('click', async () => {
+       if (!file) return;
+       els.ocrButton!.innerHTML = 'Processing...';
+       try {
+          const worker = await createWorker('eng');
+          if (file.type.includes('pdf')) {
+             const buf = await file.arrayBuffer();
+             const pdf = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
+             extractedText = '';
+             for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const vp = page.getViewport({ scale: 2.0 });
+                const canvas = document.createElement('canvas');
+                canvas.width = vp.width; canvas.height = vp.height;
+                await page.render({ canvasContext: canvas.getContext('2d')!, viewport: vp }).promise;
+                const { data: { text } } = await worker.recognize(canvas);
+                extractedText += text + '\n\n';
+             }
+          } else {
+             const { data: { text } } = await worker.recognize(file);
+             extractedText = text;
+          }
+          if (els.textPreview) els.textPreview.textContent = extractedText;
+          await worker.terminate();
+       } catch (err) { alert(err); }
+       els.ocrButton!.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> Run OCR Engine';
+    });
+
+    els.downloadBtn?.addEventListener('click', () => {
+       if (!extractedText) return;
+       const blob = new Blob([extractedText], { type: 'text/plain' });
+       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'extracted.txt'; a.click();
+    });
+
+    els.clearBtn?.addEventListener('click', () => { file = null; extractedText = ''; updateUI(); });
+  }
+
+  setupMinimalOcr();
+  document.addEventListener('astro:after-swap', setupMinimalOcr);
+</script>

@@ -1,0 +1,449 @@
+---
+import FileUpload from '../FileUpload.astro';
+import { Palette, Shield, Zap, Download, ShieldCheck, Sparkles, SlidersHorizontal, Image as ImageIcon } from 'lucide-astro';
+---
+
+<div id="workspace-container" class="workspace-shell max-w-[1400px] mx-auto text-ink">
+  <!-- Upload State -->
+  <div id="upload-state" class="flex grow flex-col items-center justify-center p-lg sm:pb-xl min-h-[400px]">
+    <div class="w-full max-w-7xl bg-white rounded-[40px] shadow-2xl border border-slate-100 ring-8 ring-red-50/50">
+      <FileUpload id="filter-upload" multiple={false} accept=".jpg,.jpeg,.png,.webp" width="max-w-full" />
+    </div>
+    
+    <div class="mt-lg flex flex-col md:flex-row flex-wrap items-center justify-center gap-x-xl gap-y-sm">
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Shield size={16} class="shrink-0 text-success" />
+        <span>Local browser processing</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Sparkles size={16} class="shrink-0 text-warning" />
+        <span>Pro filter presets</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Palette size={16} class="shrink-0 text-link" />
+        <span>Instant preview</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Processing State -->
+  <div id="processing-state" class="hidden flex-col grow h-[calc(100vh-200px)] min-h-[600px]">
+    <div class="flex flex-col gap-sm border-b border-hairline bg-canvas-soft p-md sm:flex-row sm:items-center sm:justify-between shrink-0">
+      <span class="text-sm font-semibold text-ink flex items-center gap-xs">
+         <Palette size={16} class="text-primary" /> Filter Studio
+      </span>
+      <div class="flex gap-sm">
+         <button id="compare-btn" class="btn-secondary btn-sm h-8 px-md text-ink flex items-center gap-xs" title="Hold to see original">
+            <ImageIcon size={14} /> Compare
+         </button>
+         <button id="clear-filter-file" class="btn-secondary btn-sm h-8 px-md text-error hover:bg-error-soft">
+           Change Image
+         </button>
+      </div>
+    </div>
+    
+    <div class="flex flex-col lg:flex-row grow overflow-hidden">
+       <!-- Preview Area -->
+       <div class="grow bg-mute/5 flex flex-col items-center justify-center relative overflow-hidden checkerboard-bg p-4 lg:p-8">
+          <div class="relative max-w-full max-h-full shadow-level-4 flex items-center justify-center" id="canvas-container">
+             <!-- Original hidden, used for reference -->
+             <img id="orig-img" class="hidden" />
+             <canvas id="filter-canvas" class="max-w-full max-h-full object-contain transition-opacity duration-200"></canvas>
+          </div>
+       </div>
+
+       <!-- Controls Area -->
+       <div class="w-full lg:w-[350px] shrink-0 border-l border-hairline bg-canvas flex flex-col h-full overflow-hidden">
+          <div class="p-md border-b border-hairline bg-canvas-soft shrink-0">
+             <h4 class="text-xs font-bold text-mute uppercase tracking-widest mb-xs">Presets</h4>
+             <p class="text-[10px] text-body">Select a popular aesthetic</p>
+          </div>
+          
+          <div class="grow overflow-y-auto p-md custom-scrollbar space-y-md">
+             
+             <div class="grid grid-cols-2 gap-sm" id="preset-grid">
+                <!-- Presets injected via JS -->
+             </div>
+
+             <div class="pt-md border-t border-hairline mt-md">
+                <h4 class="text-xs font-bold text-mute uppercase tracking-widest mb-md flex items-center gap-xs"><SlidersHorizontal size={14}/> Fine Tune</h4>
+                
+                <div class="space-y-sm">
+                   <div class="flex flex-col gap-1">
+                      <div class="flex justify-between text-[10px] font-semibold uppercase text-mute"><span>Intensity</span> <span id="val-intensity">100%</span></div>
+                      <input type="range" id="filter-intensity" min="0" max="100" value="100" class="w-full" />
+                   </div>
+                   <div class="flex flex-col gap-1">
+                      <div class="flex justify-between text-[10px] font-semibold uppercase text-mute"><span>Brightness</span> <span id="val-bright">0</span></div>
+                      <input type="range" id="adj-bright" min="-100" max="100" value="0" class="w-full" />
+                   </div>
+                   <div class="flex flex-col gap-1">
+                      <div class="flex justify-between text-[10px] font-semibold uppercase text-mute"><span>Contrast</span> <span id="val-contrast">0</span></div>
+                      <input type="range" id="adj-contrast" min="-100" max="100" value="0" class="w-full" />
+                   </div>
+                   <div class="flex flex-col gap-1">
+                      <div class="flex justify-between text-[10px] font-semibold uppercase text-mute"><span>Saturation</span> <span id="val-saturation">0</span></div>
+                      <input type="range" id="adj-saturation" min="-100" max="100" value="0" class="w-full" />
+                   </div>
+                </div>
+             </div>
+
+          </div>
+
+          <div class="p-md border-t border-hairline bg-canvas shrink-0">
+             <button id="download-filter-btn" class="btn-primary w-full py-sm text-on-primary flex items-center justify-center gap-xs">
+               <Download size={16} /> Download
+             </button>
+          </div>
+       </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .checkerboard-bg {
+    background-color: #ffffff;
+    background-image: 
+      linear-gradient(45deg, #f0f0f0 25%, transparent 25%), 
+      linear-gradient(-45deg, #f0f0f0 25%, transparent 25%), 
+      linear-gradient(45deg, transparent 75%, #f0f0f0 75%), 
+      linear-gradient(-45deg, transparent 75%, #f0f0f0 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+  }
+  
+  .preset-btn {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1;
+    border-radius: 0.5rem;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  
+  .preset-btn.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.2);
+  }
+  
+  .preset-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  
+  .preset-label {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 4px 2px;
+    backdrop-filter: blur(4px);
+  }
+</style>
+
+<script>
+  function setupColorizerTool() {
+    const uploadInput = document.getElementById('filter-upload') as HTMLInputElement;
+    const uploadState = document.getElementById('upload-state');
+    const processingState = document.getElementById('processing-state');
+    const clearAll = document.getElementById('clear-filter-file');
+    
+    const origImg = document.getElementById('orig-img') as HTMLImageElement;
+    const canvas = document.getElementById('filter-canvas') as HTMLCanvasElement;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const presetGrid = document.getElementById('preset-grid');
+    const compareBtn = document.getElementById('compare-btn');
+    const downloadBtn = document.getElementById('download-filter-btn');
+
+    // Adjustments
+    const intensitySlider = document.getElementById('filter-intensity') as HTMLInputElement;
+    const brightSlider = document.getElementById('adj-bright') as HTMLInputElement;
+    const contrastSlider = document.getElementById('adj-contrast') as HTMLInputElement;
+    const satSlider = document.getElementById('adj-saturation') as HTMLInputElement;
+    
+    const valIntensity = document.getElementById('val-intensity');
+    const valBright = document.getElementById('val-bright');
+    const valContrast = document.getElementById('val-contrast');
+    const valSat = document.getElementById('val-saturation');
+
+    let currentFile: File | null = null;
+    let objectUrl: string | null = null;
+    let activeFilter = 'Normal';
+    let originalImageData: ImageData | null = null;
+
+    // Filter Definitions
+    const filters: Record<string, {
+       brightness?: number, 
+       contrast?: number, 
+       saturation?: number,
+       sepia?: number,
+       hue?: number,
+       blur?: number,
+       vignette?: number,
+       grain?: number,
+       tint?: [number, number, number, number] // r,g,b,a
+    }> = {
+      'Normal': {},
+      'Snapchat (Vibrant)': { brightness: 10, contrast: 15, saturation: 40 },
+      'Insta (Clarendon)': { brightness: 10, contrast: 20, saturation: 15, tint: [0, 150, 255, 0.15] },
+      'Insta (Juno)': { brightness: 15, contrast: 20, saturation: 30, tint: [0, 255, 150, 0.1] },
+      'Insta (Gingham)': { brightness: 5, contrast: -10, sepia: 10, tint: [255, 255, 255, 0.1] },
+      'Insta (Lark)': { brightness: 8, contrast: 20, saturation: 10, tint: [240, 200, 200, 0.1] },
+      'Cinematic (Teal/Orange)': { contrast: 25, saturation: -10, tint: [255, 100, 0, 0.15] },
+      'Lomo': { contrast: 50, saturation: 20, vignette: 0.6, tint: [30, 10, 5, 0.2] },
+      'Vintage (1970s)': { sepia: 60, contrast: -10, saturation: -20, grain: 15, vignette: 0.4 },
+      'Polaroid': { sepia: 30, contrast: 5, saturation: -10, tint: [255, 200, 150, 0.15], vignette: 0.5, grain: 10 },
+      'Film Grain': { grain: 25, contrast: 10, saturation: -10 },
+      'B&W (Classic)': { saturation: -100, contrast: 10 },
+      'B&W (Noir)': { saturation: -100, contrast: 30, vignette: 0.3 },
+      'B&W (High Contrast)': { saturation: -100, contrast: 50, brightness: 10 },
+      'Cyberpunk': { contrast: 30, saturation: 20, hue: 300, tint: [255, 0, 255, 0.1] },
+      'Neon Dreams': { contrast: 20, saturation: 50, hue: 320, tint: [0, 255, 255, 0.15] },
+      'Pastel': { brightness: 15, contrast: -15, saturation: -10, tint: [255, 200, 220, 0.15] },
+      'Faded': { brightness: 5, contrast: -25, saturation: -30 },
+      'Warm Sunset': { sepia: 40, brightness: 5, contrast: 10, tint: [255, 150, 0, 0.1] },
+      'Cool Morning': { brightness: 5, contrast: 15, tint: [0, 100, 255, 0.15] }
+    };
+
+    function updateUI() {
+      if (!currentFile) {
+        uploadState?.classList.remove('hidden');
+        uploadState?.classList.add('flex');
+        processingState?.classList.add('hidden');
+        processingState?.classList.remove('flex');
+      } else {
+        uploadState?.classList.add('hidden');
+        uploadState?.classList.remove('flex');
+        processingState?.classList.remove('hidden');
+        processingState?.classList.add('flex');
+        
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(currentFile);
+        
+        origImg.src = objectUrl;
+        origImg.onload = () => {
+           initCanvas();
+        };
+      }
+    }
+
+    function initCanvas() {
+      if (!ctx) return;
+      // Cap size for performance during editing
+      const MAX_RES = 1500;
+      let w = origImg.naturalWidth;
+      let h = origImg.naturalHeight;
+      
+      if (w > MAX_RES || h > MAX_RES) {
+        const ratio = Math.min(MAX_RES/w, MAX_RES/h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+      }
+      
+      canvas.width = w;
+      canvas.height = h;
+      
+      ctx.drawImage(origImg, 0, 0, w, h);
+      originalImageData = ctx.getImageData(0, 0, w, h);
+      applyFilter();
+      generatePresetThumbnails();
+    }
+
+    // A helper to generate small thumbnails for the UI presets
+    function generatePresetThumbnails() {
+       if (!presetGrid || !originalImageData) return;
+       presetGrid.innerHTML = '';
+       
+       const thumbCanvas = document.createElement('canvas');
+       thumbCanvas.width = 150;
+       thumbCanvas.height = 150;
+       const tCtx = thumbCanvas.getContext('2d');
+       if (!tCtx) return;
+
+       // Draw a square cropped version of original
+       const size = Math.min(origImg.naturalWidth, origImg.naturalHeight);
+       const sx = (origImg.naturalWidth - size) / 2;
+       const sy = (origImg.naturalHeight - size) / 2;
+       tCtx.drawImage(origImg, sx, sy, size, size, 0, 0, 150, 150);
+       const baseImgUrl = thumbCanvas.toDataURL(); // We just use CSS filters for thumbnails to be fast
+
+       Object.keys(filters).forEach(name => {
+          const btn = document.createElement('button');
+          btn.className = `preset-btn ${activeFilter === name ? 'active' : ''}`;
+          
+          const img = document.createElement('img');
+          img.src = baseImgUrl;
+          
+          // Fast CSS approximation for thumbnails
+          const f = filters[name];
+          let css = '';
+          if (f.brightness) css += `brightness(${100 + f.brightness}%) `;
+          if (f.contrast) css += `contrast(${100 + f.contrast}%) `;
+          if (f.saturation) css += `saturate(${100 + f.saturation}%) `;
+          if (f.sepia) css += `sepia(${f.sepia}%) `;
+          if (f.hue) css += `hue-rotate(${f.hue}deg) `;
+          img.style.filter = css;
+          
+          const label = document.createElement('div');
+          label.className = 'preset-label';
+          label.textContent = name;
+          
+          btn.appendChild(img);
+          btn.appendChild(label);
+          
+          btn.onclick = () => {
+             activeFilter = name;
+             
+             // Reset sliders
+             intensitySlider.value = "100";
+             brightSlider.value = "0";
+             contrastSlider.value = "0";
+             satSlider.value = "0";
+             updateSliderLabels();
+
+             document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+             btn.classList.add('active');
+             applyFilter();
+          };
+          
+          presetGrid.appendChild(btn);
+       });
+    }
+
+    function updateSliderLabels() {
+       if (valIntensity) valIntensity.textContent = `${intensitySlider.value}%`;
+       if (valBright) valBright.textContent = brightSlider.value;
+       if (valContrast) valContrast.textContent = contrastSlider.value;
+       if (valSat) valSat.textContent = satSlider.value;
+    }
+
+    function applyFilter() {
+       if (!ctx || !originalImageData) return;
+       
+       const w = canvas.width;
+       const h = canvas.height;
+       
+       // 1. Draw Original
+       ctx.putImageData(originalImageData, 0, 0);
+       
+       const base = filters[activeFilter];
+       const intensity = parseInt(intensitySlider.value) / 100;
+       
+       // Manual adjustments
+       const mBright = parseInt(brightSlider.value);
+       const mCont = parseInt(contrastSlider.value);
+       const mSat = parseInt(satSlider.value);
+
+       // Calculate final values blending preset with manual overrides
+       const fBright = ((base.brightness || 0) * intensity) + mBright;
+       const fCont = ((base.contrast || 0) * intensity) + mCont;
+       const fSat = ((base.saturation || 0) * intensity) + mSat;
+       const fSepia = (base.sepia || 0) * intensity;
+       const fHue = (base.hue || 0) * intensity;
+
+       // 2. Apply CSS Filters for core adjustments
+       let filterString = '';
+       if (fBright !== 0) filterString += `brightness(${100 + fBright}%) `;
+       if (fCont !== 0) filterString += `contrast(${100 + fCont}%) `;
+       if (fSat !== 0) filterString += `saturate(${100 + fSat}%) `;
+       if (fSepia !== 0) filterString += `sepia(${fSepia}%) `;
+       if (fHue !== 0) filterString += `hue-rotate(${fHue}deg) `;
+
+       if (filterString) {
+          ctx.filter = filterString;
+          // Draw over itself to apply filter
+          ctx.drawImage(canvas, 0, 0);
+          ctx.filter = 'none'; // reset
+       }
+
+       // 3. Apply Tint (Color overlay)
+       if (base.tint && intensity > 0) {
+          ctx.globalCompositeOperation = 'overlay';
+          ctx.fillStyle = `rgba(${base.tint[0]}, ${base.tint[1]}, ${base.tint[2]}, ${base.tint[3] * intensity})`;
+          ctx.fillRect(0, 0, w, h);
+          ctx.globalCompositeOperation = 'source-over';
+       }
+
+       // 4. Apply Vignette
+       if (base.vignette && intensity > 0) {
+          const grad = ctx.createRadialGradient(w/2, h/2, 0, w/2, h/2, Math.max(w,h) / 2);
+          grad.addColorStop(0.5, 'rgba(0,0,0,0)');
+          grad.addColorStop(1, `rgba(0,0,0,${base.vignette * intensity})`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+       }
+
+       // 5. Apply Grain (Pixel manipulation)
+       if (base.grain && intensity > 0) {
+          const idata = ctx.getImageData(0, 0, w, h);
+          const data = idata.data;
+          const noiseAmount = base.grain * intensity;
+          
+          for (let i = 0; i < data.length; i += 4) {
+             const noise = (Math.random() - 0.5) * noiseAmount;
+             data[i] = Math.min(255, Math.max(0, data[i] + noise));
+             data[i+1] = Math.min(255, Math.max(0, data[i+1] + noise));
+             data[i+2] = Math.min(255, Math.max(0, data[i+2] + noise));
+          }
+          ctx.putImageData(idata, 0, 0);
+       }
+    }
+
+    // Events
+    uploadInput?.addEventListener('change', (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        currentFile = file;
+        activeFilter = 'Normal';
+        updateUI();
+      }
+    });
+
+    clearAll?.addEventListener('click', () => {
+      currentFile = null;
+      updateUI();
+    });
+
+    [intensitySlider, brightSlider, contrastSlider, satSlider].forEach(slider => {
+       slider?.addEventListener('input', () => {
+          updateSliderLabels();
+          applyFilter();
+       });
+    });
+
+    // Compare functionality (Show original while holding down)
+    compareBtn?.addEventListener('mousedown', () => {
+       if (!ctx || !originalImageData) return;
+       ctx.putImageData(originalImageData, 0, 0);
+    });
+    compareBtn?.addEventListener('mouseup', applyFilter);
+    compareBtn?.addEventListener('mouseleave', applyFilter);
+    compareBtn?.addEventListener('touchstart', (e) => { e.preventDefault(); if(ctx && originalImageData) ctx.putImageData(originalImageData, 0, 0); });
+    compareBtn?.addEventListener('touchend', applyFilter);
+
+
+    downloadBtn?.addEventListener('click', () => {
+      if (!currentFile || !canvas) return;
+      
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = currentFile!.name.replace(/\.[^/.]+$/, "") + '-filtered.png';
+        a.click();
+        URL.revokeObjectURL(url);
+      }, 'image/png', 1.0);
+    });
+  }
+
+  setupColorizerTool();
+  document.addEventListener('astro:after-swap', setupColorizerTool);
+</script>

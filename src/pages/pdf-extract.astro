@@ -1,0 +1,16 @@
+---
+import WorkspaceLayout from '../layouts/WorkspaceLayout.astro';
+import PageManagerTool from '../components/tools/PageManagerTool.astro';
+
+const toolTitle = "Extract PDF Pages";
+const toolDescription = "Select and extract specific pages from your PDF into a new document.";
+---
+
+<WorkspaceLayout 
+  title={toolTitle} 
+  description={toolDescription}
+  activeToolId="/pdf-extract"
+  activeCategoryId="pdf-organize"
+>
+  <PageManagerTool mode="extract" />
+</WorkspaceLayout>

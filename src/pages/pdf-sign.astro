@@ -1,0 +1,16 @@
+---
+import WorkspaceLayout from '../layouts/WorkspaceLayout.astro';
+import SignTool from '../components/tools/SignTool.astro';
+
+const toolTitle = "Electronic Signature for PDF";
+const toolDescription = "Sign your PDF documents securely with your own signature or a drawn one. 100% free and private.";
+---
+
+<WorkspaceLayout 
+  title={toolTitle} 
+  description={toolDescription}
+  activeToolId="/pdf-sign"
+  activeCategoryId="pdf-edit"
+>
+  <SignTool />
+</WorkspaceLayout>

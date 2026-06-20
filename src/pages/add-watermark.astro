@@ -41,13 +41,13 @@ const watermarkSteps = [
       </nav>
       
       <div class="flex min-w-0 flex-col gap-sm md:flex-row md:items-center">
-        <a 
-          href="/tools" 
+        <button 
+          onclick="history.back()" 
           class="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-canvas hover:bg-canvas-soft transition-colors text-mute hover:text-ink shrink-0"
-          title="Back to Tools"
+          title="Go Back"
         >
           <ArrowLeft size={20} />
-        </a>
+        </button>
         <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary shrink-0">
           <ToolIcon size={20} />
         </div>

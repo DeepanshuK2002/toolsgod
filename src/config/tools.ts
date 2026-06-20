@@ -107,15 +107,15 @@ export const toolCategories = [
     id: 'pdf-convert',
     icon: RefreshCw,
     tools: [
-      { title: 'PDF Converter', description: 'Convert files to and from PDF.', href: '#', icon: RefreshCw, comingSoon: true },
-      { title: 'Word to PDF', description: 'Convert Word docs to PDF.', href: '#', icon: FileText, comingSoon: true },
-      { title: 'Excel to PDF', description: 'Convert Excel to PDF.', href: '#', icon: Table, comingSoon: true },
-      { title: 'PPT to PDF', description: 'Convert PowerPoint to PDF.', href: '#', icon: Presentation, comingSoon: true },
-      { title: 'JPG to PDF', description: 'Convert JPG to PDF.', href: '#', icon: FileImage, comingSoon: true },
-      { title: 'PDF to Word', description: 'Convert PDF to Word.', href: '#', icon: FileText, comingSoon: true },
-      { title: 'PDF to Excel', description: 'Convert PDF to Excel.', href: '#', icon: Table, comingSoon: true },
-      { title: 'PDF to PPT', description: 'Convert PDF to PowerPoint.', href: '#', icon: Presentation, comingSoon: true },
-      { title: 'PDF to JPG', description: 'Convert PDF to JPG.', href: '/pdf-to-jpg', icon: FileImage },
+      { title: 'Word to PDF', description: 'Convert Word docs to PDF.', href: '/word-to-pdf', icon: '/src/assets/img/pdf icons/wordtopdf.svg' },
+      { title: 'Excel to PDF', description: 'Convert Excel to PDF.', href: '/excel-to-pdf', icon: '/src/assets/img/pdf icons/ExceltoPdf.svg' },
+      { title: 'PPT to PDF', description: 'Convert PowerPoint to PDF.', href: '/ppt-to-pdf', icon: '/src/assets/img/pdf icons/ppttopdf.svg' },
+      { title: 'JPG to PDF', description: 'Convert JPG to PDF.', href: '/jpg-to-pdf', icon: '/src/assets/img/pdf icons/jpgtopdf.svg' },
+      { title: 'PNG to PDF', description: 'Convert PNG to PDF.', href: '/png-to-pdf', icon: '/src/assets/img/pdf icons/pngtopdf.svg' },
+      { title: 'HEIC to PDF', description: 'Convert HEIC to PDF.', href: '/heic-to-pdf', icon: '/src/assets/img/pdf icons/HEICtoPDF.svg' },
+      { title: 'TXT to PDF', description: 'Convert TXT to PDF.', href: '/txt-to-pdf', icon: '/src/assets/img/pdf icons/txttopdf.svg' },
+      { title: 'PDF to Word', description: 'Convert PDF to Word.', href: '/pdf-to-word', icon: '/src/assets/img/pdf icons/pdftoword.svg' },
+      { title: 'PDF to JPG', description: 'Convert PDF to JPG.', href: '/pdf-to-jpg', icon: '/src/assets/img/pdf icons/pdftojpg.svg' },
     ]
   },
   {
@@ -123,22 +123,13 @@ export const toolCategories = [
     id: 'pdf-edit',
     icon: Pencil,
     tools: [
-      { title: 'PDF Reader', description: 'View and read PDF files online.', href: '/pdf-reader', icon: FileText },
-      { title: 'PDF Editor', description: 'Edit PDF text and images.', href: '/pdf-editor', icon: Pencil },
-      { title: 'PDF Watermark', description: 'Add watermark to PDF.', href: '/add-watermark', icon: Type },
-      { title: 'PDF Page Numbering', description: 'Add numbers to pages.', href: '#', icon: Hash, comingSoon: true },
-      { title: 'PDF Rotate', description: 'Rotate PDF pages.', href: '#', icon: RotateCw, comingSoon: true },
-      { title: 'PDF OCR', description: 'Make PDF text searchable.', href: '#', icon: Eye, comingSoon: true },
-    ]
-  },
-  {
-    name: 'PDF Security',
-    id: 'pdf-security',
-    icon: Lock,
-    tools: [
-      { title: 'PDF Protect', description: 'Encrypt with password.', href: '#', icon: Lock, comingSoon: true },
-      { title: 'PDF Unlock', description: 'Remove password.', href: '#', icon: Unlock, comingSoon: true },
-      { title: 'PDF Sign', description: 'Sign PDF documents.', href: '#', icon: FileSignature, comingSoon: true },
+      { title: 'PDF Editor', description: 'Edit PDF text and images.', href: '/pdf-editor', icon: '/src/assets/img/pdf icons/edit-pdf.svg' },
+      { title: 'PDF OCR', description: 'Make PDF text searchable.', href: '/pdf-ocr', icon: '/src/assets/img/pdf icons/highlight-pdf.svg' },
+      { title: 'PDF Sign', description: 'Sign PDF documents.', href: '/pdf-sign', icon: '/src/assets/img/pdf icons/signpdf.svg' },
+      { title: 'Fill out PDF', description: 'Fill PDF forms online.', href: '/pdf-fill', icon: '/src/assets/img/pdf icons/filloutpdf.svg' },
+      { title: 'PDF Watermark', description: 'Add watermark to PDF.', href: '/add-watermark', icon: '/src/assets/img/pdf icons/annotate-pdf.svg' },
+      { title: 'PDF Page Numbering', description: 'Add numbers to pages.', href: '/pdf-numbering', icon: '/src/assets/img/pdf icons/annotate-pdf.svg' },
+      { title: 'PDF Rotate', description: 'Rotate PDF pages.', href: '/pdf-rotate', icon: '/src/assets/img/pdf icons/rotatepdf.svg' },
     ]
   },
   {
@@ -146,10 +137,12 @@ export const toolCategories = [
     id: 'pdf-organize',
     icon: LayoutGrid,
     tools: [
-      { title: 'PDF Merger', description: 'Combine multiple PDFs.', href: '/merge-pdf', icon: Combine },
-      { title: 'PDF Splitter', description: 'Separate PDF pages.', href: '/split-pdf', icon: Scissors },
-      { title: 'PDF Compressor', description: 'Reduce PDF file size.', href: '/compress-pdf', icon: Zap },
-      { title: 'PDF Organize', description: 'Reorder pages.', href: '#', icon: LayoutGrid, comingSoon: true },
+      { title: 'PDF Merger', description: 'Combine multiple PDFs.', href: '/merge-pdf', icon: '/src/assets/img/pdf icons/merge-pdf.svg' },
+      { title: 'PDF Splitter', description: 'Separate PDF pages.', href: '/split-pdf', icon: '/src/assets/img/pdf icons/split-pdf.svg' },
+      { title: 'Delete PDF Pages', description: 'Remove pages from PDF.', href: '/pdf-delete-pages', icon: '/src/assets/img/pdf icons/deletepdfpages.svg' },
+      { title: 'Extract PDF', description: 'Extract specific pages.', href: '/pdf-extract', icon: '/src/assets/img/pdf icons/extractpdf.svg' },
+      { title: 'PDF Organize', description: 'Reorder pages.', href: '/pdf-organize', icon: '/src/assets/img/pdf icons/addpagestopdf.svg' },
+      { title: 'PDF Compressor', description: 'Reduce PDF file size.', href: '/compress-pdf', icon: '/src/assets/img/pdf icons/compress-pdf.svg' },
     ]
   },
 
@@ -171,11 +164,11 @@ export const toolCategories = [
     id: 'image-ai',
     icon: Sparkles,
     tools: [
-      { title: 'Background Remover', description: 'Remove background using AI.', href: '#', icon: Scissors, comingSoon: true },
-      { title: 'Image Upscaler', description: 'Increase image resolution.', href: '#', icon: Maximize, comingSoon: true },
+      { title: 'Background Remover', description: 'Remove background using AI.', href: '/background-remover', icon: Scissors },
+      { title: 'Image Upscaler', description: 'Increase image resolution.', href: '/image-upscaler', icon: Maximize },
       { title: 'AI Image Generator', description: 'Generate images from text.', href: '#', icon: Cpu, comingSoon: true },
-      { title: 'Image Colorizer', description: 'Add color to B&W images.', href: '#', icon: Palette, comingSoon: true },
-      { title: 'Face Swap', description: 'Swap faces in photos.', href: '#', icon: Smile, comingSoon: true },
+      { title: 'Image Filters', description: 'Snapchat & Insta styles.', href: '/image-colorizer', icon: Palette },
+      { title: 'Face Swap', description: 'Swap faces in photos.', href: '/face-swap', icon: Smile },
       { title: 'AI Headshot', description: 'Create pro headshots.', href: '#', icon: Monitor, comingSoon: true },
     ]
   },
@@ -184,9 +177,9 @@ export const toolCategories = [
     id: 'image-utils',
     icon: Wrench,
     tools: [
-      { title: 'Image Watermark', description: 'Protect your images.', href: '#', icon: Type, comingSoon: true },
-      { title: 'Screenshot Tools', description: 'Capture your screen.', href: '#', icon: Laptop, comingSoon: true },
-      { title: 'Image to Text', description: 'Extract text from image.', href: '#', icon: FileSearch, comingSoon: true },
+      { title: 'Image Watermark', description: 'Protect your images.', href: '/image-watermark', icon: Type },
+      { title: 'Screenshot Tools', description: 'Capture your screen.', href: '/screenshot', icon: Laptop },
+      { title: 'Image to Text', description: 'Extract text from image.', href: '/image-to-text', icon: FileSearch },
     ]
   },
 

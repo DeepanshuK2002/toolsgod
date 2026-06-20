@@ -1,0 +1,163 @@
+---
+import FileUpload from '../FileUpload.astro';
+import { FileImage, Shield, Zap, Download, ShieldCheck, FileText, Plus, RotateCcw } from 'lucide-astro';
+import { Image } from 'astro:assets';
+import logo from '../../assets/img/logo.png';
+---
+
+<div id="heic-workspace" class="fixed inset-0 flex flex-col bg-[#f8fafc] text-slate-900 overflow-hidden font-sans group" data-file-loaded="false">
+  
+  <!-- Upload State -->
+  <div id="upload-state" class="absolute inset-0 z-50 flex flex-col bg-white transition-all duration-500 overflow-y-auto pt-24">
+    <div class="w-full flex flex-col items-center justify-start min-h-full px-xl space-y-2xl">
+       
+       <div class="w-full px-xl max-w-7xl mx-auto">
+          <div class="w-full bg-white rounded-[40px] shadow-[0_32px_64px_-12px_rgba(220,38,38,0.1)] border border-slate-100 ring-12 ring-red-50/50">
+             <FileUpload id="heic-upload" multiple={true} accept=".heic" width="max-w-full" />
+          </div>
+       </div>
+
+       <div class="flex flex-wrap items-center justify-center gap-x-32 gap-y-xl pt-xl w-full">
+          <div class="flex items-center gap-md text-left group/badge">
+             <div class="text-red-600 transition-transform group-hover/badge:scale-110 drop-shadow-sm"><ShieldCheck size={36} /></div>
+             <div>
+                <div class="text-sm font-black text-slate-800 uppercase tracking-tighter">Secure</div>
+                <div class="text-xs text-slate-400 font-bold uppercase tracking-widest leading-none mt-1">Local Processing</div>
+             </div>
+          </div>
+          <div class="flex items-center gap-md text-left group/badge">
+             <div class="text-amber-500 transition-transform group-hover/badge:scale-110 drop-shadow-sm"><Zap size={36} /></div>
+             <div>
+                <div class="text-sm font-black text-slate-800 uppercase tracking-tighter">Fast</div>
+                <div class="text-xs text-slate-400 font-bold uppercase tracking-widest leading-none mt-1">Instant Convert</div>
+             </div>
+          </div>
+          <div class="flex items-center gap-md text-left group/badge">
+             <div class="text-red-500 transition-transform group-hover/badge:scale-110 drop-shadow-sm"><FileText size={36} /></div>
+             <div>
+                <div class="text-sm font-black text-slate-800 uppercase tracking-tighter">Pro Quality</div>
+                <div class="text-xs text-slate-400 font-bold uppercase tracking-widest leading-none mt-1">High-Res PDF</div>
+             </div>
+          </div>
+       </div>
+
+    </div>
+  </div>
+
+  <!-- Processing UI -->
+  <header class="h-14 border-b border-slate-200 bg-white flex items-center justify-between px-md shrink-0 z-40">
+     <a href="/" class="flex items-center gap-xs group">
+        <Image src={logo} alt="Logo" class="w-8 h-8 object-contain" />
+        <span class="font-black text-xl tracking-tighter text-slate-800 uppercase">TOOLS<span class="text-red-600">GOD</span></span>
+     </a>
+     <button id="clear-files" class="btn-sm bg-slate-100 text-slate-600 hover:text-red-600 rounded-xl px-lg font-bold">Change Files</button>
+  </header>
+
+  <main class="grow flex flex-col items-center justify-center p-xl overflow-y-auto">
+     <div id="preview-container" class="w-full max-w-7xl grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-md mb-2xl"></div>
+     
+     <div id="action-bar" class="w-full max-w-2xl bg-white rounded-3xl border border-slate-100 shadow-2xl p-lg flex flex-col items-center gap-md">
+        <h2 class="text-lg font-black text-slate-800 uppercase tracking-tight">Ready to Convert</h2>
+        <button id="convert-btn" class="w-full bg-red-600 text-white rounded-2xl py-4 font-black uppercase tracking-widest shadow-lg shadow-red-100 hover:bg-red-700 transition-all flex items-center justify-center gap-md">
+           <Zap size={20} /> Convert to PDF
+        </button>
+     </div>
+
+     <div id="success-state" class="hidden w-full max-w-2xl bg-white rounded-[40px] border border-slate-100 shadow-2xl p-2xl text-center space-y-xl animate-slide">
+        <div class="w-20 h-20 bg-emerald-50 text-emerald-600 rounded-3xl flex items-center justify-center mx-auto"><ShieldCheck size={40} /></div>
+        <div class="space-y-sm">
+           <h2 class="text-3xl font-black text-slate-900 uppercase tracking-tight">Conversion Complete!</h2>
+           <p class="text-slate-500 font-medium">Your HEIC images are now combined into a high-quality PDF.</p>
+        </div>
+        <button id="download-btn" class="w-full bg-red-600 text-white rounded-2xl py-4 font-black uppercase tracking-widest shadow-lg shadow-red-100 hover:bg-red-700 transition-all flex items-center justify-center gap-md">
+           <Download size={20} /> Download PDF
+        </button>
+        <button id="reset-btn" class="text-xs font-black text-slate-400 uppercase tracking-widest hover:text-red-600 flex items-center justify-center gap-xs mx-auto">
+           <RotateCcw size={14} /> Start Over
+        </button>
+     </div>
+  </main>
+</div>
+
+<script>
+  import { PDFDocument } from 'pdf-lib';
+  import heic2any from 'heic2any';
+
+  function setupHeicToPdf() {
+    const uploadInput = document.getElementById('heic-upload') as HTMLInputElement;
+    const uploadState = document.getElementById('upload-state');
+    const previewContainer = document.getElementById('preview-container');
+    const convertBtn = document.getElementById('convert-btn');
+    const successState = document.getElementById('success-state');
+    const actionBar = document.getElementById('action-bar');
+    const downloadBtn = document.getElementById('download-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const clearBtn = document.getElementById('clear-files');
+
+    let files: File[] = [];
+    let pdfBlob: Blob | null = null;
+
+    function updateUI() {
+       if (files.length === 0) {
+          uploadState?.classList.remove('opacity-0', 'pointer-events-none');
+          actionBar?.classList.add('hidden');
+          successState?.classList.add('hidden');
+       } else if (!pdfBlob) {
+          uploadState?.classList.add('opacity-0', 'pointer-events-none');
+          actionBar?.classList.remove('hidden');
+          successState?.classList.add('hidden');
+          renderPreviews();
+       } else {
+          actionBar?.classList.add('hidden');
+          successState?.classList.remove('hidden');
+       }
+    }
+
+    function renderPreviews() {
+       if (!previewContainer) return;
+       previewContainer.innerHTML = '';
+       files.forEach((f, i) => {
+          const div = document.createElement('div');
+          div.className = 'aspect-[3/4] bg-slate-100 rounded-2xl border border-slate-200 flex items-center justify-center text-[10px] font-black text-slate-400 uppercase text-center p-sm';
+          div.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mb-xs"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><circle cx="10" cy="12" r="2"/><path d="m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22"/></svg><br/>${f.name}`;
+          previewContainer.appendChild(div);
+       });
+    }
+
+    uploadInput?.addEventListener('change', (e) => {
+       files = Array.from((e.target as HTMLInputElement).files || []);
+       updateUI();
+    });
+
+    convertBtn?.addEventListener('click', async () => {
+       convertBtn.innerHTML = '<span class=\"animate-spin\">◌</span> Converting...';
+       convertBtn.setAttribute('disabled', 'true');
+       try {
+          const pdfDoc = await PDFDocument.create();
+          for (const file of files) {
+             const blob = await heic2any({ blob: file, toType: 'image/jpeg' });
+             const arrayBuffer = await (blob as Blob).arrayBuffer();
+             const img = await pdfDoc.embedJpg(arrayBuffer);
+             const page = pdfDoc.addPage([img.width, img.height]);
+             page.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
+          }
+          const bytes = await pdfDoc.save();
+          pdfBlob = new Blob([bytes], { type: 'application/pdf' });
+          updateUI();
+       } catch (err) { alert('Conversion failed: ' + err); }
+       convertBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg> Convert to PDF';
+       convertBtn.removeAttribute('disabled');
+    });
+
+    downloadBtn?.addEventListener('click', () => {
+       if (!pdfBlob) return;
+       const a = document.createElement('a'); a.href = URL.createObjectURL(pdfBlob); a.download = 'converted.pdf'; a.click();
+    });
+
+    resetBtn?.addEventListener('click', () => { files = []; pdfBlob = null; updateUI(); });
+    clearBtn?.addEventListener('click', () => { files = []; pdfBlob = null; updateUI(); });
+  }
+
+  setupHeicToPdf();
+  document.addEventListener('astro:after-swap', setupHeicToPdf);
+</script>

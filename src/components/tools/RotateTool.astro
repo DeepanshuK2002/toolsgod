@@ -1,0 +1,202 @@
+---
+import FileUpload from '../FileUpload.astro';
+import { RotateCw, Shield, Zap, Download, ShieldCheck, FileText, Plus, RotateCcw, Pencil, ScanText } from 'lucide-astro';
+import { Image } from 'astro:assets';
+import logo from '../../assets/img/logo.png';
+import rotateIcon from '../../assets/img/pdf icons/rotatepdf.svg';
+---
+
+<div id="rotate-workspace" class="fixed inset-0 flex flex-col bg-[#f8fafc] text-slate-900 overflow-hidden font-sans group" data-file-loaded="false">
+  
+  <!-- Upload State -->
+  <div id="upload-state" class="absolute inset-0 z-50 flex flex-col bg-white transition-all duration-500 overflow-y-auto pt-24">
+    <div class="w-full flex flex-col items-center justify-start min-h-full px-xl space-y-2xl">
+       <div class="inline-flex p-md bg-red-50 rounded-2xl text-red-600 animate-bounce">
+          <Image src={logo} alt="ToolsGod" class="w-14 h-14 object-contain" />
+       </div>
+
+       <div class="space-y-md text-center">
+          <h1 class="text-5xl font-extrabold tracking-tighter text-slate-900 sm:text-9xl leading-tight text-balance">
+             PDF <span class="text-transparent bg-clip-text bg-gradient-to-r from-red-600 to-orange-500">Page Rotate</span>
+          </h1>
+          <p class="text-2xl text-slate-500 w-full max-w-none px-xl mx-auto font-medium leading-relaxed">
+             Permanently rotate PDF pages clockwise or counter-clockwise. 100% Private.
+          </p>
+       </div>
+       
+       <div class="w-full px-xl max-w-7xl mx-auto">
+          <div class="w-full bg-white rounded-[40px] shadow-[0_32px_64px_-12px_rgba(220,38,38,0.1)] border border-slate-100 ring-12 ring-red-50/50">
+             <FileUpload id="pdf-upload" multiple={false} accept=".pdf" width="max-w-full" />
+          </div>
+       </div>
+
+       <div class="flex flex-wrap items-center justify-center gap-x-32 gap-y-xl pt-xl w-full">
+          <div class="flex items-center gap-md text-left group/badge">
+             <div class="text-red-600 transition-transform group-hover/badge:scale-110 drop-shadow-sm">
+                <img src={rotateIcon.src} class="w-9 h-9" />
+             </div>
+             <div>
+                <div class="text-sm font-black text-slate-800 uppercase tracking-tighter">Precision</div>
+                <div class="text-xs text-slate-400 font-bold uppercase tracking-widest leading-none mt-1">Single or All</div>
+             </div>
+          </div>
+          <div class="flex items-center gap-md text-left group/badge">
+             <div class="text-amber-500 transition-transform group-hover/badge:scale-110 drop-shadow-sm"><Zap size={36} /></div>
+             <div>
+                <div class="text-sm font-black text-slate-800 uppercase tracking-tighter">Instant</div>
+                <div class="text-xs text-slate-400 font-bold uppercase tracking-widest leading-none mt-1">Live Preview</div>
+             </div>
+          </div>
+          <div class="flex items-center gap-md text-left group/badge">
+             <div class="text-red-500 transition-transform group-hover/badge:scale-110 drop-shadow-sm"><ShieldCheck size={36} /></div>
+             <div>
+                <div class="text-sm font-black text-slate-800 uppercase tracking-tighter">Safe</div>
+                <div class="text-xs text-slate-400 font-bold uppercase tracking-widest leading-none mt-1">No Cloud Save</div>
+             </div>
+          </div>
+       </div>
+
+       <div class="w-full max-w-7xl mt-auto pt-32 pb-24 space-y-xl mx-auto px-md">
+          <div class="flex items-center gap-md opacity-40">
+             <div class="h-px grow bg-slate-200"></div>
+             <h2 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em] whitespace-nowrap">Explore Related Utilities</h2>
+             <div class="h-px grow bg-slate-200"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-xl">
+             <a href="/studio/merge-pdf" class="p-lg bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group/card">
+                <div class="w-12 h-12 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center mb-md group-hover/card:scale-110 transition-transform"><Plus size={24} /></div>
+                <div class="text-sm font-black text-slate-800 uppercase tracking-tighter mb-xs text-left">Merge PDF</div>
+                <p class="text-xs text-slate-400 font-bold uppercase tracking-widest text-left">Combine multiple files</p>
+             </a>
+             <a href="/studio/pdf-editor" class="p-lg bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group/card">
+                <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mb-md group-hover/card:scale-110 transition-transform"><Pencil size={24} /></div>
+                <div class="text-sm font-black text-slate-800 uppercase tracking-tighter mb-xs text-left">PDF Editor</div>
+                <p class="text-xs text-slate-400 font-bold uppercase tracking-widest text-left">Full editing suite</p>
+             </a>
+             <a href="/studio/pdf-ocr" class="p-lg bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all group/card">
+                <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-md group-hover/card:scale-110 transition-transform"><ScanText size={24} /></div>
+                <div class="text-sm font-black text-slate-800 uppercase tracking-tighter mb-xs text-left">AI OCR</div>
+                <p class="text-xs text-slate-400 font-bold uppercase tracking-widest text-left">Turn images to text</p>
+             </a>
+          </div>
+       </div>
+    </div>
+  </div>
+
+  <!-- Workspace UI -->
+  <header class="h-14 border-b border-slate-200 bg-white flex items-center justify-between px-md shrink-0 z-40">
+     <a href="/" class="flex items-center gap-xs group">
+        <Image src={logo} alt="Logo" class="w-8 h-8 object-contain" />
+        <span class="font-black text-xl tracking-tighter text-slate-800 uppercase">TOOLS<span class="text-red-600">GOD</span></span>
+     </a>
+     <div class="flex items-center gap-sm">
+        <button id="save-btn" class="btn-sm bg-red-600 text-white rounded-xl px-lg py-2 flex items-center gap-xs hover:bg-red-700 shadow-lg shadow-red-200 transition-all font-bold">
+           <Download size={16} /> Save Rotated PDF
+        </button>
+        <button id="clear-file" class="text-xs font-black text-slate-400 uppercase tracking-widest hover:text-red-600 ml-md">Change File</button>
+     </div>
+  </header>
+
+  <main class="grow flex flex-col bg-slate-50 overflow-y-auto p-xl">
+     <div class="w-full max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-lg" id="pages-grid">
+     </div>
+  </main>
+</div>
+
+<script>
+  import * as pdfjs from 'pdfjs-dist';
+  import { PDFDocument, degrees } from 'pdf-lib';
+
+  function setupRotateTool() {
+    pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+
+    const els = {
+       uploadInput: document.getElementById('pdf-upload') as HTMLInputElement,
+       uploadState: document.getElementById('upload-state'),
+       saveBtn: document.getElementById('save-btn'),
+       pagesGrid: document.getElementById('pages-grid'),
+       clearBtn: document.getElementById('clear-file')
+    };
+
+    let file: File | null = null;
+    let pdfData: Uint8Array | null = null;
+    let pdfDoc: any = null;
+    let rotations: Record<number, number> = {};
+
+    async function updateUI() {
+       if (!file) {
+          els.uploadState?.classList.remove('opacity-0', 'pointer-events-none');
+          if (els.pagesGrid) els.pagesGrid.innerHTML = '';
+       } else {
+          els.uploadState?.classList.add('opacity-0', 'pointer-events-none');
+          const buf = await file.arrayBuffer();
+          pdfData = new Uint8Array(buf);
+          pdfDoc = await pdfjs.getDocument({ data: pdfData }).promise;
+          rotations = {};
+          renderPages();
+       }
+    }
+
+    async function renderPages() {
+       if (!els.pagesGrid || !pdfDoc) return;
+       els.pagesGrid.innerHTML = '';
+       for (let i = 1; i <= pdfDoc.numPages; i++) {
+          const page = await pdfDoc.getPage(i);
+          const vp = page.getViewport({ scale: 0.2 });
+          const canvas = document.createElement('canvas');
+          canvas.height = vp.height; canvas.width = vp.width;
+          await page.render({ canvasContext: canvas.getContext('2d')!, viewport: vp }).promise;
+
+          const div = document.createElement('div');
+          div.className = 'bg-white p-2 rounded-2xl border border-slate-100 shadow-sm animate-slide relative group cursor-pointer';
+          div.innerHTML = `
+             <div class="page-container transition-transform duration-300">
+                <img src="${canvas.toDataURL()}" class="rounded-xl w-full h-auto mb-2" />
+             </div>
+             <div class="text-[10px] font-black text-slate-400 uppercase text-center">Page ${i}</div>
+             <div class="absolute inset-0 opacity-0 group-hover:opacity-100 bg-red-600/10 flex items-center justify-center transition-opacity rounded-2xl">
+                <div class="bg-red-600 text-white p-2 rounded-full shadow-xl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></div>
+             </div>
+          `;
+          
+          div.onclick = () => {
+             rotations[i] = (rotations[i] || 0) + 90;
+             const container = div.querySelector('.page-container') as HTMLElement;
+             container.style.transform = `rotate(${rotations[i]}deg)`;
+          };
+
+          els.pagesGrid.appendChild(div);
+       }
+    }
+
+    els.uploadInput?.addEventListener('change', (e) => {
+       file = (e.target as HTMLInputElement).files?.[0] || null;
+       updateUI();
+    });
+
+    els.saveBtn?.addEventListener('click', async () => {
+    if (!pdfData) return;
+    els.saveBtn!.innerHTML = 'Applying Rotations...';
+    try {
+       const pdfLibDoc = await PDFDocument.load(pdfData);
+       const pages = pdfLibDoc.getPages();
+       for (const [pn, deg] of Object.entries(rotations)) {
+          const page = pages[parseInt(pn)-1];
+          const currentRotation = page.getRotation().angle;
+          page.setRotation(degrees(currentRotation + deg));
+       }
+       const bytes = await pdfLibDoc.save();
+       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })); a.download = 'rotated.pdf'; a.click();
+    } catch (err) { alert(err); }
+    els.saveBtn!.innerHTML = `
+       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mr-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+       Save Rotated PDF
+    `;
+    });
+
+    els.clearBtn?.addEventListener('click', () => { file = null; updateUI(); });
+  }
+
+  setupRotateTool();
+  document.addEventListener('astro:after-swap', setupRotateTool);
+</script>

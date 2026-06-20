@@ -1,0 +1,242 @@
+---
+import FileUpload from '../FileUpload.astro';
+import { FileSearch, Shield, Zap, Download, ShieldCheck, FileText, Sparkles } from 'lucide-astro';
+---
+
+<div id="workspace-container" class="workspace-shell max-w-[1400px] mx-auto text-ink">
+  <!-- Upload State -->
+  <div id="upload-state" class="flex grow flex-col items-center justify-center p-lg sm:pb-xl min-h-[400px]">
+    <div class="w-full max-w-7xl bg-white rounded-[40px] shadow-2xl border border-slate-100 ring-8 ring-red-50/50">
+      <FileUpload id="image-to-text-upload" multiple={false} accept=".jpg,.jpeg,.png,.webp,.bmp" description="Select image to extract text (Max 100MB)" width="max-w-full" />
+    </div>
+    
+    <div class="mt-lg flex flex-col md:flex-row flex-wrap items-center justify-center gap-x-xl gap-y-sm">
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Shield size={16} class="shrink-0 text-success" />
+        <span>Private local processing</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Sparkles size={16} class="shrink-0 text-warning" />
+        <span>AI-powered OCR</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <FileSearch size={16} class="shrink-0 text-link" />
+        <span>Multi-language support</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Processing State -->
+  <div id="processing-state" class="hidden flex-col grow">
+    <div class="flex flex-col gap-sm border-b border-hairline bg-canvas-soft p-md sm:flex-row sm:items-center sm:justify-between">
+      <span class="text-sm font-semibold text-ink" id="file-info">Ready for Text Extraction</span>
+      <button id="clear-img-text-file" class="btn-secondary btn-sm h-8 px-md text-error hover:bg-error-soft">
+        Change Image
+      </button>
+    </div>
+    
+    <div class="grow p-lg flex flex-col lg:flex-row gap-lg">
+       <!-- Preview Area -->
+       <div class="w-full lg:w-1/2 bg-mute/5 rounded-xl border border-hairline p-md flex flex-col items-center justify-center min-h-[400px] relative overflow-hidden shadow-inner checkerboard-bg">
+          <img id="image-preview" src="" alt="Original" class="max-w-full max-h-[500px] object-contain" />
+          
+          <!-- Processing Overlay -->
+          <div id="processing-overlay" class="absolute inset-0 bg-canvas/80 backdrop-blur-sm flex flex-col items-center justify-center hidden z-10">
+             <div class="animate-pulse text-primary mb-md">
+                <FileSearch size={40} />
+             </div>
+             <p class="text-sm font-bold text-ink mb-xs">Extracting text...</p>
+             <p class="text-xs text-mute mb-md" id="progress-text">Initializing AI engine</p>
+             
+             <div class="w-48 h-2 bg-canvas border border-hairline rounded-full overflow-hidden">
+                <div id="ocr-progress-bar" class="h-full bg-primary w-0 transition-all duration-300"></div>
+             </div>
+          </div>
+       </div>
+
+       <!-- Controls & Output Area -->
+       <div class="w-full lg:w-1/2 flex flex-col gap-md">
+          <div class="p-md rounded-xl border border-hairline bg-canvas shadow-sm">
+             <h4 class="text-xs font-bold text-mute uppercase tracking-widest mb-md">Extraction Settings</h4>
+             
+             <div class="mb-lg space-y-md">
+                <div>
+                   <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Language</label>
+                   <select id="ocr-lang" class="w-full p-sm rounded-md border border-hairline bg-canvas text-sm focus:ring-2 focus:ring-link focus:outline-none text-ink">
+                     <option value="eng">English</option>
+                     <option value="spa">Spanish</option>
+                     <option value="fra">French</option>
+                     <option value="deu">German</option>
+                     <option value="ita">Italian</option>
+                     <option value="por">Portuguese</option>
+                   </select>
+                </div>
+             </div>
+
+             <button id="extract-btn" class="btn-primary w-full py-sm text-on-primary">
+               Extract Text
+             </button>
+          </div>
+
+          <div class="grow flex flex-col p-md rounded-xl border border-hairline bg-canvas shadow-sm">
+             <h4 class="text-xs font-bold text-mute uppercase tracking-widest mb-xs flex items-center justify-between">
+                <span>Result</span>
+                <button id="copy-btn" class="btn-secondary btn-sm h-6 px-2 text-[10px]" disabled>Copy</button>
+             </h4>
+             <textarea id="result-text" class="w-full grow min-h-[200px] p-sm rounded-md border border-hairline bg-canvas-soft text-sm focus:ring-2 focus:ring-link focus:outline-none text-ink resize-none font-mono" placeholder="Extracted text will appear here..." readonly></textarea>
+          </div>
+          
+          <div class="flex gap-md">
+             <button id="download-btn" class="btn-primary flex-1 py-sm text-on-primary" disabled>
+               <Download size={16} class="mr-2 inline" /> Download .txt
+             </button>
+          </div>
+       </div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+  .checkerboard-bg {
+    background-color: #ffffff;
+    background-image: 
+      linear-gradient(45deg, #f0f0f0 25%, transparent 25%), 
+      linear-gradient(-45deg, #f0f0f0 25%, transparent 25%), 
+      linear-gradient(45deg, transparent 75%, #f0f0f0 75%), 
+      linear-gradient(-45deg, transparent 75%, #f0f0f0 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+  }
+</style>
+
+<script>
+  import { createWorker } from 'tesseract.js';
+
+  function setupImageToTextTool() {
+    const uploadInput = document.getElementById('image-to-text-upload') as HTMLInputElement;
+    const uploadState = document.getElementById('upload-state');
+    const processingState = document.getElementById('processing-state');
+    const clearAll = document.getElementById('clear-img-text-file');
+    const imagePreview = document.getElementById('image-preview') as HTMLImageElement;
+    
+    const extractBtn = document.getElementById('extract-btn') as HTMLButtonElement;
+    const processingOverlay = document.getElementById('processing-overlay');
+    const progressBar = document.getElementById('ocr-progress-bar');
+    const progressText = document.getElementById('progress-text');
+    const langSelect = document.getElementById('ocr-lang') as HTMLSelectElement;
+    
+    const resultText = document.getElementById('result-text') as HTMLTextAreaElement;
+    const copyBtn = document.getElementById('copy-btn') as HTMLButtonElement;
+    const downloadBtn = document.getElementById('download-btn') as HTMLButtonElement;
+
+    let currentFile: File | null = null;
+    let objectUrl: string | null = null;
+    let extractedContent: string = '';
+
+    function updateUI() {
+      if (!currentFile) {
+        uploadState?.classList.remove('hidden');
+        uploadState?.classList.add('flex');
+        processingState?.classList.add('hidden');
+        processingState?.classList.remove('flex');
+      } else {
+        uploadState?.classList.add('hidden');
+        uploadState?.classList.remove('flex');
+        processingState?.classList.remove('hidden');
+        processingState?.classList.add('flex');
+        
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = URL.createObjectURL(currentFile);
+        
+        if (imagePreview) {
+          imagePreview.src = objectUrl;
+        }
+        
+        resultText.value = '';
+        extractedContent = '';
+        copyBtn.disabled = true;
+        downloadBtn.disabled = true;
+      }
+    }
+
+    uploadInput?.addEventListener('change', (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        currentFile = file;
+        updateUI();
+      }
+    });
+
+    clearAll?.addEventListener('click', () => {
+      currentFile = null;
+      updateUI();
+    });
+
+    extractBtn?.addEventListener('click', async () => {
+      if (!currentFile) return;
+
+      extractBtn.disabled = true;
+      processingOverlay?.classList.remove('hidden');
+      if (progressBar) progressBar.style.width = '0%';
+      if (progressText) progressText.textContent = 'Initializing AI engine...';
+
+      const selectedLang = langSelect ? langSelect.value : 'eng';
+
+      try {
+        const worker = await createWorker(selectedLang, 1, {
+          logger: m => {
+            if (m.status === 'recognizing text') {
+              const p = Math.round(m.progress * 100);
+              if (progressBar) progressBar.style.width = `${p}%`;
+              if (progressText) progressText.textContent = `Recognizing Text: ${p}%`;
+            } else {
+              if (progressText) progressText.textContent = m.status.charAt(0).toUpperCase() + m.status.slice(1);
+            }
+          }
+        });
+
+        const { data: { text } } = await worker.recognize(currentFile);
+        
+        extractedContent = text;
+        resultText.value = text;
+        
+        if (text.trim().length > 0) {
+           copyBtn.disabled = false;
+           downloadBtn.disabled = false;
+        }
+
+        await worker.terminate();
+      } catch (error) {
+        console.error('Error extracting text:', error);
+        alert('Failed to extract text. Please ensure the image has clear text.');
+      } finally {
+        extractBtn.disabled = false;
+        processingOverlay?.classList.add('hidden');
+      }
+    });
+
+    copyBtn?.addEventListener('click', () => {
+       if (!extractedContent) return;
+       navigator.clipboard.writeText(extractedContent).then(() => {
+          const origText = copyBtn.textContent;
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => { copyBtn.textContent = origText; }, 2000);
+       });
+    });
+
+    downloadBtn?.addEventListener('click', () => {
+      if (!extractedContent || !currentFile) return;
+      const blob = new Blob([extractedContent], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = currentFile!.name.replace(/\.[^/.]+$/, "") + '-extracted.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  setupImageToTextTool();
+  document.addEventListener('astro:after-swap', setupImageToTextTool);
+</script>

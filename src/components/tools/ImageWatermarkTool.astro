@@ -1,0 +1,396 @@
+---
+import FileUpload from '../FileUpload.astro';
+import { Type, Image as ImageIcon, Shield, Zap, Download, ShieldCheck, FileText, Settings2 } from 'lucide-astro';
+---
+
+<div id="workspace-container" class="workspace-shell max-w-[1400px] mx-auto text-ink">
+  <!-- Upload State -->
+  <div id="upload-state" class="flex grow flex-col items-center justify-center p-lg sm:pb-xl min-h-[400px] w-full">
+    <div class="w-full max-w-7xl bg-white rounded-[40px] shadow-2xl border border-slate-100 ring-8 ring-red-50/50">
+      <FileUpload id="image-watermark-upload" multiple={false} accept=".jpg,.jpeg,.png,.webp" description="Select image to watermark (Max 100MB)" width="max-w-full" />
+    </div>
+    
+    <div class="mt-lg flex flex-col md:flex-row flex-wrap items-center justify-center gap-x-xl gap-y-sm">
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Shield size={16} class="shrink-0 text-success" />
+        <span>Private browser processing</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Zap size={16} class="shrink-0 text-warning" />
+        <span>Instant preview & apply</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Download size={16} class="shrink-0 text-link" />
+        <span>Text & Image support</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Processing State -->
+  <div id="processing-state" class="hidden grow grid-cols-1 lg:grid-cols-3">
+    <!-- Sidebar Controls -->
+    <div class="p-lg border-r border-hairline bg-canvas-soft flex flex-col gap-xl overflow-y-auto max-h-[600px] text-left">
+       <div class="flex items-center justify-between">
+          <h3 class="flex min-w-0 items-center gap-xs font-bold text-ink"><Settings2 size={18} class="shrink-0" /> <span class="min-w-0">Settings</span></h3>
+          <button id="clear-wm-file" class="text-xs text-error font-medium hover:underline">Change File</button>
+       </div>
+
+       <!-- Tabs -->
+       <div class="flex p-1 bg-canvas border border-hairline rounded-lg">
+          <button id="tab-text" class="flex-1 py-xs text-xs font-semibold rounded-md bg-canvas-soft-2 text-ink shadow-sm transition-all flex items-center justify-center gap-xs">
+             <Type size={14} /> Text
+          </button>
+          <button id="tab-image" class="flex-1 py-xs text-xs font-semibold rounded-md text-mute hover:text-ink transition-all flex items-center justify-center gap-xs">
+             <ImageIcon size={14} /> Image
+          </button>
+       </div>
+
+       <!-- Text Controls -->
+       <div id="controls-text" class="space-y-lg">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Watermark Text</label>
+            <input type="text" id="wm-text" value="ToolsGod" class="w-full p-sm rounded-md border border-hairline bg-canvas text-sm focus:ring-2 focus:ring-link focus:outline-none text-ink" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Font Size (<span id="size-val">60</span>px)</label>
+            <input type="range" id="wm-size" min="10" max="300" value="60" class="w-full" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Color</label>
+            <div class="flex gap-sm">
+              {['#ffffff', '#888888', '#000000', '#ee0000', '#0070f3', '#00b100'].map(color => (
+                <button class="color-btn h-8 w-8 rounded-full border-2 border-transparent transition-all" style={`background-color: ${color}`} data-color={color}></button>
+              ))}
+            </div>
+          </div>
+       </div>
+
+       <!-- Image Controls -->
+       <div id="controls-image" class="space-y-lg hidden">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Upload Image</label>
+            <input type="file" id="wm-image-upload" accept=".png,.jpg,.jpeg,.svg" class="w-full text-xs text-mute file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Scale (<span id="scale-val">100</span>%)</label>
+            <input type="range" id="wm-scale" min="10" max="300" value="100" class="w-full" />
+          </div>
+       </div>
+
+       <!-- Common Controls -->
+       <div class="space-y-lg pt-lg border-t border-hairline">
+          <div>
+             <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Position</label>
+             <select id="wm-position" class="w-full p-sm rounded-md border border-hairline bg-canvas text-sm focus:ring-2 focus:ring-link focus:outline-none text-ink">
+                <option value="center">Center</option>
+                <option value="top-left">Top Left</option>
+                <option value="top-right">Top Right</option>
+                <option value="bottom-left">Bottom Left</option>
+                <option value="bottom-right">Bottom Right</option>
+                <option value="tile">Tile / Repeat</option>
+             </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Opacity (<span id="opacity-val">40</span>%)</label>
+            <input type="range" id="wm-opacity" min="0" max="100" value="40" class="w-full" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Rotation (<span id="rotation-val">45</span> deg)</label>
+            <input type="range" id="wm-rotation" min="-180" max="180" value="45" class="w-full" />
+          </div>
+       </div>
+
+       <div class="mt-auto pt-xl">
+         <button id="apply-watermark" class="btn-primary w-full text-on-primary">
+           Download Watermarked Image
+         </button>
+       </div>
+    </div>
+    
+    <!-- Preview Area -->
+    <div class="lg:col-span-2 p-lg flex flex-col items-center justify-center bg-mute/5 relative min-h-[500px] overflow-hidden checkerboard-bg">
+       <div id="preview-container" class="relative max-w-full max-h-full shadow-level-4 flex items-center justify-center">
+          <canvas id="wm-preview-canvas" class="max-w-full max-h-full object-contain"></canvas>
+       </div>
+       <p class="mt-md text-xs text-mute uppercase font-mono tracking-widest text-center">Live Preview</p>
+    </div>
+  </div>
+
+</div>
+
+<style>
+  .checkerboard-bg {
+    background-color: #ffffff;
+    background-image: 
+      linear-gradient(45deg, #f0f0f0 25%, transparent 25%), 
+      linear-gradient(-45deg, #f0f0f0 25%, transparent 25%), 
+      linear-gradient(45deg, transparent 75%, #f0f0f0 75%), 
+      linear-gradient(-45deg, transparent 75%, #f0f0f0 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+  }
+</style>
+
+<script>
+  function setupImageWatermarkTool() {
+    const uploadInput = document.getElementById('image-watermark-upload') as HTMLInputElement;
+    const uploadState = document.getElementById('upload-state');
+    const processingState = document.getElementById('processing-state');
+    const clearAll = document.getElementById('clear-wm-file');
+    const applyBtn = document.getElementById('apply-watermark') as HTMLButtonElement;
+
+    // Tabs
+    const tabText = document.getElementById('tab-text');
+    const tabImage = document.getElementById('tab-image');
+    const controlsText = document.getElementById('controls-text');
+    const controlsImage = document.getElementById('controls-image');
+
+    // Text Controls
+    const textInput = document.getElementById('wm-text') as HTMLInputElement;
+    const sizeInput = document.getElementById('wm-size') as HTMLInputElement;
+    const colorBtns = document.querySelectorAll('.color-btn');
+
+    // Image Controls
+    const imageUpload = document.getElementById('wm-image-upload') as HTMLInputElement;
+    const scaleInput = document.getElementById('wm-scale') as HTMLInputElement;
+
+    // Common Controls
+    const posSelect = document.getElementById('wm-position') as HTMLSelectElement;
+    const opacityInput = document.getElementById('wm-opacity') as HTMLInputElement;
+    const rotationInput = document.getElementById('wm-rotation') as HTMLInputElement;
+
+    // Values display
+    const opacityVal = document.getElementById('opacity-val');
+    const rotationVal = document.getElementById('rotation-val');
+    const sizeVal = document.getElementById('size-val');
+    const scaleVal = document.getElementById('scale-val');
+
+    // Preview
+    const canvas = document.getElementById('wm-preview-canvas') as HTMLCanvasElement;
+    const ctx = canvas?.getContext('2d');
+
+    let currentFile: File | null = null;
+    let baseImgEl = new Image();
+    let wmImgEl = new Image();
+    
+    let selectedColor = '#ffffff';
+    let activeMode: 'text' | 'image' = 'text';
+
+    // Set initial color state
+    colorBtns.forEach(btn => {
+      if ((btn as HTMLElement).dataset.color === selectedColor) {
+        (btn as HTMLElement).style.borderColor = '#0070f3'; // Highlight ring
+      }
+    });
+
+    function switchMode(mode: 'text' | 'image') {
+      activeMode = mode;
+      if (mode === 'text') {
+        tabText?.classList.replace('text-mute', 'text-ink');
+        tabText?.classList.replace('hover:text-ink', 'bg-canvas-soft-2');
+        tabText?.classList.add('shadow-sm');
+        
+        tabImage?.classList.replace('text-ink', 'text-mute');
+        tabImage?.classList.replace('bg-canvas-soft-2', 'hover:text-ink');
+        tabImage?.classList.remove('shadow-sm');
+        
+        controlsText?.classList.remove('hidden');
+        controlsImage?.classList.add('hidden');
+      } else {
+        tabImage?.classList.replace('text-mute', 'text-ink');
+        tabImage?.classList.replace('hover:text-ink', 'bg-canvas-soft-2');
+        tabImage?.classList.add('shadow-sm');
+        
+        tabText?.classList.replace('text-ink', 'text-mute');
+        tabText?.classList.replace('bg-canvas-soft-2', 'hover:text-ink');
+        tabText?.classList.remove('shadow-sm');
+        
+        controlsImage?.classList.remove('hidden');
+        controlsText?.classList.add('hidden');
+      }
+      renderCanvas();
+    }
+
+    tabText?.addEventListener('click', () => switchMode('text'));
+    tabImage?.addEventListener('click', () => switchMode('image'));
+
+    function renderCanvas() {
+      if (!ctx || !currentFile || !baseImgEl.complete) return;
+      
+      const w = baseImgEl.width;
+      const h = baseImgEl.height;
+      canvas.width = w;
+      canvas.height = h;
+
+      // Draw base image
+      ctx.globalAlpha = 1.0;
+      ctx.drawImage(baseImgEl, 0, 0);
+
+      const opacity = parseInt(opacityInput.value) / 100;
+      const rotation = parseInt(rotationInput.value) * Math.PI / 180;
+      const pos = posSelect.value;
+      
+      if (opacityVal) opacityVal.textContent = opacityInput.value;
+      if (rotationVal) rotationVal.textContent = rotationInput.value;
+
+      ctx.globalAlpha = opacity;
+
+      if (activeMode === 'text') {
+        const text = textInput.value || '';
+        const size = parseInt(sizeInput.value);
+        if (sizeVal) sizeVal.textContent = size.toString();
+        
+        ctx.font = `bold ${size}px sans-serif`;
+        ctx.fillStyle = selectedColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        
+        // Simple stroke for contrast
+        ctx.lineWidth = size * 0.05;
+        ctx.strokeStyle = selectedColor === '#ffffff' ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.5)';
+
+        if (pos === 'tile') {
+           const stepX = ctx.measureText(text).width * 1.5;
+           const stepY = size * 2;
+           for (let x = -w; x < w * 2; x += stepX) {
+              for (let y = -h; y < h * 2; y += stepY) {
+                 ctx.save();
+                 ctx.translate(x, y);
+                 ctx.rotate(rotation);
+                 ctx.strokeText(text, 0, 0);
+                 ctx.fillText(text, 0, 0);
+                 ctx.restore();
+              }
+           }
+        } else {
+           let drawX = w/2;
+           let drawY = h/2;
+           const pad = size;
+           
+           if (pos === 'top-left') { drawX = pad + ctx.measureText(text).width/2; drawY = pad; }
+           else if (pos === 'top-right') { drawX = w - pad - ctx.measureText(text).width/2; drawY = pad; }
+           else if (pos === 'bottom-left') { drawX = pad + ctx.measureText(text).width/2; drawY = h - pad; }
+           else if (pos === 'bottom-right') { drawX = w - pad - ctx.measureText(text).width/2; drawY = h - pad; }
+           
+           ctx.save();
+           ctx.translate(drawX, drawY);
+           ctx.rotate(rotation);
+           ctx.strokeText(text, 0, 0);
+           ctx.fillText(text, 0, 0);
+           ctx.restore();
+        }
+      } else if (activeMode === 'image' && wmImgEl.complete && wmImgEl.src) {
+        const scale = parseInt(scaleInput.value) / 100;
+        if (scaleVal) scaleVal.textContent = scaleInput.value;
+        
+        const imgW = wmImgEl.width * scale;
+        const imgH = wmImgEl.height * scale;
+
+        if (pos === 'tile') {
+           const stepX = imgW * 1.5;
+           const stepY = imgH * 1.5;
+           for (let x = -w; x < w * 2; x += stepX) {
+              for (let y = -h; y < h * 2; y += stepY) {
+                 ctx.save();
+                 ctx.translate(x, y);
+                 ctx.rotate(rotation);
+                 ctx.drawImage(wmImgEl, -imgW/2, -imgH/2, imgW, imgH);
+                 ctx.restore();
+              }
+           }
+        } else {
+           let drawX = w/2;
+           let drawY = h/2;
+           const pad = 20;
+           
+           if (pos === 'top-left') { drawX = pad + imgW/2; drawY = pad + imgH/2; }
+           else if (pos === 'top-right') { drawX = w - pad - imgW/2; drawY = pad + imgH/2; }
+           else if (pos === 'bottom-left') { drawX = pad + imgW/2; drawY = h - pad - imgH/2; }
+           else if (pos === 'bottom-right') { drawX = w - pad - imgW/2; drawY = h - pad - imgH/2; }
+           
+           ctx.save();
+           ctx.translate(drawX, drawY);
+           ctx.rotate(rotation);
+           ctx.drawImage(wmImgEl, -imgW/2, -imgH/2, imgW, imgH);
+           ctx.restore();
+        }
+      }
+    }
+
+    function updateUI() {
+      if (!currentFile) {
+        uploadState?.classList.remove('hidden');
+        uploadState?.classList.add('flex');
+        processingState?.classList.add('hidden');
+        processingState?.classList.remove('grid');
+      } else {
+        uploadState?.classList.add('hidden');
+        uploadState?.classList.remove('flex');
+        processingState?.classList.remove('hidden');
+        processingState?.classList.add('grid');
+        
+        const url = URL.createObjectURL(currentFile);
+        baseImgEl.src = url;
+        baseImgEl.onload = () => {
+           renderCanvas();
+        };
+      }
+    }
+
+    uploadInput?.addEventListener('change', (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        currentFile = file;
+        updateUI();
+      }
+    });
+
+    imageUpload?.addEventListener('change', (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        const url = URL.createObjectURL(file);
+        wmImgEl.src = url;
+        wmImgEl.onload = renderCanvas;
+      }
+    });
+
+    [textInput, opacityInput, rotationInput, sizeInput, scaleInput, posSelect].forEach(el => {
+      el?.addEventListener('input', renderCanvas);
+    });
+
+    colorBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedColor = (btn as HTMLElement).dataset.color!;
+        colorBtns.forEach(b => {
+           (b as HTMLElement).style.borderColor = 'transparent';
+        });
+        (btn as HTMLElement).style.borderColor = '#0070f3';
+        renderCanvas();
+      });
+    });
+
+    clearAll?.addEventListener('click', () => {
+      currentFile = null;
+      updateUI();
+    });
+
+    applyBtn?.addEventListener('click', () => {
+      if (!currentFile || !canvas) return;
+      
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = currentFile!.name.replace(/\.[^/.]+$/, "") + '-watermarked.png';
+        a.click();
+        URL.revokeObjectURL(url);
+      }, 'image/png', 1.0);
+    });
+  }
+
+  setupImageWatermarkTool();
+  document.addEventListener('astro:after-swap', setupImageWatermarkTool);
+</script>

@@ -1,0 +1,65 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Container from '../components/Container.astro';
+import RelatedTools from '../components/RelatedTools.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import ImageWatermarkTool from '../components/tools/ImageWatermarkTool.astro';
+import { 
+  ArrowLeft,
+  Type, 
+  ChevronRight, 
+  Upload,
+  Sparkles,
+  Download
+} from 'lucide-astro';
+
+const tool = {
+  name: 'Image Watermark',
+  description: 'Protect your images by adding a text or image watermark. Highly customizable and processed securely in your browser.',
+  icon: Type,
+};
+
+const ToolIcon = tool.icon;
+
+const steps = [
+  { title: 'Upload Image', description: 'Select the image you want to protect.', icon: Upload },
+  { title: 'Customize Watermark', description: 'Add your text or logo, and adjust opacity, rotation, and position.', icon: Sparkles },
+  { title: 'Download Image', description: 'Save your watermarked image instantly.', icon: Download }
+];
+---
+
+<Layout title="Image Watermark — Add Text or Logo to Images Online for Free" description={tool.description}>
+  <section class="bg-canvas border-b border-hairline py-4 text-ink">
+    <Container>
+      <nav class="flex items-center gap-xs text-xs font-mono font-medium text-mute uppercase tracking-wider mb-1">
+        <a href="/" class="hover:text-ink">Home</a>
+        <ChevronRight size={12} />
+        <span class="text-ink">Image Utils</span>
+        <ChevronRight size={12} />
+        <span class="text-ink">{tool.name}</span>
+      </nav>
+      
+      <div class="flex min-w-0 flex-col gap-sm md:flex-row md:items-center">
+        <button onclick="history.back()" class="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-canvas hover:bg-canvas-soft transition-colors text-mute hover:text-ink shrink-0" title="Go Back">
+          <ArrowLeft size={20} />
+        </button>
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-on-primary shrink-0">
+          <ToolIcon size={20} />
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl font-bold tracking-tight md:text-2xl">{tool.name}</h1>
+          <p class="mt-0 text-sm text-body">{tool.description}</p>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <section class="bg-canvas-soft p-0">
+     <ImageWatermarkTool />
+  </section>
+
+  <div class="bg-canvas">
+    <HowItWorks steps={steps} />
+    <RelatedTools currentToolId="/image-watermark" categoryId="image-utils" />
+  </div>
+</Layout>

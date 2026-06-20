@@ -1,0 +1,309 @@
+---
+import { Monitor, Shield, Zap, Download, ShieldCheck, Laptop } from 'lucide-astro';
+---
+
+<div id="workspace-container" class="workspace-shell max-w-[1400px] mx-auto text-ink">
+  <!-- Upload/Start State -->
+  <div id="upload-state" class="flex grow flex-col items-center justify-center p-lg sm:pb-xl min-h-[400px] w-full">
+    
+    <div class="mb-lg w-full max-w-lg text-center">
+       <div class="mx-auto w-24 h-24 bg-primary/10 rounded-full flex items-center justify-center mb-md shadow-inner border border-primary/20">
+          <Monitor size={48} class="text-primary" />
+       </div>
+       <h2 class="text-2xl font-bold mb-xs">Screen Capture</h2>
+       <p class="text-body text-sm mb-lg">Take screenshots of your browser tabs, specific windows, or your entire screen securely. Images are captured and saved directly on your device.</p>
+       
+       <button id="start-capture-btn" class="btn-primary w-full py-md text-lg font-bold text-on-primary shadow-lg hover:shadow-xl transition-all hover:-translate-y-1">
+          Start Screen Capture
+       </button>
+    </div>
+
+    <div class="mt-lg flex flex-col md:flex-row flex-wrap items-center justify-center gap-x-xl gap-y-sm">
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Shield size={16} class="shrink-0 text-success" />
+        <span>100% Private (No uploads)</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Zap size={16} class="shrink-0 text-warning" />
+        <span>High Resolution</span>
+      </div>
+      <div class="flex items-center gap-xs text-sm font-medium text-body">
+        <Laptop size={16} class="shrink-0 text-link" />
+        <span>Tabs, Windows, or Full Screen</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Capture Interface -->
+  <div id="processing-state" class="hidden flex-col grow">
+    <div class="flex flex-col gap-sm border-b border-hairline bg-canvas-soft p-md sm:flex-row sm:items-center sm:justify-between shrink-0">
+      <span class="text-sm font-semibold text-ink flex items-center gap-xs">
+         <Laptop size={16} class="text-primary" /> Active Capture Session
+      </span>
+      <button id="stop-capture-btn" class="btn-secondary btn-sm h-8 px-md text-error hover:bg-error-soft">
+        End Session
+      </button>
+    </div>
+    
+    <div class="grow p-lg flex flex-col items-center justify-center bg-mute/5 checkerboard-bg relative">
+       <div class="absolute top-4 w-full flex justify-center z-10">
+          <div class="bg-canvas/90 backdrop-blur border border-hairline shadow-level-4 rounded-full px-lg py-sm flex items-center gap-md">
+             <span class="text-xs font-bold uppercase tracking-widest text-ink flex items-center gap-2"><div class="w-2 h-2 rounded-full bg-error animate-pulse"></div> Live Preview</span>
+             <div class="w-px h-4 bg-hairline"></div>
+             <button id="snap-btn" class="btn-primary btn-sm px-lg shadow-md text-on-primary">
+                📸 Take Screenshot
+             </button>
+          </div>
+       </div>
+       
+       <div class="w-full max-w-5xl rounded-xl border-4 border-primary/50 shadow-level-4 bg-black overflow-hidden relative" style="height: 60vh;">
+          <video id="screen-video" autoplay playsinline muted class="w-full h-full object-contain"></video>
+       </div>
+    </div>
+  </div>
+
+  <!-- Gallery State -->
+  <div id="success-state" class="hidden p-lg flex-col items-center justify-start grow animate-fade-in text-ink w-full">
+     <div class="flex items-center justify-center gap-sm mb-lg">
+       <div class="h-10 w-10 bg-success/10 text-success rounded-full flex items-center justify-center">
+         <ShieldCheck size={20} />
+       </div>
+       <h2 class="text-2xl font-bold">Screenshot Gallery</h2>
+     </div>
+     
+     <p class="text-sm text-body mb-xl text-center">Your captured screenshots. Click to download or take more.</p>
+
+     <div class="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg mb-xl" id="gallery-grid">
+        <!-- Captured screenshots will appear here -->
+     </div>
+
+     <!-- Actions -->
+     <div class="mt-md flex flex-col sm:flex-row gap-md justify-center w-full pb-xl border-t border-hairline pt-lg">
+       <button id="take-more-btn" class="btn-primary px-3xl gap-sm text-on-primary">
+         <Monitor size={20} /> Take More Screenshots
+       </button>
+       <button id="clear-gallery-btn" class="btn-secondary px-3xl text-error hover:bg-error-soft">
+         Clear Gallery
+       </button>
+     </div>
+  </div>
+</div>
+
+<style>
+  .checkerboard-bg {
+    background-color: #ffffff;
+    background-image: 
+      linear-gradient(45deg, #f0f0f0 25%, transparent 25%), 
+      linear-gradient(-45deg, #f0f0f0 25%, transparent 25%), 
+      linear-gradient(45deg, transparent 75%, #f0f0f0 75%), 
+      linear-gradient(-45deg, transparent 75%, #f0f0f0 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+  }
+</style>
+
+<script>
+  function setupScreenshotTool() {
+    const uploadState = document.getElementById('upload-state');
+    const processingState = document.getElementById('processing-state');
+    const successState = document.getElementById('success-state');
+    
+    const startBtn = document.getElementById('start-capture-btn');
+    const stopBtn = document.getElementById('stop-capture-btn');
+    const snapBtn = document.getElementById('snap-btn');
+    const takeMoreBtn = document.getElementById('take-more-btn');
+    const clearGalleryBtn = document.getElementById('clear-gallery-btn');
+    
+    const video = document.getElementById('screen-video') as HTMLVideoElement;
+    const galleryGrid = document.getElementById('gallery-grid');
+    
+    let captureStream: MediaStream | null = null;
+    let screenshots: { url: string, time: string }[] = [];
+
+    function updateUI(state: 'start' | 'capture' | 'gallery') {
+       uploadState?.classList.add('hidden');
+       uploadState?.classList.remove('flex');
+       processingState?.classList.add('hidden');
+       processingState?.classList.remove('flex');
+       successState?.classList.add('hidden');
+       successState?.classList.remove('flex');
+
+       if (state === 'start') {
+          uploadState?.classList.remove('hidden');
+          uploadState?.classList.add('flex');
+       } else if (state === 'capture') {
+          processingState?.classList.remove('hidden');
+          processingState?.classList.add('flex');
+       } else if (state === 'gallery') {
+          successState?.classList.remove('hidden');
+          successState?.classList.add('flex');
+          renderGallery();
+       }
+    }
+
+    function renderGallery() {
+       if (!galleryGrid) return;
+       galleryGrid.innerHTML = '';
+
+       if (screenshots.length === 0) {
+          galleryGrid.innerHTML = '<div class="col-span-full text-center text-mute p-xl border border-dashed border-hairline rounded-xl">No screenshots taken yet.</div>';
+          return;
+       }
+
+       screenshots.forEach((shot, index) => {
+          const card = document.createElement('div');
+          card.className = 'bg-canvas border border-hairline rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group flex flex-col';
+          
+          const imgContainer = document.createElement('div');
+          imgContainer.className = 'aspect-video bg-mute/5 flex items-center justify-center overflow-hidden border-b border-hairline p-2 checkerboard-bg relative';
+          
+          const img = document.createElement('img');
+          img.src = shot.url;
+          img.className = 'max-w-full max-h-full object-contain';
+          imgContainer.appendChild(img);
+
+          // Fullscreen preview button overlay
+          const previewOverlay = document.createElement('div');
+          previewOverlay.className = 'absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm cursor-pointer';
+          previewOverlay.innerHTML = '<span class="bg-white text-black px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest shadow-lg">Preview</span>';
+          previewOverlay.onclick = () => {
+             const w = window.open();
+             if (w) {
+                w.document.write(`<body style="margin:0;background:#0e1111;display:flex;align-items:center;justify-content:center;height:100vh;"><img src="${shot.url}" style="max-width:100%;max-height:100%;object-fit:contain;"></body>`);
+             }
+          };
+          imgContainer.appendChild(previewOverlay);
+
+          const footer = document.createElement('div');
+          footer.className = 'p-md bg-canvas flex items-center justify-between';
+          
+          const titleBox = document.createElement('div');
+          const title = document.createElement('p');
+          title.className = 'text-sm font-bold text-ink truncate w-32';
+          title.textContent = `Screenshot ${index + 1}`;
+          const time = document.createElement('p');
+          time.className = 'text-[10px] text-mute uppercase';
+          time.textContent = shot.time;
+          titleBox.appendChild(title);
+          titleBox.appendChild(time);
+
+          const actions = document.createElement('div');
+          actions.className = 'flex gap-xs';
+          
+          const dlBtn = document.createElement('button');
+          dlBtn.className = 'btn-primary btn-sm px-3 text-on-primary';
+          dlBtn.innerHTML = 'Download';
+          dlBtn.onclick = () => {
+             const a = document.createElement('a');
+             a.href = shot.url;
+             a.download = `screenshot-${shot.time.replace(/[: ]/g, '-')}.png`;
+             a.click();
+          };
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'btn-secondary btn-sm px-2 text-error hover:bg-error-soft';
+          delBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>';
+          delBtn.onclick = () => {
+             screenshots.splice(index, 1);
+             renderGallery();
+          };
+
+          actions.appendChild(dlBtn);
+          actions.appendChild(delBtn);
+          footer.appendChild(titleBox);
+          footer.appendChild(actions);
+
+          card.appendChild(imgContainer);
+          card.appendChild(footer);
+          galleryGrid.appendChild(card);
+       });
+    }
+
+    async function startCapture() {
+      try {
+        captureStream = await navigator.mediaDevices.getDisplayMedia({
+          video: {
+            displaySurface: "browser",
+          },
+          audio: false
+        });
+        
+        video.srcObject = captureStream;
+        
+        // Handle stream stop from the browser UI
+        captureStream.getVideoTracks()[0].onended = () => {
+           stopCapture();
+        };
+
+        updateUI('capture');
+      } catch (err) {
+        console.error("Error capturing screen: ", err);
+        // User likely cancelled
+      }
+    }
+
+    function stopCapture() {
+       if (captureStream) {
+          captureStream.getTracks().forEach(track => track.stop());
+          video.srcObject = null;
+          captureStream = null;
+       }
+       if (screenshots.length > 0) {
+          updateUI('gallery');
+       } else {
+          updateUI('start');
+       }
+    }
+
+    function takeSnapshot() {
+       if (!video || !captureStream) return;
+       
+       const canvas = document.createElement('canvas');
+       // Get intrinsic video resolution
+       canvas.width = video.videoWidth;
+       canvas.height = video.videoHeight;
+       const ctx = canvas.getContext('2d');
+       
+       if (ctx) {
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/png', 1.0);
+          
+          const now = new Date();
+          const timeString = now.toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          
+          screenshots.push({ url: dataUrl, time: timeString });
+          
+          // Flash effect
+          const flash = document.createElement('div');
+          flash.className = 'absolute inset-0 bg-white z-50 animate-pulse';
+          flash.style.opacity = '0.8';
+          video.parentElement?.appendChild(flash);
+          setTimeout(() => flash.remove(), 200);
+
+          // Optional: automatically go to gallery after snap or let them snap multiple
+          // For now, let's keep them in the capture mode to take multiple shots quickly
+       }
+    }
+
+    startBtn?.addEventListener('click', startCapture);
+    stopBtn?.addEventListener('click', stopCapture);
+    snapBtn?.addEventListener('click', takeSnapshot);
+    
+    takeMoreBtn?.addEventListener('click', () => {
+       startCapture();
+    });
+
+    clearGalleryBtn?.addEventListener('click', () => {
+       if (confirm('Are you sure you want to clear all screenshots? This cannot be undone.')) {
+          screenshots = [];
+          updateUI('start');
+       }
+    });
+
+    // Cleanup on unmount
+    document.addEventListener('astro:before-swap', stopCapture, { once: true });
+  }
+
+  setupScreenshotTool();
+  document.addEventListener('astro:after-swap', setupScreenshotTool);
+</script>

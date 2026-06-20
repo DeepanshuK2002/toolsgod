@@ -5,12 +5,20 @@ interface Props {
   id?: string;
   accept?: string;
   multiple?: boolean;
+  description?: string;
+  width?: string;
 }
 
-const { id = 'file-upload', accept = '.pdf', multiple = true } = Astro.props;
+const { 
+  id = 'file-upload', 
+  accept = '.pdf', 
+  multiple = true,
+  description = 'Select files (Max 100MB per file)',
+  width = 'max-w-7xl'
+} = Astro.props;
 ---
 
-<div class="w-full">
+<div class:list={["w-full mx-auto", width]}>
   <label
     for={id}
     class="group flex h-64 w-full min-w-0 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-hairline bg-canvas-soft transition-colors hover:bg-canvas"
@@ -23,7 +31,7 @@ const { id = 'file-upload', accept = '.pdf', multiple = true } = Astro.props;
         Click to upload or drag and drop
       </p>
       <p class="w-full text-sm text-body">
-        Select PDF files to merge (Max 100MB per file)
+        {description}
       </p>
     </div>
     <input id={id} type="file" class="hidden" accept={accept} multiple={multiple} />

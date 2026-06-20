@@ -1,12 +1,14 @@
 ---
 import FileUpload from '../FileUpload.astro';
-import { Type, Shield, Zap, Download, ShieldCheck, FileText, Settings2, Upload } from 'lucide-astro';
+import { Type, Image as ImageIcon, Shield, Zap, Download, ShieldCheck, FileText, Settings2 } from 'lucide-astro';
 ---
 
 <div id="workspace-container" class="workspace-shell max-w-[1400px] mx-auto text-ink">
   <!-- Upload State -->
   <div id="upload-state" class="flex grow flex-col items-center justify-center p-lg sm:pb-xl min-h-[400px]">
-    <FileUpload id="watermark-upload" multiple={false} />
+    <div class="w-full max-w-7xl bg-white rounded-[40px] shadow-2xl border border-slate-100 ring-8 ring-red-50/50">
+      <FileUpload id="watermark-upload" multiple={false} accept=".pdf" width="max-w-full" />
+    </div>
     
     <div class="mt-lg flex flex-col md:flex-row flex-wrap items-center justify-center gap-x-xl gap-y-sm">
       <div class="flex items-center gap-xs text-sm font-medium text-body">
@@ -19,7 +21,7 @@ import { Type, Shield, Zap, Download, ShieldCheck, FileText, Settings2, Upload }
       </div>
       <div class="flex items-center gap-xs text-sm font-medium text-body">
         <Download size={16} class="shrink-0 text-link" />
-        <span>Free, high quality results</span>
+        <span>Text & Image support</span>
       </div>
     </div>
   </div>
@@ -27,33 +29,32 @@ import { Type, Shield, Zap, Download, ShieldCheck, FileText, Settings2, Upload }
   <!-- Processing State -->
   <div id="processing-state" class="hidden grow grid-cols-1 lg:grid-cols-3">
     <!-- Sidebar Controls -->
-    <div class="p-lg border-r border-hairline bg-canvas-soft space-y-xl overflow-y-auto max-h-[600px] text-left">
-       <div class="flex items-center justify-between mb-md">
+    <div class="p-lg border-r border-hairline bg-canvas-soft flex flex-col gap-xl overflow-y-auto max-h-[600px] text-left">
+       <div class="flex items-center justify-between">
           <h3 class="flex min-w-0 items-center gap-xs font-bold text-ink"><Settings2 size={18} class="shrink-0" /> <span class="min-w-0">Settings</span></h3>
           <button id="clear-wm-file" class="text-xs text-error font-medium hover:underline">Change File</button>
        </div>
 
-       <div class="space-y-lg">
+       <!-- Tabs -->
+       <div class="flex p-1 bg-canvas border border-hairline rounded-lg">
+          <button id="tab-text" class="flex-1 py-xs text-xs font-semibold rounded-md bg-canvas-soft-2 text-ink shadow-sm transition-all flex items-center justify-center gap-xs">
+             <Type size={14} /> Text
+          </button>
+          <button id="tab-image" class="flex-1 py-xs text-xs font-semibold rounded-md text-mute hover:text-ink transition-all flex items-center justify-center gap-xs">
+             <ImageIcon size={14} /> Image
+          </button>
+       </div>
+
+       <!-- Text Controls -->
+       <div id="controls-text" class="space-y-lg">
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Watermark Text</label>
             <input type="text" id="wm-text" value="ToolsGod" class="w-full p-sm rounded-md border border-hairline bg-canvas text-sm focus:ring-2 focus:ring-link focus:outline-none text-ink" />
           </div>
-
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Opacity (<span id="opacity-val">40</span>%)</label>
-            <input type="range" id="wm-opacity" min="0" max="100" value="40" class="w-full" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Rotation (<span id="rotation-val">45</span> deg)</label>
-            <input type="range" id="wm-rotation" min="-180" max="180" value="45" class="w-full" />
-          </div>
-
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Font Size (<span id="size-val">60</span>pt)</label>
             <input type="range" id="wm-size" min="10" max="200" value="60" class="w-full" />
           </div>
-
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Color</label>
             <div class="flex gap-sm">
@@ -64,17 +65,50 @@ import { Type, Shield, Zap, Download, ShieldCheck, FileText, Settings2, Upload }
           </div>
        </div>
 
-       <button id="apply-watermark" class="btn-primary w-full mt-xl text-on-primary">
-         Apply Watermark
-       </button>
+       <!-- Image Controls -->
+       <div id="controls-image" class="space-y-lg hidden">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Upload Image</label>
+            <input type="file" id="wm-image-upload" accept=".png,.jpg,.jpeg" class="w-full text-xs text-mute file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Scale (<span id="scale-val">100</span>%)</label>
+            <input type="range" id="wm-scale" min="10" max="300" value="100" class="w-full" />
+          </div>
+       </div>
+
+       <!-- Common Controls -->
+       <div class="space-y-lg pt-lg border-t border-hairline">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Opacity (<span id="opacity-val">40</span>%)</label>
+            <input type="range" id="wm-opacity" min="0" max="100" value="40" class="w-full" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-mute mb-xs">Rotation (<span id="rotation-val">45</span> deg)</label>
+            <input type="range" id="wm-rotation" min="-180" max="180" value="45" class="w-full" />
+          </div>
+       </div>
+
+       <div class="mt-auto pt-xl">
+         <button id="apply-watermark" class="btn-primary w-full text-on-primary">
+           Apply Watermark
+         </button>
+       </div>
     </div>
     
     <!-- Preview Area -->
     <div class="lg:col-span-2 p-lg flex flex-col items-center justify-center bg-mute/5 relative min-h-[500px]">
        <div id="preview-container" class="relative aspect-[1/1.414] w-full max-w-md overflow-hidden border border-hairline bg-white shadow-level-4">
-          <div id="wm-preview" class="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden" style="color: #888888; opacity: 0.4; transform: rotate(45deg); font-size: 60px; font-weight: bold; font-family: sans-serif;">
+          <!-- Text Preview -->
+          <div id="wm-preview-text" class="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden" style="color: #888888; opacity: 0.4; transform: rotate(45deg); font-size: 60px; font-weight: bold; font-family: sans-serif;">
              ToolsGod
           </div>
+          <!-- Image Preview -->
+          <div id="wm-preview-image" class="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden hidden" style="opacity: 0.4; transform: rotate(45deg);">
+             <img id="preview-img-el" src="" alt="Watermark" class="max-w-full max-h-full object-contain" style="transform: scale(1);" />
+          </div>
+          
           <canvas id="pdf-preview-canvas" class="w-full h-full"></canvas>
        </div>
        <p class="mt-md text-xs text-mute uppercase font-mono tracking-widest text-center">Live Preview (Page 1)</p>
@@ -105,7 +139,7 @@ import { Type, Shield, Zap, Download, ShieldCheck, FileText, Settings2, Upload }
   import * as pdfjs from 'pdfjs-dist';
 
   function setupWatermarkTool() {
-    pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
+    pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
     const uploadInput = document.getElementById('watermark-upload') as HTMLInputElement;
     const uploadState = document.getElementById('upload-state');
@@ -116,51 +150,123 @@ import { Type, Shield, Zap, Download, ShieldCheck, FileText, Settings2, Upload }
     const startOver = document.getElementById('start-over');
     const applyBtn = document.getElementById('apply-watermark');
 
-    // Controls
+    // Tabs
+    const tabText = document.getElementById('tab-text');
+    const tabImage = document.getElementById('tab-image');
+    const controlsText = document.getElementById('controls-text');
+    const controlsImage = document.getElementById('controls-image');
+
+    // Text Controls
     const textInput = document.getElementById('wm-text') as HTMLInputElement;
-    const opacityInput = document.getElementById('wm-opacity') as HTMLInputElement;
-    const rotationInput = document.getElementById('wm-rotation') as HTMLInputElement;
     const sizeInput = document.getElementById('wm-size') as HTMLInputElement;
     const colorBtns = document.querySelectorAll('.color-btn');
+
+    // Image Controls
+    const imageUpload = document.getElementById('wm-image-upload') as HTMLInputElement;
+    const scaleInput = document.getElementById('wm-scale') as HTMLInputElement;
+
+    // Common Controls
+    const opacityInput = document.getElementById('wm-opacity') as HTMLInputElement;
+    const rotationInput = document.getElementById('wm-rotation') as HTMLInputElement;
 
     // Values display
     const opacityVal = document.getElementById('opacity-val');
     const rotationVal = document.getElementById('rotation-val');
     const sizeVal = document.getElementById('size-val');
+    const scaleVal = document.getElementById('scale-val');
 
     // Preview
-    const wmPreview = document.getElementById('wm-preview');
+    const wmPreviewText = document.getElementById('wm-preview-text');
+    const wmPreviewImage = document.getElementById('wm-preview-image');
+    const previewImgEl = document.getElementById('preview-img-el') as HTMLImageElement;
     const previewCanvas = document.getElementById('pdf-preview-canvas') as HTMLCanvasElement;
 
-    let currentFile: File | null = null;
+    let currentPdfFile: File | null = null;
+    let currentImageFile: File | null = null;
     let resultBlob: Blob | null = null;
     let selectedColor = '#888888';
+    let activeMode: 'text' | 'image' = 'text';
+
+    // Set initial color state
+    colorBtns.forEach(btn => {
+      if ((btn as HTMLElement).dataset.color === selectedColor) {
+        (btn as HTMLElement).style.borderColor = 'white';
+        (btn as HTMLElement).style.boxShadow = '0 0 0 2px #0070f3';
+      }
+    });
+
+    function switchMode(mode: 'text' | 'image') {
+      activeMode = mode;
+      if (mode === 'text') {
+        tabText?.classList.replace('text-mute', 'text-ink');
+        tabText?.classList.replace('hover:text-ink', 'bg-canvas-soft-2');
+        tabText?.classList.add('shadow-sm');
+        
+        tabImage?.classList.replace('text-ink', 'text-mute');
+        tabImage?.classList.replace('bg-canvas-soft-2', 'hover:text-ink');
+        tabImage?.classList.remove('shadow-sm');
+        
+        controlsText?.classList.remove('hidden');
+        controlsImage?.classList.add('hidden');
+        
+        wmPreviewText?.classList.remove('hidden');
+        wmPreviewImage?.classList.add('hidden');
+      } else {
+        tabImage?.classList.replace('text-mute', 'text-ink');
+        tabImage?.classList.replace('hover:text-ink', 'bg-canvas-soft-2');
+        tabImage?.classList.add('shadow-sm');
+        
+        tabText?.classList.replace('text-ink', 'text-mute');
+        tabText?.classList.replace('bg-canvas-soft-2', 'hover:text-ink');
+        tabText?.classList.remove('shadow-sm');
+        
+        controlsImage?.classList.remove('hidden');
+        controlsText?.classList.add('hidden');
+        
+        wmPreviewImage?.classList.remove('hidden');
+        wmPreviewText?.classList.add('hidden');
+      }
+      updatePreviewStyles();
+    }
+
+    tabText?.addEventListener('click', () => switchMode('text'));
+    tabImage?.addEventListener('click', () => switchMode('image'));
 
     function updatePreviewStyles() {
-      if (!wmPreview) return;
-      
-      const text = textInput.value || '';
       const opacity = parseInt(opacityInput.value) / 100;
       const rotation = rotationInput.value;
-      const size = sizeInput.value;
-
-      wmPreview.textContent = text;
-      wmPreview.style.opacity = opacity.toString();
-      wmPreview.style.transform = `rotate(${rotation}deg)`;
-      wmPreview.style.fontSize = `${size}px`;
-      wmPreview.style.color = selectedColor;
 
       if (opacityVal) opacityVal.textContent = opacityInput.value;
       if (rotationVal) rotationVal.textContent = rotation;
-      if (sizeVal) sizeVal.textContent = size;
+
+      if (activeMode === 'text' && wmPreviewText) {
+        const text = textInput.value || '';
+        const size = sizeInput.value;
+
+        wmPreviewText.textContent = text;
+        wmPreviewText.style.opacity = opacity.toString();
+        wmPreviewText.style.transform = `rotate(${rotation}deg)`;
+        wmPreviewText.style.fontSize = `${size}px`;
+        wmPreviewText.style.color = selectedColor;
+
+        if (sizeVal) sizeVal.textContent = size;
+      } else if (activeMode === 'image' && wmPreviewImage && previewImgEl) {
+        const scale = parseInt(scaleInput.value) / 100;
+        
+        wmPreviewImage.style.opacity = opacity.toString();
+        wmPreviewImage.style.transform = `rotate(${rotation}deg)`;
+        previewImgEl.style.transform = `scale(${scale})`;
+        
+        if (scaleVal) scaleVal.textContent = scaleInput.value;
+      }
     }
 
     async function renderPdfPreview() {
-      if (!currentFile || !previewCanvas) return;
+      if (!currentPdfFile || !previewCanvas) return;
 
       try {
-        const arrayBuffer = await currentFile.arrayBuffer();
-        const loadingTask = pdfjs.getDocument({ data: arrayBuffer });
+        const arrayBuffer = await currentPdfFile.arrayBuffer();
+        const loadingTask = pdfjs.getDocument({ data: new Uint8Array(arrayBuffer) });
         const pdf = await loadingTask.promise;
         const page = await pdf.getPage(1);
         
@@ -177,7 +283,7 @@ import { Type, Shield, Zap, Download, ShieldCheck, FileText, Settings2, Upload }
     }
 
     function updateUI() {
-      if (!currentFile) {
+      if (!currentPdfFile) {
         uploadState?.classList.remove('hidden');
         uploadState?.classList.add('flex');
         processingState?.classList.add('hidden');
@@ -206,19 +312,31 @@ import { Type, Shield, Zap, Download, ShieldCheck, FileText, Settings2, Upload }
     uploadInput?.addEventListener('change', (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (file) {
-        currentFile = file;
+        currentPdfFile = file;
         updateUI();
       }
     });
 
-    [textInput, opacityInput, rotationInput, sizeInput].forEach(el => {
+    imageUpload?.addEventListener('change', (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        currentImageFile = file;
+        const url = URL.createObjectURL(file);
+        if (previewImgEl) previewImgEl.src = url;
+      }
+    });
+
+    [textInput, opacityInput, rotationInput, sizeInput, scaleInput].forEach(el => {
       el?.addEventListener('input', updatePreviewStyles);
     });
 
     colorBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         selectedColor = (btn as HTMLElement).dataset.color!;
-        colorBtns.forEach(b => (b as HTMLElement).style.borderColor = 'transparent');
+        colorBtns.forEach(b => {
+           (b as HTMLElement).style.borderColor = 'transparent';
+           (b as HTMLElement).style.boxShadow = 'none';
+        });
         (btn as HTMLElement).style.borderColor = 'white';
         (btn as HTMLElement).style.boxShadow = '0 0 0 2px #0070f3';
         updatePreviewStyles();
@@ -226,42 +344,73 @@ import { Type, Shield, Zap, Download, ShieldCheck, FileText, Settings2, Upload }
     });
 
     clearAll?.addEventListener('click', () => {
-      currentFile = null;
+      currentPdfFile = null;
+      currentImageFile = null;
+      if (previewImgEl) previewImgEl.src = '';
       updateUI();
     });
 
     applyBtn?.addEventListener('click', async () => {
-      if (!currentFile || !applyBtn) return;
+      if (!currentPdfFile || !applyBtn) return;
+      if (activeMode === 'image' && !currentImageFile) {
+        alert('Please upload an image to use as a watermark.');
+        return;
+      }
 
       applyBtn.textContent = 'Applying...';
       applyBtn.setAttribute('disabled', 'true');
 
       try {
-        const arrayBuffer = await currentFile.arrayBuffer();
+        const arrayBuffer = await currentPdfFile.arrayBuffer();
         const pdfDoc = await PDFDocument.load(arrayBuffer);
         const pages = pdfDoc.getPages();
-        const helveticaFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-
-        const text = textInput.value || '';
+        
         const opacity = parseInt(opacityInput.value) / 100;
         const rotation = parseInt(rotationInput.value);
-        const size = parseInt(sizeInput.value);
-        
-        const r = parseInt(selectedColor.slice(1, 3), 16) / 255;
-        const g = parseInt(selectedColor.slice(3, 5), 16) / 255;
-        const b = parseInt(selectedColor.slice(5, 7), 16) / 255;
 
-        for (const page of pages) {
-          const { width, height } = page.getSize();
-          page.drawText(text, {
-            x: width / 2,
-            y: height / 2,
-            size: size,
-            font: helveticaFont,
-            color: rgb(r, g, b),
-            rotate: degrees(rotation),
-            opacity: opacity,
-          });
+        if (activeMode === 'text') {
+          const helveticaFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+          const text = textInput.value || '';
+          const size = parseInt(sizeInput.value);
+          const r = parseInt(selectedColor.slice(1, 3), 16) / 255;
+          const g = parseInt(selectedColor.slice(3, 5), 16) / 255;
+          const b = parseInt(selectedColor.slice(5, 7), 16) / 255;
+
+          for (const page of pages) {
+            const { width, height } = page.getSize();
+            page.drawText(text, {
+              x: width / 2,
+              y: height / 2,
+              size: size,
+              font: helveticaFont,
+              color: rgb(r, g, b),
+              rotate: degrees(rotation),
+              opacity: opacity,
+            });
+          }
+        } else if (activeMode === 'image' && currentImageFile) {
+          const imgBuffer = await currentImageFile.arrayBuffer();
+          let embeddedImage;
+          if (currentImageFile.type === 'image/png') {
+            embeddedImage = await pdfDoc.embedPng(imgBuffer);
+          } else {
+            embeddedImage = await pdfDoc.embedJpg(imgBuffer);
+          }
+
+          const scale = parseInt(scaleInput.value) / 100;
+          const imgDims = embeddedImage.scale(scale);
+
+          for (const page of pages) {
+            const { width, height } = page.getSize();
+            page.drawImage(embeddedImage, {
+              x: width / 2 - imgDims.width / 2,
+              y: height / 2 - imgDims.height / 2,
+              width: imgDims.width,
+              height: imgDims.height,
+              rotate: degrees(rotation),
+              opacity: opacity,
+            });
+          }
         }
 
         const pdfBytes = await pdfDoc.save();
@@ -276,18 +425,24 @@ import { Type, Shield, Zap, Download, ShieldCheck, FileText, Settings2, Upload }
     });
 
     downloadBtn?.addEventListener('click', () => {
-      if (!resultBlob || !currentFile) return;
+      if (!resultBlob || !currentPdfFile) return;
       const url = URL.createObjectURL(resultBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = currentFile.name.replace('.pdf', '-watermarked.pdf');
+      a.download = currentPdfFile.name.replace('.pdf', '-watermarked.pdf');
       a.click();
     });
 
     startOver?.addEventListener('click', () => {
-      currentFile = null;
+      currentPdfFile = null;
+      currentImageFile = null;
+      if (previewImgEl) previewImgEl.src = '';
       resultBlob = null;
       updateUI();
+      if (applyBtn) {
+        applyBtn.textContent = 'Apply Watermark';
+        applyBtn.removeAttribute('disabled');
+      }
     });
   }
 

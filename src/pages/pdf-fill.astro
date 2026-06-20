@@ -1,0 +1,16 @@
+---
+import WorkspaceLayout from '../layouts/WorkspaceLayout.astro';
+import FillTool from '../components/tools/FillTool.astro';
+
+const toolTitle = "Fill PDF Forms Online";
+const toolDescription = "Easily fill out PDF forms, add text, checkboxes, and signatures to any PDF document for free.";
+---
+
+<WorkspaceLayout 
+  title={toolTitle} 
+  description={toolDescription}
+  activeToolId="/pdf-fill"
+  activeCategoryId="pdf-edit"
+>
+  <FillTool />
+</WorkspaceLayout>
